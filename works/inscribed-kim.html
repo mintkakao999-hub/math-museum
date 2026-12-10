@@ -1,0 +1,534 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>원주각과 중심각</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: 수업 흐름(1→5) 순서로 쌓인 활동 블록. 각 블록은 조작하는 그림 + 설명/질문의 2열, 좁은 화면에서는 1열 */
+:root{
+  --paper:#F4F7FB; --card:#FFFFFF; --ink:#1A2840; --muted:#5A6A80; --line:#D3DCE8; --grid:rgba(40,80,140,.06);
+  --insc:#E0590E; --insc-soft:rgba(224,89,14,.16);
+  --alt:#7B4FD4; --alt-soft:rgba(123,79,212,.15);
+  --cent:#1F6BCC; --cent-soft:rgba(31,107,204,.14);
+  --arc:#E2A400;
+  --ok:#2B8A3E; --ok-soft:rgba(43,138,62,.12); --no:#C8352E; --no-soft:rgba(200,53,46,.10);
+  --f-disp:'Gowun Batang', 'Nanum Myeongjo', serif;
+  --f-body:'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F151E; --card:#172130; --ink:#E5ECF5; --muted:#95A5BA; --line:#2B394B; --grid:rgba(140,180,240,.05);
+  --insc:#FF8A45; --insc-soft:rgba(255,138,69,.20); --alt:#A88BF5; --alt-soft:rgba(168,139,245,.20);
+  --cent:#62A6FF; --cent-soft:rgba(98,166,255,.18); --arc:#F2C440;
+  --ok:#5CC777; --ok-soft:rgba(92,199,119,.14); --no:#FF7A72; --no-soft:rgba(255,122,114,.12); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0F151E; --card:#172130; --ink:#E5ECF5; --muted:#95A5BA; --line:#2B394B; --grid:rgba(140,180,240,.05);
+  --insc:#FF8A45; --insc-soft:rgba(255,138,69,.20); --alt:#A88BF5; --alt-soft:rgba(168,139,245,.20);
+  --cent:#62A6FF; --cent-soft:rgba(98,166,255,.18); --arc:#F2C440;
+  --ok:#5CC777; --ok-soft:rgba(92,199,119,.14); --no:#FF7A72; --no-soft:rgba(255,122,114,.12); color-scheme:dark}
+
+body{background:var(--paper);color:var(--ink);font:400 16px/1.7 var(--f-body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:28px 64px}
+h1,h2,h3{font-family:var(--f-disp);font-weight:700;text-wrap:balance;margin:0;line-height:1.3}
+h1{font-size:clamp(2rem,5vw,3rem)}
+h2{font-size:clamp(1.4rem,3vw,1.85rem)}
+h3{font-size:1.15rem}
+p{margin:0}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);font-weight:500}
+header{display:grid;gap:10px;padding-block:8px 20px}
+header p.lead{max-width:62ch;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.9rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+nav.flow{display:flex;flex-wrap:wrap;gap:8px;margin-block:6px 26px}
+nav.flow a{display:inline-flex;gap:8px;align-items:center;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-size:.92rem}
+nav.flow a b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:.8rem}
+nav.flow a:hover{border-color:var(--ink)}
+section{padding-block:30px;border-top:1px solid var(--line);display:grid;gap:18px;scroll-margin-top:12px}
+.sh{display:grid;gap:4px}
+.sh .num{font-family:var(--f-disp);color:var(--insc);font-size:1rem;font-weight:700}
+.act{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.act{grid-template-columns:minmax(0,1fr)}}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px}
+.fig svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.hint{font-size:.85rem;color:var(--muted);text-align:center}
+.side{display:grid;gap:14px;min-width:0}
+.def{border-left:4px solid var(--insc);padding:10px 16px;background:var(--card);border-radius:0 10px 10px 0}
+.def strong{font-family:var(--f-disp);font-size:1.08rem}
+.read{font-family:var(--f-disp);font-size:clamp(1.3rem,3vw,1.7rem);font-variant-numeric:tabular-nums}
+.read .i{color:var(--insc)} .read .c{color:var(--cent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--f-disp);font-variant-numeric:tabular-nums;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 12px;font-size:1.05rem}
+.chip em{font-style:normal;color:var(--insc);font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 .92rem var(--f-body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--cent);outline-offset:2px}
+button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button[aria-pressed="true"],button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+details{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:10px 14px}
+details summary{cursor:pointer;font-weight:500}
+details[open] summary{margin-bottom:6px}
+.q{font-weight:500}
+/* quiz */
+.quiz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.quiz{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px;align-content:start}
+.qc .tag{font-family:var(--f-disp);font-weight:700}
+.qc .btns button{flex:1;padding:6px 4px}
+.qc .fb{font-size:.86rem;min-height:2.6em;color:var(--muted)}
+.qc.right{border-color:var(--ok);background:var(--ok-soft)} .qc.wrong{border-color:var(--no);background:var(--no-soft)}
+/* bars */
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.2em;align-items:center;gap:10px;font-family:var(--f-disp);font-variant-numeric:tabular-nums}
+.track{height:16px;background:var(--paper);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%}
+.state{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{border-radius:999px;padding:3px 12px;font-size:.88rem;font-weight:500;border:1px solid currentColor}
+/* SVG */
+.circ{fill:none;stroke:var(--ink);stroke-width:2}
+.arcH{fill:none;stroke:var(--arc);stroke-width:8;stroke-linecap:round;opacity:.9}
+.chord{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.chord.f{stroke-width:1.5;opacity:.6}
+.rad{stroke:var(--cent);stroke-width:2.2;stroke-linecap:round}
+.diam{stroke:var(--ink);stroke-width:1.6}
+.aux{stroke:var(--muted);stroke-width:1.8;stroke-dasharray:7 5}
+.am{stroke-width:1.8}
+.am.insc{fill:var(--insc-soft);stroke:var(--insc)}
+.am.alt{fill:var(--alt-soft);stroke:var(--alt)}
+.am.cent{fill:var(--cent-soft);stroke:var(--cent)}
+.am.line{fill:none;stroke:var(--cent);stroke-width:2;stroke-dasharray:4 3}
+.al{font:700 14px var(--f-disp);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.al.insc{fill:var(--insc)} .al.alt{fill:var(--alt)} .al.cent,.al.line{fill:var(--cent)}
+.tick{stroke:var(--cent);stroke-width:2.2}
+.dot{fill:var(--ink)}
+.ptl{font:700 18px var(--f-disp);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.ptl.o{font-size:16px}
+.handle{cursor:grab;outline:none}
+.handle:active{cursor:grabbing}
+.handle .hit{fill:transparent}
+.handle .knob{fill:var(--card);stroke:var(--ink);stroke-width:3}
+.handle.p .knob{stroke:var(--insc)}
+.handle:focus-visible .knob{stroke:var(--cent);stroke-width:5}
+.fresh{animation:pop 1.1s ease-out}
+@keyframes pop{0%{opacity:0}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fresh{animation:none}}
+/* proofs */
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{font-family:var(--f-disp);font-size:1rem}
+.stepbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--insc)}
+.cap{min-height:3.3em;font-size:.97rem}
+.cap b{font-family:var(--f-disp)}
+.proof{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
+.proof ol{margin:0;padding-left:1.3em;display:grid;gap:12px;font-family:var(--f-disp);font-size:1.12rem;line-height:1.9}
+.proof li::marker{color:var(--muted);font-size:.9em}
+input.blank{font:700 1.05rem var(--f-disp);color:var(--ink);background:var(--paper);border:none;border-bottom:2px solid var(--ink);border-radius:4px 4px 0 0;padding:0 4px;text-align:center;margin-inline:2px;width:3.4em}
+input.blank.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+input.blank.no{border-color:var(--no);background:var(--no-soft)}
+input.blank.shown{color:var(--cent);border-color:var(--cent)}
+.msg{font-size:.95rem;min-height:1.5em;font-weight:500}
+.msg.ok{color:var(--ok)} .msg.no{color:var(--no)}
+/* summary */
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.sum{grid-template-columns:minmax(0,1fr)}}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:6px;align-content:start}
+.sum .f{font-family:var(--f-disp);font-size:1.25rem;font-weight:700}
+.half{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;font-size:.8em;margin-inline:2px}
+.half span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">중학교 3학년 · 원의 성질</span>
+  <h1>원주각과 중심각</h1>
+  <p class="lead">그림 속 점을 직접 끌어 옮겨 보며 원주각의 성질을 찾고, 찾은 성질을 예각·직각·둔각의 경우로 나누어 증명합니다.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--insc)"></i>원주각</span>
+    <span><i class="sw" style="background:var(--cent)"></i>중심각</span>
+    <span><i class="sw" style="background:var(--arc)"></i>호 AB</span>
+    <span>● 흰 점은 끌어서 움직일 수 있어요 (키보드: 방향키)</span>
+  </div>
+</header>
+
+<nav class="flow" aria-label="수업 흐름">
+  <a href="#s1"><b>1</b>원주각이란?</a>
+  <a href="#s2"><b>2</b>한 호에 대한 원주각</a>
+  <a href="#s3"><b>3</b>원주각과 중심각</a>
+  <a href="#s4"><b>4</b>증명하기</a>
+  <a href="#s5"><b>5</b>정리</a>
+</nav>
+
+<!-- 1 -->
+<section id="s1">
+  <div class="sh"><span class="num">활동 1</span><h2>원주각이란?</h2></div>
+  <div class="act">
+    <div class="fig">
+      <svg id="b1" viewBox="0 0 360 360" role="img" aria-label="원 위의 점 A, B, P와 원주각 APB"></svg>
+      <p class="hint">점 A, B, P를 원 위에서 움직여 보세요.</p>
+    </div>
+    <div class="side">
+      <div class="def">
+        <strong>원주각</strong>
+        <p>원 O에서 호 AB 위에 있지 않은 원 위의 점 P에 대하여 ∠APB를 <b>호 AB에 대한 원주각</b>이라고 합니다.</p>
+      </div>
+      <p class="read">∠APB = <span class="i" id="r1">0°</span></p>
+      <p class="q">원주각을 이루는 조건을 그림에서 찾아봅시다.</p>
+      <details>
+        <summary>조건 확인하기</summary>
+        <p>① 꼭짓점 P가 <b>원 위</b>에 있다.<br>② 두 변 PA, PB가 모두 원의 <b>현</b>이다.<br>③ 원주각이 바라보는 호 AB(노란 호)에는 점 P가 없다.</p>
+      </details>
+    </div>
+  </div>
+  <h3>어느 것이 원주각일까?</h3>
+  <div class="quiz" id="quiz"></div>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <div class="sh"><span class="num">활동 2</span><h2>한 호에 대한 원주각</h2></div>
+  <div class="act">
+    <div class="fig">
+      <svg id="b2" viewBox="0 0 360 360" role="img" aria-label="같은 호 AB에 대한 여러 원주각"></svg>
+      <p class="hint">P₁, P₂, P₃ …을 움직여 보세요. A, B를 움직이면 호의 길이가 바뀝니다.</p>
+    </div>
+    <div class="side">
+      <p class="q">같은 호 AB에 대한 원주각들의 크기를 비교해 봅시다.</p>
+      <div class="chips" id="r2"></div>
+      <div class="btns">
+        <button type="button" id="add2">점 추가</button>
+        <button type="button" id="del2">점 빼기</button>
+        <button type="button" id="mix2">점 흩어 놓기</button>
+      </div>
+      <p class="q">점 P를 어디로 옮겨도 변하지 않는 것은 무엇인가요? 호 AB의 길이를 바꾸면 어떻게 되나요?</p>
+      <details>
+        <summary>발견한 것</summary>
+        <p>한 호에 대한 원주각의 크기는 <b>점 P의 위치에 관계없이 모두 같다.</b><br>호 AB가 길어지면 원주각도 커지고, 호 AB가 반원보다 크면 원주각은 둔각이 된다.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <div class="sh"><span class="num">활동 3</span><h2>원주각과 중심각의 관계</h2></div>
+  <div class="act">
+    <div class="fig">
+      <svg id="b3" viewBox="0 0 360 360" role="img" aria-label="호 AB에 대한 원주각 APB와 중심각 AOB"></svg>
+      <p class="hint">점을 움직이며 두 각의 크기를 비교해 보세요.</p>
+    </div>
+    <div class="side">
+      <p class="read">∠APB = <span class="i" id="r3i">0°</span> &nbsp;·&nbsp; ∠AOB = <span class="c" id="r3c">0°</span></p>
+      <div class="bars" aria-hidden="true">
+        <div class="bar"><span style="color:var(--cent)">중심각</span><div class="track"><i id="bc" style="background:var(--cent)"></i></div><span id="bcv"></span></div>
+        <div class="bar"><span style="color:var(--insc)">원주각</span><div class="track"><i id="bi" style="background:var(--insc)"></i></div><span id="biv"></span></div>
+      </div>
+      <div class="state">
+        <span class="pill" id="kind"></span>
+        <span class="pill" id="opos" style="color:var(--muted)"></span>
+      </div>
+      <div class="btns" id="presets">
+        <button type="button" data-pre="side">예각: O가 변 위</button>
+        <button type="button" data-pre="in">예각: O가 내부</button>
+        <button type="button" data-pre="out">예각: O가 외부</button>
+        <button type="button" data-pre="right">직각</button>
+        <button type="button" data-pre="obt">둔각</button>
+      </div>
+      <details>
+        <summary>발견한 것</summary>
+        <p>원주각의 크기는 항상 같은 호에 대한 중심각의 크기의 <b>절반</b>이다. &nbsp;∠APB = <span class="half"><span>1</span><span>2</span></span>∠AOB</p>
+      </details>
+      <button type="button" class="primary" id="goProof">지금 이 경우의 증명 보기 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <div class="sh"><span class="num">활동 4</span><h2>∠APB = ½∠AOB 증명하기</h2>
+    <p style="color:var(--muted);max-width:68ch">원주각이 예각인 경우는 중심 O의 위치에 따라 ①한 변 위 ②내부 ③외부로 나눕니다. 그림을 한 단계씩 넘겨 보며 관계를 찾은 뒤, 오른쪽 빈칸을 채워 증명을 완성하세요.</p>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="panels"></div>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <div class="sh"><span class="num">정리</span><h2>원주각의 성질</h2></div>
+  <div class="sum">
+    <div><span class="eyebrow">원주각과 중심각</span><p class="f">∠APB = <span class="half"><span>1</span><span>2</span></span>∠AOB</p><p>한 호에 대한 원주각의 크기는 그 호에 대한 중심각의 크기의 절반이다.</p></div>
+    <div><span class="eyebrow">한 호에 대한 원주각</span><p class="f">∠APB = ∠AQB = ∠ARB</p><p>한 호에 대한 중심각은 하나뿐이므로, 그 호에 대한 원주각의 크기는 모두 같다.</p></div>
+    <div><span class="eyebrow">반원에 대한 원주각</span><p class="f">∠APB = 90°</p><p>선분 AB가 지름이면 ∠AOB = 180°이므로 호 AB에 대한 원주각은 90°이다.</p></div>
+  </div>
+</section>
+</div>
+
+<script>
+(()=>{
+const CX=180, CY=180, R=128, O={x:CX,y:CY};
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+const norm=d=>((d%360)+360)%360;
+const polar=(c,r,t)=>({x:c.x+r*Math.cos(rad(t)), y:c.y+r*Math.sin(rad(t))});
+const pt=t=>polar(O,R,t);
+const n1=v=>v.toFixed(1);
+const dirOf=(V,P)=>norm(deg(Math.atan2(P.y-V.y,P.x-V.x)));
+const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
+const SUB=['₁','₂','₃','₄','₅'];
+
+function seg(p,q,c){return `<line class="${c}" x1="${n1(p.x)}" y1="${n1(p.y)}" x2="${n1(q.x)}" y2="${n1(q.y)}"/>`}
+function circ(){return `<circle class="circ" cx="${CX}" cy="${CY}" r="${R}"/>`}
+function arcHi(a,b){const s=norm(b-a),p=pt(a),q=pt(b);return `<path class="arcH" d="M${n1(p.x)} ${n1(p.y)} A${R} ${R} 0 ${s>180?1:0} 1 ${n1(q.x)} ${n1(q.y)}"/>`}
+function dot(p,r=4.5){return `<circle class="dot" cx="${n1(p.x)}" cy="${n1(p.y)}" r="${r}"/>`}
+function lab(p,t,c='ptl'){return `<text class="${c}" x="${n1(p.x)}" y="${n1(p.y)}">${t}</text>`}
+function ptLab(t,name){return lab(polar(O,R+20,t),name)}
+function tick(p,q){const m={x:(p.x+q.x)/2,y:(p.y+q.y)/2},a=dirOf(p,q)+90;return seg(polar(m,6,a),polar(m,6,a+180),'tick')}
+function angleMark(V,P1,P2,o={}){
+  const r=o.r||28,c=o.c||'insc';
+  const a1=dirOf(V,P1),a2=dirOf(V,P2);let d=norm(a2-a1),st=a1,sp=d;
+  if((!o.reflex&&d>180.001)||(o.reflex&&d<180)){st=a2;sp=360-d}
+  let g='';
+  if(o.sq&&Math.abs(sp-90)<0.6){
+    const k=r*.55,u=polar(V,k,st),w=polar(V,k,st+sp),m={x:u.x+w.x-V.x,y:u.y+w.y-V.y};
+    g+=`<path class="am ${c}" d="M${n1(V.x)} ${n1(V.y)}L${n1(u.x)} ${n1(u.y)}L${n1(m.x)} ${n1(m.y)}L${n1(w.x)} ${n1(w.y)}Z"/>`;
+  }else{
+    const s=polar(V,r,st),e=polar(V,r,st+sp);
+    g+=`<path class="am ${c}" d="M${n1(V.x)} ${n1(V.y)}L${n1(s.x)} ${n1(s.y)}A${r} ${r} 0 ${sp>180?1:0} 1 ${n1(e.x)} ${n1(e.y)}Z"/>`;
+  }
+  if(o.l){g+=lab(polar(V,r+(o.lo||13),st+sp/2),o.l,'al '+c)}
+  return g;
+}
+function angAt(V,P1,P2){let d=Math.abs(dirOf(V,P1)-dirOf(V,P2));return d>180?360-d:d}
+function freeDir(dirs){let best=0,bv=-1;for(let t=0;t<360;t+=10){const m=Math.min(...dirs.map(d=>{const x=Math.abs(norm(t-d));return Math.min(x,360-x)}));if(m>bv){bv=m;best=t}}return best}
+function handle(key,t,isP){const p=pt(t);return `<g class="handle${isP?' p':''}" data-pt="${key}" tabindex="0" role="slider" aria-label="점 ${key} 이동" aria-valuenow="${t}"><circle class="hit" cx="${n1(p.x)}" cy="${n1(p.y)}" r="20"/><circle class="knob" cx="${n1(p.x)}" cy="${n1(p.y)}" r="7.5"/></g>`}
+
+/* ---------- 드래그 보드 ---------- */
+function inArc(s,t){const span=norm(s.B-s.A),d=norm(t-s.A);return d<=span+4||d>=356}
+function clampP(s,t){if(!inArc(s,t))return t;const span=norm(s.B-s.A),d=norm(t-s.A);if(d>=356)return norm(s.A-5);return d<span/2?norm(s.A-5):norm(s.B+5)}
+function setPt(s,k,t){
+  if(k[0]==='P'){const i=+k.slice(1),v=clampP(s,t);if(s.P[i]===v)return false;s.P[i]=v;return true}
+  const n={A:s.A,B:s.B};n[k]=t;const span=norm(n.B-n.A);if(span<20||span>340||s[k]===t)return false;
+  s[k]=t;s.P=s.P.map(p=>clampP(s,p));return true;
+}
+function makeBoard(svg,state,draw,after){
+  let drag=null;
+  const get=k=>k==='A'?state.A:k==='B'?state.B:state.P[+k.slice(1)];
+  function render(){
+    const f=document.activeElement&&svg.contains(document.activeElement)?document.activeElement.getAttribute('data-pt'):null;
+    svg.innerHTML=draw(state);
+    if(f){const h=svg.querySelector(`[data-pt="${f}"]`);if(h)h.focus({preventScroll:true})}
+    after&&after(state);
+  }
+  function toDeg(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return Math.round(norm(deg(Math.atan2(q.y-CY,q.x-CX))))%360}
+  function move(k,t){if(setPt(state,k,t))render()}
+  svg.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-pt]');if(!h)return;drag=h.getAttribute('data-pt');h.focus({preventScroll:true});try{svg.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();move(drag,toDeg(e))});
+  svg.addEventListener('pointermove',e=>{if(drag)move(drag,toDeg(e))});
+  const end=()=>{drag=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  svg.addEventListener('keydown',e=>{const h=e.target.closest('[data-pt]');if(!h)return;const k=h.getAttribute('data-pt');
+    const d=(e.key==='ArrowRight'||e.key==='ArrowDown')?1:(e.key==='ArrowLeft'||e.key==='ArrowUp')?-1:0;if(!d)return;e.preventDefault();
+    let t=get(k);for(let i=0;i<(e.shiftKey?10:2);i++)t=norm(t+d);move(k,t)});
+  render();return {render,state};
+}
+
+/* ---------- 활동 1 ---------- */
+makeBoard(document.getElementById('b1'),{A:210,B:330,P:[100]},s=>{
+  const A=pt(s.A),B=pt(s.B),P=pt(s.P[0]);
+  return arcHi(s.A,s.B)+circ()+angleMark(P,A,B,{r:34})+seg(P,A,'chord')+seg(P,B,'chord')
+    +dot(O,3.5)+lab(polar(O,16,freeDir([s.A,s.B,s.P[0]])),'O','ptl o')
+    +ptLab(s.A,'A')+ptLab(s.B,'B')+ptLab(s.P[0],'P')
+    +handle('A',s.A)+handle('B',s.B)+handle('P0',s.P[0],true);
+},s=>{document.getElementById('r1').textContent=fmt(Math.round(angAt(pt(s.P[0]),pt(s.A),pt(s.B))*2)/2)+'°'});
+
+/* 활동 1 퀴즈 */
+(function(){
+  const c={x:60,y:60},r=44,A=polar(c,r,215),B=polar(c,r,325);
+  const items=[
+    {t:'가',V:polar(c,r,100),ok:true,fb:'꼭짓점이 원 위에 있고 두 변이 모두 현이에요.'},
+    {t:'나',V:{x:44,y:80},ok:false,fb:'꼭짓점이 원의 내부에 있어요.'},
+    {t:'다',V:c,ok:false,fb:'꼭짓점이 원의 중심이에요. 이것은 중심각!'},
+    {t:'라',V:{x:66,y:124},ok:false,fb:'꼭짓점이 원의 외부에 있어요.'}
+  ];
+  const box=document.getElementById('quiz');
+  items.forEach((it,i)=>{
+    const d=document.createElement('div');d.className='qc';
+    d.innerHTML=`<span class="tag">(${it.t})</span><svg viewBox="0 0 120 132" role="img" aria-label="보기 ${it.t}"><circle class="circ" cx="60" cy="60" r="${r}"/>${angleMark(it.V,A,B,{r:13})}${seg(it.V,A,'chord')}${seg(it.V,B,'chord')}${dot(c,2.5)}${dot(it.V,3.5)}</svg>
+      <div class="btns"><button type="button" data-a="1">원주각</button><button type="button" data-a="0">아니다</button></div><p class="fb" aria-live="polite">&nbsp;</p>`;
+    d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const right=(b.dataset.a==='1')===it.ok;
+      d.classList.toggle('right',right);d.classList.toggle('wrong',!right);
+      d.querySelector('.fb').textContent=(right?'정답! ':'다시 생각해 봐요. ')+(right?it.fb:'');});
+    box.appendChild(d);
+  });
+})();
+
+/* ---------- 활동 2 ---------- */
+const s2={A:200,B:340,P:[60,100,140]};
+function randAllowed(s){const os=360-norm(s.B-s.A);return Math.round(norm(s.B+6+Math.random()*(os-12)))%360}
+const b2=makeBoard(document.getElementById('b2'),s2,s=>{
+  const A=pt(s.A),B=pt(s.B);let g=arcHi(s.A,s.B)+circ();
+  s.P.forEach(t=>{g+=angleMark(pt(t),A,B,{r:26})});
+  s.P.forEach(t=>{const P=pt(t);g+=seg(P,A,'chord f')+seg(P,B,'chord f')});
+  g+=dot(O,3.5)+lab(polar(O,16,freeDir([s.A,s.B,...s.P])),'O','ptl o')+ptLab(s.A,'A')+ptLab(s.B,'B');
+  s.P.forEach((t,i)=>{g+=ptLab(t,'P'+SUB[i])});
+  g+=handle('A',s.A)+handle('B',s.B);s.P.forEach((t,i)=>{g+=handle('P'+i,t,true)});
+  return g;
+},s=>{
+  const A=pt(s.A),B=pt(s.B);
+  document.getElementById('r2').innerHTML=s.P.map((t,i)=>`<span class="chip">∠AP${SUB[i]}B = <em>${fmt(Math.round(angAt(pt(t),A,B)*2)/2)}°</em></span>`).join('');
+});
+document.getElementById('add2').onclick=()=>{if(s2.P.length<5){s2.P.push(randAllowed(s2));b2.render()}};
+document.getElementById('del2').onclick=()=>{if(s2.P.length>2){s2.P.pop();b2.render()}};
+document.getElementById('mix2').onclick=()=>{s2.P=s2.P.map(()=>randAllowed(s2));b2.render()};
+
+/* ---------- 활동 3 ---------- */
+const PRE={side:{A:215,B:315,P:[135]},in:{A:200,B:340,P:[90]},out:{A:180,B:250,P:[110]},right:{A:180,B:0,P:[60]},obt:{A:320,B:200,P:[270]}};
+const s3=JSON.parse(JSON.stringify(PRE.in));
+function oPos(s){
+  const p=s.P[0];if(Math.abs(norm(s.A-p)-180)<0.5||Math.abs(norm(s.B-p)-180)<0.5)return 'side';
+  const P=pt(p),A=pt(s.A),B=pt(s.B);return Math.abs(angAt(P,A,O)+angAt(P,O,B)-angAt(P,A,B))<0.01?'in':'out';
+}
+function proofKey(s){const span=norm(s.B-s.A);if(span===180)return 'pr';if(span>180)return 'po';return {side:'p1',in:'p2',out:'p3'}[oPos(s)]}
+const b3=makeBoard(document.getElementById('b3'),s3,s=>{
+  const A=pt(s.A),B=pt(s.B),P=pt(s.P[0]),span=norm(s.B-s.A);
+  return arcHi(s.A,s.B)+circ()
+    +angleMark(O,A,B,{r:30,c:'cent',reflex:span>180})
+    +angleMark(P,A,B,{r:34,sq:true})
+    +seg(O,A,'rad')+seg(O,B,'rad')+seg(P,A,'chord')+seg(P,B,'chord')
+    +dot(O,4)+lab(polar(O,18,freeDir([s.A,s.B,s.P[0],norm(s.A+span/2)])),'O','ptl o')
+    +ptLab(s.A,'A')+ptLab(s.B,'B')+ptLab(s.P[0],'P')
+    +handle('A',s.A)+handle('B',s.B)+handle('P0',s.P[0],true);
+},s=>{
+  const span=norm(s.B-s.A),ins=Math.round(angAt(pt(s.P[0]),pt(s.A),pt(s.B))*2)/2;
+  document.getElementById('r3i').textContent=fmt(ins)+'°';
+  document.getElementById('r3c').textContent=span+'°';
+  document.getElementById('bc').style.width=(span/360*100)+'%';
+  document.getElementById('bi').style.width=(ins/360*100)+'%';
+  document.getElementById('bcv').textContent=span+'°';
+  document.getElementById('biv').textContent=fmt(ins)+'°';
+  const k=document.getElementById('kind');
+  const kind=span<180?['예각','var(--ok)']:span===180?['직각','var(--cent)']:['둔각','var(--insc)'];
+  k.textContent='원주각: '+kind[0];k.style.color=kind[1];
+  const op=oPos(s);
+  document.getElementById('opos').textContent='중심 O: '+({side:'원주각의 한 변 위',in:'원주각의 내부',out:'원주각의 외부'}[op]);
+  document.querySelectorAll('#presets button').forEach(b=>{const v=PRE[b.dataset.pre];b.setAttribute('aria-pressed',String(v.A===s.A&&v.B===s.B&&v.P[0]===s.P[0]))});
+});
+document.getElementById('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=PRE[b.dataset.pre];s3.A=v.A;s3.B=v.B;s3.P=[v.P[0]];b3.render()});
+document.getElementById('goProof').onclick=()=>{selectTab(proofKey(s3));document.getElementById('s4').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+
+/* ---------- 활동 4: 증명 ---------- */
+const HALF=['1/2','½','0.5','.5','2분의1','이분의일'];
+const PROOFS={
+ p1:{tab:'예각 ① O가 변 위',title:'중심 O가 원주각의 한 변 위에 있을 때',pts:{P:135,A:215,B:315},oAng:45,
+  caps:['호 AB에 대한 원주각 <b>∠APB = ∠x</b>. 중심 O는 변 PB 위에 있다.','반지름 <b>OA</b>를 긋는다.','<b>OA = OP</b>이므로 △OPA는 이등변삼각형 → 두 밑각의 크기가 같다.','<b>∠AOB</b>는 △OPA의 외각 → 이웃하지 않는 두 내각의 합과 같다.'],
+  els:[{s:0,t:'arc'},{s:0,t:'ang',v:'P',p:['A','B'],r:38,l:'x'},{s:0,t:'seg',a:'P',b:'A',c:'chord'},{s:0,t:'seg',a:'P',b:'B',c:'chord'},
+   {s:1,t:'seg',a:'O',b:'A',c:'rad'},
+   {s:2,t:'tick',a:'O',b:'A'},{s:2,t:'tick',a:'O',b:'P'},{s:2,t:'ang',v:'A',p:['O','P'],r:24,l:'x'},
+   {s:3,t:'ang',v:'O',p:['A','B'],c:'cent',r:26,l:'2x'}],
+  lines:['∠APB = ∠x 라 하자.','△OPA에서 OP = [[a]] (원의 반지름)이므로 △OPA는 [[b]]삼각형이고, ∠OAP = ∠OPA = ∠x','∠AOB는 △OPA의 한 [[c]]이므로 ∠AOB = ∠OPA + ∠OAP = [[d]]∠x','∴ ∠APB = [[e]]∠AOB'],
+  ans:{a:['OA','AO'],b:['이등변'],c:['외각'],d:['2'],e:HALF}},
+ p2:{tab:'예각 ② O가 내부',title:'중심 O가 원주각의 내부에 있을 때',pts:{P:90,A:195,B:330,Q:270},oAng:30,
+  caps:['중심 O가 ∠APB의 <b>내부</b>에 있다.','점 P를 지나는 지름 <b>PQ</b>를 긋는다. ∠APB가 두 각으로 나뉜다.','<b>OA = OP = OB</b> → 이등변삼각형 두 개. 밑각을 각각 ∠x, ∠y라 하자.','①의 결과(외각의 성질) → <b>∠AOQ = 2∠x</b>, <b>∠QOB = 2∠y</b>','∠AOB는 두 중심각의 합 → <b>∠AOB = 2∠x + 2∠y</b>'],
+  els:[{s:0,t:'arc'},{s:0,h:2,t:'ang',v:'P',p:['A','B'],r:38},{s:0,t:'seg',a:'P',b:'A',c:'chord'},{s:0,t:'seg',a:'P',b:'B',c:'chord'},
+   {s:1,t:'seg',a:'P',b:'Q',c:'aux'},{s:1,t:'pt',n:'Q'},
+   {s:2,t:'seg',a:'O',b:'A',c:'rad'},{s:2,t:'seg',a:'O',b:'B',c:'rad'},{s:2,t:'tick',a:'O',b:'A'},{s:2,t:'tick',a:'O',b:'B'},{s:2,t:'tick',a:'O',b:'P'},
+   {s:2,t:'ang',v:'P',p:['A','Q'],r:40,l:'x'},{s:2,t:'ang',v:'P',p:['Q','B'],r:40,c:'alt',l:'y'},{s:2,t:'ang',v:'A',p:['O','P'],r:24,l:'x'},{s:2,t:'ang',v:'B',p:['O','P'],r:24,c:'alt',l:'y'},
+   {s:3,t:'ang',v:'O',p:['A','Q'],c:'cent',r:28,l:'2x',lo:15},{s:3,t:'ang',v:'O',p:['Q','B'],c:'cent',r:28,l:'2y',lo:15},
+   {s:4,t:'ang',v:'O',p:['A','B'],c:'line',r:54,l:'∠AOB',lo:20}],
+  lines:['지름 PQ를 긋고, ∠APQ = ∠x, ∠QPB = ∠y 라 하자.','OA = OP = OB 이므로 △OPA, △OPB는 모두 [[a]]삼각형이다.','①에서와 같이 ∠AOQ = [[b]]∠x, ∠QOB = 2∠y','∠AOB = ∠AOQ + ∠[[c]] = 2∠x + 2∠y = 2(∠x + ∠y)','∠APB = ∠x + ∠y 이므로 ∴ ∠APB = [[d]]∠AOB'],
+  ans:{a:['이등변'],b:['2'],c:['QOB','BOQ'],d:HALF}},
+ p3:{tab:'예각 ③ O가 외부',title:'중심 O가 원주각의 외부에 있을 때',pts:{P:110,A:180,B:250,Q:290},oAng:30,
+  caps:['중심 O가 ∠APB의 <b>외부</b>에 있다.','점 P를 지나는 지름 <b>PQ</b>를 긋는다.','∠QPA = ∠x, ∠QPB = ∠y. 이등변삼각형 △OPA, △OPB의 밑각을 표시한다.','외각의 성질 → <b>∠QOA = 2∠x</b>, <b>∠QOB = 2∠y</b>','∠APB는 큰 각에서 작은 각을 뺀 것 → <b>∠APB = ∠x − ∠y</b>'],
+  els:[{s:0,t:'arc'},{s:0,h:2,t:'ang',v:'P',p:['A','B'],r:38},{s:0,t:'seg',a:'P',b:'A',c:'chord'},{s:0,t:'seg',a:'P',b:'B',c:'chord'},
+   {s:1,t:'seg',a:'P',b:'Q',c:'aux'},{s:1,t:'pt',n:'Q'},
+   {s:2,t:'seg',a:'O',b:'A',c:'rad'},{s:2,t:'seg',a:'O',b:'B',c:'rad'},{s:2,t:'tick',a:'O',b:'A'},{s:2,t:'tick',a:'O',b:'B'},{s:2,t:'tick',a:'O',b:'P'},
+   {s:2,t:'ang',v:'P',p:['Q','A'],r:46,l:'x'},{s:2,t:'ang',v:'P',p:['Q','B'],r:28,c:'alt',l:'y'},{s:2,t:'ang',v:'A',p:['O','P'],r:24,l:'x'},{s:2,t:'ang',v:'B',p:['O','P'],r:22,c:'alt',l:'y'},
+   {s:3,t:'ang',v:'O',p:['Q','A'],c:'cent',r:34,l:'2x',lo:14},{s:3,t:'ang',v:'O',p:['Q','B'],c:'cent',r:20,l:'2y',lo:12},
+   {s:4,t:'ang',v:'P',p:['A','B'],r:66,c:'insc',l:'x−y',lo:18}],
+  lines:['지름 PQ를 긋고, ∠QPA = ∠x, ∠QPB = ∠y 라 하자.','①에서와 같이 ∠QOA = 2∠x, ∠QOB = [[a]]∠y','∠APB = ∠QPA − ∠[[b]] = ∠x − ∠y','∠AOB = ∠QOA − ∠QOB = [[c]](∠x − ∠y)','∴ ∠APB = [[d]]∠AOB'],
+  ans:{a:['2'],b:['QPB','BPQ'],c:['2'],d:HALF}},
+ pr:{tab:'직각',title:'원주각이 직각일 때 (호 AB가 반원)',pts:{P:60,A:180,B:0},oAng:125,
+  caps:['호 AB가 <b>반원</b>이다. 선분 AB는 지름이고 O는 AB 위에 있다.','반지름 <b>OP</b>를 긋는다. OA = OP = OB','두 이등변삼각형 △OAP, △OBP의 밑각 ∠x, ∠y','△APB의 세 내각: <b>∠x + (∠x + ∠y) + ∠y = 180°</b>'],
+  els:[{s:0,t:'arc'},{s:0,h:2,t:'ang',v:'P',p:['A','B'],r:30,sq:true},{s:0,t:'seg',a:'A',b:'B',c:'diam'},{s:0,t:'seg',a:'P',b:'A',c:'chord'},{s:0,t:'seg',a:'P',b:'B',c:'chord'},
+   {s:1,t:'seg',a:'O',b:'P',c:'rad'},{s:1,t:'tick',a:'O',b:'A'},{s:1,t:'tick',a:'O',b:'B'},{s:1,t:'tick',a:'O',b:'P'},
+   {s:2,t:'ang',v:'A',p:['O','P'],r:30,l:'x'},{s:2,t:'ang',v:'P',p:['A','O'],r:30,l:'x'},{s:2,t:'ang',v:'B',p:['O','P'],r:24,c:'alt',l:'y'},{s:2,t:'ang',v:'P',p:['O','B'],r:30,c:'alt',l:'y'},
+   {s:3,t:'ang',v:'O',p:['A','B'],c:'cent',r:24,l:'180°',lo:16}],
+  lines:['호 AB가 반원이면 선분 AB는 원 O의 [[a]]이므로 ∠AOB = [[b]]°','OP를 그으면 OA = OP = OB 이므로 ∠OAP = ∠OPA = ∠x, ∠OBP = ∠OPB = ∠y','△APB에서 세 내각의 크기의 합은 180°이므로 ∠x + (∠x + ∠y) + ∠y = 180°, 즉 [[c]](∠x + ∠y) = 180°','∴ ∠APB = ∠x + ∠y = [[d]]°','따라서 ∠APB = [[e]]∠AOB 이고, 반원에 대한 원주각의 크기는 항상 90°이다.'],
+  ans:{a:['지름'],b:['180'],c:['2'],d:['90'],e:HALF}},
+ po:{tab:'둔각',title:'원주각이 둔각일 때 (호 AB가 반원보다 큼)',pts:{P:270,A:320,B:200,Q:90},oAng:235,
+  caps:['∠APB가 <b>둔각</b>: 호 AB가 반원보다 크다.','점 P를 지나는 지름 <b>PQ</b>를 긋는다.','이등변삼각형 △OPA, △OPB의 밑각 ∠x, ∠y','외각의 성질 → <b>∠AOQ = 2∠x</b>, <b>∠QOB = 2∠y</b>','호 AB에 대한 중심각 ∠AOB는 <b>180°보다 큰 각</b> = 2∠x + 2∠y'],
+  els:[{s:0,t:'arc'},{s:0,h:2,t:'ang',v:'P',p:['A','B'],r:30},{s:0,t:'seg',a:'P',b:'A',c:'chord'},{s:0,t:'seg',a:'P',b:'B',c:'chord'},
+   {s:1,t:'seg',a:'P',b:'Q',c:'aux'},{s:1,t:'pt',n:'Q'},
+   {s:2,t:'seg',a:'O',b:'A',c:'rad'},{s:2,t:'seg',a:'O',b:'B',c:'rad'},{s:2,t:'tick',a:'O',b:'A'},{s:2,t:'tick',a:'O',b:'B'},{s:2,t:'tick',a:'O',b:'P'},
+   {s:2,t:'ang',v:'P',p:['A','Q'],r:34,l:'x'},{s:2,t:'ang',v:'P',p:['Q','B'],r:34,c:'alt',l:'y'},{s:2,t:'ang',v:'A',p:['O','P'],r:24,l:'x'},{s:2,t:'ang',v:'B',p:['O','P'],r:24,c:'alt',l:'y'},
+   {s:3,t:'ang',v:'O',p:['A','Q'],c:'cent',r:28,l:'2x',lo:15},{s:3,t:'ang',v:'O',p:['Q','B'],c:'cent',r:28,l:'2y',lo:15},
+   {s:4,t:'ang',v:'O',p:['A','B'],c:'line',r:52,reflex:true,l:'∠AOB',lo:20}],
+  lines:['∠APB가 둔각이면 호 AB는 반원보다 크고, 호 AB에 대한 중심각 ∠AOB는 180°보다 [[a]].','지름 PQ를 긋고, ∠APQ = ∠x, ∠QPB = ∠y 라 하자.','△OPA, △OPB는 이등변삼각형이므로 외각의 성질에 의해 ∠AOQ = [[b]]∠x, ∠QOB = 2∠y','호 AB에 대한 중심각 ∠AOB = ∠AOQ + ∠QOB = [[c]](∠x + ∠y)','∠APB = ∠x + ∠y 이므로 ∴ ∠APB = [[d]]∠AOB'],
+  ans:{a:['크다','크고','큼','크다는'],b:['2'],c:['2'],d:HALF}}
+};
+const ORDER=['p1','p2','p3','pr','po'];
+const nz=v=>v.replace(/[\s∠°.]/g,'').replace(/^선분/,'').toUpperCase();
+
+function drawProof(pf,step){
+  const P=n=>n==='O'?O:pt(pf.pts[n]);
+  const vis=pf.els.filter(e=>e.s<=step&&(e.h===undefined||step<e.h));
+  const order={arc:0,ang:1,seg:2,tick:3,pt:4};
+  vis.sort((a,b)=>order[a.t]-order[b.t]);
+  let g='';const showQ=vis.some(e=>e.t==='pt');
+  for(const e of vis){
+    let x='';
+    if(e.t==='arc')x=arcHi(pf.pts.A,pf.pts.B);
+    else if(e.t==='seg')x=seg(P(e.a),P(e.b),e.c);
+    else if(e.t==='tick')x=tick(P(e.a),P(e.b));
+    else if(e.t==='ang')x=angleMark(P(e.v),P(e.p[0]),P(e.p[1]),{r:e.r,c:e.c,l:e.l,lo:e.lo,reflex:e.reflex,sq:e.sq});
+    if(e.t==='arc'){g=x+circ()+g;continue}
+    g+=e.s===step&&step>0?`<g class="fresh">${x}</g>`:x;
+  }
+  if(!vis.some(e=>e.t==='arc'))g=circ()+g;
+  const names=['P','A','B'].concat(showQ?['Q']:[]);
+  names.forEach(n=>{g+=dot(pt(pf.pts[n]))+ptLab(pf.pts[n],n)});
+  g+=dot(O,4)+lab(polar(O,17,pf.oAng),'O','ptl o');
+  return g;
+}
+
+const tabs=document.getElementById('tabs'),panels=document.getElementById('panels');
+ORDER.forEach(key=>{
+  const pf=PROOFS[key];
+  const b=document.createElement('button');b.type='button';b.role='tab';b.id='tab-'+key;b.textContent=pf.tab;b.setAttribute('aria-controls','panel-'+key);
+  b.onclick=()=>selectTab(key);tabs.appendChild(b);
+  const p=document.createElement('div');p.className='act';p.id='panel-'+key;p.setAttribute('role','tabpanel');p.hidden=true;
+  const maxLen=k=>Math.max(...pf.ans[k].map(s=>s.length));
+  const lines=pf.lines.map(l=>'<li>'+l.replace(/\[\[(\w)\]\]/g,(m,k)=>`<input class="blank" id="${key}-${k}" data-k="${k}" aria-label="빈칸" autocomplete="off" spellcheck="false" style="width:${Math.max(2.4,maxLen(k)*1.05+1)}em">`)+'</li>').join('');
+  p.innerHTML=`<div class="fig">
+      <svg viewBox="0 0 360 360" role="img" aria-label="${pf.title} 증명 그림"></svg>
+      <p class="cap" aria-live="polite"></p>
+      <div class="stepbar"><button type="button" data-nav="-1">◀ 이전</button><div class="dots"></div><button type="button" class="primary" data-nav="1">다음 ▶</button></div>
+    </div>
+    <div class="proof">
+      <h3>${pf.title}</h3>
+      <ol>${lines}</ol>
+      <div class="btns"><button type="button" class="primary" data-act="check">정답 확인</button><button type="button" data-act="show">정답 보기</button><button type="button" data-act="reset">다시 풀기</button></div>
+      <p class="msg" aria-live="polite"></p>
+    </div>`;
+  panels.appendChild(p);
+  let step=0;const N=pf.caps.length,svg=p.querySelector('svg'),cap=p.querySelector('.cap'),dots=p.querySelector('.dots');
+  function upd(){svg.innerHTML=drawProof(pf,step);cap.innerHTML=`<b>${step+1}/${N}</b> &nbsp;${pf.caps[step]}`;
+    dots.innerHTML=Array.from({length:N},(_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('');
+    p.querySelector('[data-nav="-1"]').disabled=step===0;p.querySelector('[data-nav="1"]').disabled=step===N-1;}
+  p.querySelectorAll('[data-nav]').forEach(bt=>bt.onclick=()=>{step=Math.min(N-1,Math.max(0,step+ +bt.dataset.nav));upd()});
+  upd();
+  const msg=p.querySelector('.msg'),inputs=[...p.querySelectorAll('.blank')];
+  function check(){let all=true,empty=0;inputs.forEach(i=>{const ok=pf.ans[i.dataset.k].map(nz).includes(nz(i.value));if(!i.value.trim())empty++;
+    i.classList.remove('shown');i.classList.toggle('ok',ok);i.classList.toggle('no',!ok&&i.value.trim()!=='');if(!ok)all=false});
+    msg.className='msg '+(all?'ok':'no');msg.textContent=all?'모두 맞았어요! 증명 완성 🎉':(empty?`빈칸 ${empty}개가 남았어요. `:'')+'빨간 칸을 다시 확인해 보세요.'}
+  p.querySelector('[data-act="check"]').onclick=check;
+  p.querySelector('[data-act="show"]').onclick=()=>{inputs.forEach(i=>{i.value=pf.ans[i.dataset.k][0];i.classList.remove('ok','no');i.classList.add('shown')});msg.className='msg';msg.textContent='파란 글씨가 정답입니다.'};
+  p.querySelector('[data-act="reset"]').onclick=()=>{inputs.forEach(i=>{i.value='';i.classList.remove('ok','no','shown')});msg.textContent=''};
+  inputs.forEach((i,ix)=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(inputs[ix+1])inputs[ix+1].focus();else check()}}));
+});
+function selectTab(key){ORDER.forEach(k=>{const on=k===key;document.getElementById('tab-'+k).setAttribute('aria-selected',String(on));document.getElementById('panel-'+k).hidden=!on})}
+selectTab('p1');
+})();
+</script>
+
+</body></html>

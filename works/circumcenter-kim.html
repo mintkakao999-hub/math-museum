@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>수학 탐구: 삼각형의 외심 마스터</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    /* 7:3 분할 레이아웃 */
+    .app-container {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* 왼쪽 7: 수학 탐구 / 시각화 영역 */
+    .left-area {
+      flex: 7;
+      height: 100%;
+      background-color: #1e293b;
+      border-right: 1px solid #334155;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      height: 100%;
+      max-width: 620px;
+      max-height: 620px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      background-color: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 16px;
+      touch-action: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    /* 오른쪽 3: 미션 및 퀴즈 영역 */
+    .right-area {
+      flex: 3;
+      min-width: 320px;
+      height: 100%;
+      background-color: #0f172a;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .stage-badge-header {
+      color: #10b981;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    /* 카드 스타일 */
+    .mission-card {
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      border: 1px solid #334155;
+      margin-bottom: 16px;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      background-color: rgba(37, 99, 235, 0.2);
+      color: #60a5fa;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    .mission-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 8px;
+    }
+
+    .mission-instruction {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    /* 실시간 거리 데이터 패널 (Stage 1) */
+    .data-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      margin-bottom: 16px;
+    }
+
+    .data-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .data-row.target {
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed #334155;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .val-pa { color: #60a5fa; }
+    .val-pb { color: #f87171; }
+    .val-pc { color: #4ade80; }
+    .val-diff { color: #fbbf24; font-size: 1.05rem; }
+
+    /* 상태 안내 박스 */
+    .status-box {
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background-color: #334155;
+      color: #94a3b8;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+    }
+
+    .status-box.success {
+      background-color: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid #059669;
+    }
+
+    .status-box.error {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid #dc2626;
+    }
+
+    /* 서술형 설명 박스 */
+    .concept-box {
+      background: #0f172a;
+      border-left: 4px solid #3b82f6;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+
+    .concept-box strong {
+      color: #60a5fa;
+    }
+
+    .highlight-reason {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid #d97706;
+      color: #fbbf24;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    /* 입력 폼 및 옵션 카드리스트 */
+    .quiz-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-input {
+      width: 100%;
+      padding: 14px 16px;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .quiz-input:focus {
+      border-color: #3b82f6;
+    }
+
+    /* 선택지 카드 */
+    .option-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .option-card {
+      padding: 14px 16px;
+      background-color: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 10px;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .option-card:hover {
+      border-color: #3b82f6;
+      background-color: rgba(59, 130, 246, 0.1);
+    }
+
+    .option-card.selected {
+      border-color: #3b82f6;
+      background-color: rgba(59, 130, 246, 0.25);
+      color: #60a5fa;
+      font-weight: 700;
+    }
+
+    /* 관찰 결과 정리 표 */
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      background-color: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+
+    .summary-table th, .summary-table td {
+      padding: 10px 12px;
+      text-align: center;
+      border: 1px solid #334155;
+      font-size: 0.9rem;
+    }
+
+    .summary-table th {
+      background-color: #1e293b;
+      color: #60a5fa;
+      font-weight: 700;
+    }
+
+    /* 버튼 컨트롤 */
+    .btn-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      outline: none;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+    }
+
+    .btn-secondary {
+      background-color: #334155;
+      color: #f8fafc;
+    }
+
+    .btn-secondary:hover {
+      background-color: #475569;
+    }
+
+    .error-text {
+      color: #f87171;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* 반응형 레이아웃 */
+    @media (max-width: 768px) {
+      .app-container {
+        flex-direction: column;
+      }
+      .left-area {
+        flex: 1;
+        height: 50vh;
+        border-right: none;
+        border-bottom: 1px solid #334155;
+      }
+      .right-area {
+        flex: 1;
+        height: 50vh;
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- 왼쪽 (7): 수학 탐구 / 시각화 영역 -->
+  <div class="left-area">
+    <div class="canvas-wrapper">
+      <canvas id="canvas" width="600" height="600"></canvas>
+    </div>
+  </div>
+
+  <!-- 오른쪽 (3): 미션 영역 -->
+  <div class="right-area">
+    <div id="cardArea"></div>
+    <div id="btnArea" class="btn-container"></div>
+  </div>
+</div>
+
+<script>
+  // 1. 상태 및 상수 정의
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+
+  // 삼각형 꼭짓점 좌표
+  let A = { x: 220, y: 130, label: 'A' };
+  let B = { x: 480, y: 390, label: 'B' };
+  let C = { x: 120, y: 470, label: 'C' };
+
+  // 드래그 가능한 점 P
+  let P = { x: 260, y: 220, label: 'P' };
+  let isDragging = false;
+  let dragTarget = null;
+  const DRAG_RADIUS = 35;
+
+  // 진행 스테이지 정의
+  let currentStage = 1;
+  let stage1Step = 1;
+  let stage2Step = 1;
+  let stage3Step = 'M1_DRAG';
+
+  // Stage 1 상태
+  let step1Success = false;
+  let step3Success = false;
+  let step5Success = false;
+  let showBisectorAB = false;
+  let showBisectorAC = false;
+  let showBisectorBC = false;
+  let showCircumcircle = false;
+
+  // Stage 3 대화형 선택지 관리
+  let selectedOption = '';
+  let stage3StatusMsg = '';
+  let stage3StatusType = '';
+
+  // 2. 기하학 및 유틸리티 수식
+  function getDist(p1, p2) {
+    const dx = p1.x - p2.x;
+    const dy = p1.y - p2.y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function getCanvasCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY
+    };
+  }
+
+  // 외심 O의 위치 실시간 계산
+  function getCircumcenter(ptA, ptB, ptC) {
+    const D = 2 * (ptA.x * (ptB.y - ptC.y) + ptB.x * (ptC.y - ptA.y) + ptC.x * (ptA.y - ptB.y));
+    if (Math.abs(D) < 1e-5) {
+      return { x: (ptA.x + ptB.x + ptC.x) / 3, y: (ptA.y + ptB.y + ptC.y) / 3 };
+    }
+    const A2 = ptA.x * ptA.x + ptA.y * ptA.y;
+    const B2 = ptB.x * ptB.x + ptB.y * ptB.y;
+    const C2 = ptC.x * ptC.x + ptC.y * ptC.y;
+
+    const Ox = (A2 * (ptB.y - ptC.y) + B2 * (ptC.y - ptA.y) + C2 * (ptA.y - ptB.y)) / D;
+    const Oy = (A2 * (ptC.x - ptB.x) + B2 * (ptA.x - ptC.x) + C2 * (ptB.x - ptA.x)) / D;
+
+    return { x: Ox, y: Oy };
+  }
+
+  // 내각 및 삼각형 종류 계산
+  function getTriangleAngles(ptA, ptB, ptC) {
+    const a = getDist(ptB, ptC);
+    const b = getDist(ptA, ptC);
+    const c = getDist(ptA, ptB);
+
+    let cosA = (b*b + c*c - a*a) / (2 * b * c);
+    let cosB = (a*a + c*c - b*b) / (2 * a * c);
+    let cosC = (a*a + b*b - c*c) / (2 * a * b);
+
+    cosA = Math.max(-1, Math.min(1, cosA));
+    cosB = Math.max(-1, Math.min(1, cosB));
+    cosC = Math.max(-1, Math.min(1, cosC));
+
+    const degA = Math.acos(cosA) * (180 / Math.PI);
+    const degB = Math.acos(cosB) * (180 / Math.PI);
+    const degC = Math.acos(cosC) * (180 / Math.PI);
+
+    return { degA, degB, degC };
+  }
+
+  function getTriangleType(ptA, ptB, ptC) {
+    const { degA, degB, degC } = getTriangleAngles(ptA, ptB, ptC);
+    const maxDeg = Math.max(degA, degB, degC);
+
+    if (maxDeg >= 89.0 && maxDeg <= 91.0) {
+      return 'RIGHT';
+    } else if (maxDeg < 89.0) {
+      return 'ACUTE';
+    } else {
+      return 'OBTUSE';
+    }
+  }
+
+  function getHypotenuseEndpoints(ptA, ptB, ptC) {
+    const { degA, degB, degC } = getTriangleAngles(ptA, ptB, ptC);
+    const maxDeg = Math.max(degA, degB, degC);
+    if (maxDeg === degA) return { p1: ptB, p2: ptC };
+    if (maxDeg === degB) return { p1: ptA, p2: ptC };
+    return { p1: ptA, p2: ptB };
+  }
+
+  // 3. Canvas 렌더링
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (currentStage === 3) {
+      drawStage3Canvas();
+    } else {
+      drawStage1And2Canvas();
+    }
+  }
+
+  function drawStage1And2Canvas() {
+    if (showBisectorAB) drawBisector(A, B, '#a78bfa');
+    if (showBisectorAC) drawBisector(A, C, '#fb923c');
+    if (showBisectorBC) drawBisector(B, C, '#34d399');
+
+    if (showCircumcircle) {
+      const radius = getDist(P, A);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(P.x, P.y, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 3;
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.08)';
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.lineTo(C.x, C.y);
+    ctx.closePath();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 3;
+    ctx.fillStyle = '#1e293b';
+    ctx.fill();
+    ctx.stroke();
+
+    if (currentStage === 1) {
+      if (stage1Step <= 2) {
+        drawLine(P, A, '#60a5fa');
+        drawLine(P, B, '#f87171');
+      } else if (stage1Step <= 4) {
+        drawLine(P, A, '#60a5fa');
+        drawLine(P, C, '#4ade80');
+      } else {
+        drawLine(P, A, '#60a5fa');
+        drawLine(P, B, '#f87171');
+        drawLine(P, C, '#4ade80');
+      }
+    } else {
+      drawLine(P, A, '#60a5fa');
+      drawLine(P, B, '#f87171');
+      drawLine(P, C, '#4ade80');
+    }
+
+    drawPoint(A, '#f8fafc');
+    drawPoint(B, '#f8fafc');
+    drawPoint(C, '#f8fafc');
+
+    const labelP = showCircumcircle ? 'O (외심)' : 'P';
+    drawPoint(P, '#fbbf24', 12, labelP);
+
+    if (currentStage === 1) {
+      updateStage1Data();
+    }
+  }
+
+  function drawStage3Canvas() {
+    const O = getCircumcenter(A, B, C);
+    const R = getDist(O, A);
+
+    drawBisector(A, B, '#a78bfa');
+    drawBisector(B, C, '#34d399');
+    drawBisector(A, C, '#fb923c');
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(O.x, O.y, R, 0, Math.PI * 2);
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 2.5;
+    ctx.fillStyle = 'rgba(59, 130, 246, 0.05)';
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.lineTo(C.x, C.y);
+    ctx.closePath();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 3;
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.7)';
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    const isHypotenuseHighlighted = ['M2_Q2', 'M2_Q3', 'M2_SUMMARY'].includes(stage3Step);
+    let hypMidpoint = null;
+
+    if (isHypotenuseHighlighted) {
+      const hyp = getHypotenuseEndpoints(A, B, C);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(hyp.p1.x, hyp.p1.y);
+      ctx.lineTo(hyp.p2.x, hyp.p2.y);
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 6;
+      ctx.shadowColor = '#f43f5e';
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+      ctx.restore();
+
+      const mx = (hyp.p1.x + hyp.p2.x) / 2;
+      const my = (hyp.p1.y + hyp.p2.y) / 2;
+      hypMidpoint = { x: mx, y: my };
+
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillText('빗변', mx + 12, my - 8);
+    }
+
+    if (stage3Step === 'M2_SUMMARY' && hypMidpoint) {
+      drawPoint(hypMidpoint, '#ec4899', 11, 'M (빗변 중점 = O)');
+    }
+
+    drawPoint(A, '#60a5fa', 11, 'A');
+    drawPoint(B, '#60a5fa', 11, 'B');
+    drawPoint(C, '#60a5fa', 11, 'C');
+
+    drawPoint(O, '#fbbf24', 11, 'O (외심)');
+  }
+
+  function drawLine(p1, p2, color) {
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  function drawPoint(pt, color, radius = 8, customLabel = null) {
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillStyle = color;
+    ctx.fillText(customLabel || pt.label, pt.x + 12, pt.y - 10);
+  }
+
+  function drawBisector(p1, p2, color) {
+    const Mx = (p1.x + p2.x) / 2;
+    const My = (p1.y + p2.y) / 2;
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const perpX = -dy;
+    const perpY = dx;
+    const len = 900;
+    const dist = Math.sqrt(perpX * perpX + perpY * perpY);
+    if (dist === 0) return;
+
+    const uX = (perpX / dist) * len;
+    const uY = (perpY / dist) * len;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(Mx - uX, My - uY);
+    ctx.lineTo(Mx + uX, My + uY);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 4. Stage 1 실시간 판단
+  function updateStage1Data() {
+    const pa = getDist(P, A);
+    const pb = getDist(P, B);
+    const pc = getDist(P, C);
+
+    const elemPA = document.getElementById('valPA');
+    const elemPB = document.getElementById('valPB');
+    const elemPC = document.getElementById('valPC');
+    const elemDiff = document.getElementById('valDiff');
+    const statusBox = document.getElementById('statusBox');
+
+    if (stage1Step === 1) {
+      const diff = Math.abs(pa - pb);
+      if (elemPA) elemPA.textContent = pa.toFixed(1);
+      if (elemPB) elemPB.textContent = pb.toFixed(1);
+      if (elemDiff) elemDiff.textContent = diff.toFixed(1);
+
+      if (diff <= 3) {
+        step1Success = true;
+        if (statusBox) {
+          statusBox.className = 'status-box success';
+          statusBox.textContent = '🎉 성공! PA와 PB의 길이가 같습니다.';
+        }
+        renderButtons();
+      } else {
+        step1Success = false;
+        if (statusBox) {
+          statusBox.className = 'status-box';
+          statusBox.textContent = 'P를 드래그하여 두 거리를 맞춰보세요.';
+        }
+      }
+    } else if (stage1Step === 3) {
+      const diff = Math.abs(pa - pc);
+      if (elemPA) elemPA.textContent = pa.toFixed(1);
+      if (elemPC) elemPC.textContent = pc.toFixed(1);
+      if (elemDiff) elemDiff.textContent = diff.toFixed(1);
+
+      if (diff <= 3) {
+        step3Success = true;
+        if (statusBox) {
+          statusBox.className = 'status-box success';
+          statusBox.textContent = '🎉 성공! PA와 PC의 길이가 같습니다.';
+        }
+        renderButtons();
+      } else {
+        step3Success = false;
+        if (statusBox) {
+          statusBox.className = 'status-box';
+          statusBox.textContent = 'P를 드래그하여 두 거리를 맞춰보세요.';
+        }
+      }
+    } else if (stage1Step === 5) {
+      const maxVal = Math.max(pa, pb, pc);
+      const minVal = Math.min(pa, pb, pc);
+      const diff = maxVal - minVal;
+
+      if (elemPA) elemPA.textContent = pa.toFixed(1);
+      if (elemPB) elemPB.textContent = pb.toFixed(1);
+      if (elemPC) elemPC.textContent = pc.toFixed(1);
+      if (elemDiff) elemDiff.textContent = diff.toFixed(1);
+
+      if (diff <= 3) {
+        step5Success = true;
+        if (statusBox) {
+          statusBox.className = 'status-box success';
+          statusBox.textContent = '🎉 성공! 세 거리가 모두 같습니다.';
+        }
+        renderButtons();
+      } else {
+        step5Success = false;
+        if (statusBox) {
+          statusBox.className = 'status-box';
+          statusBox.textContent = 'P를 드래그하여 세 거리를 맞춰보세요.';
+        }
+      }
+    }
+  }
+
+  // 5. 메인 UI 렌더링
+  function renderUI() {
+    const cardArea = document.getElementById('cardArea');
+    cardArea.innerHTML = '';
+
+    if (currentStage === 1) {
+      renderStage1(cardArea);
+    } else if (currentStage === 'LOCK_1_TO_2') {
+      renderPasswordLock(cardArea, 1, 2);
+    } else if (currentStage === 2) {
+      renderStage2(cardArea);
+    } else if (currentStage === 'LOCK_2_TO_3') {
+      renderPasswordLock(cardArea, 2, 3);
+    } else if (currentStage === 3) {
+      renderStage3(cardArea);
+    }
+
+    renderButtons();
+    draw();
+  }
+
+  function renderStage1(container) {
+    let content = `<div class="stage-badge-header">STAGE 01</div>`;
+
+    if (stage1Step === 1) {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">탐구 1</span>
+          <div class="mission-title">거리 맞추기</div>
+          <div class="mission-instruction">점 P를 움직여 PA와 PB의 길이를 같게 만들어 보세요.</div>
+          <div class="data-panel">
+            <div class="data-row"><span>선분 PA</span><span class="val-pa" id="valPA">0</span></div>
+            <div class="data-row"><span>선분 PB</span><span class="val-pb" id="valPB">0</span></div>
+            <div class="data-row target"><span>거리 차이</span><span class="val-diff" id="valDiff">0</span></div>
+          </div>
+          <div id="statusBox" class="status-box">P를 드래그해보세요.</div>
+        </div>`;
+    } else if (stage1Step === 2) {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">원리 관찰 1</span>
+          <div class="mission-title">점들의 규칙 발견</div>
+          <div class="concept-box">
+            두 점 A, B에서 같은 거리에 있는 점 P를 이어 만든 선은 <strong>'선분 AB의 수직이등분선'</strong>이 됩니다.
+          </div>
+        </div>`;
+    } else if (stage1Step === 3) {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">탐구 2</span>
+          <div class="mission-title">다른 변 비교하기</div>
+          <div class="mission-instruction">점 P를 움직여 PA와 PC의 길이를 같게 만들어 보세요.</div>
+          <div class="data-panel">
+            <div class="data-row"><span>선분 PA</span><span class="val-pa" id="valPA">0</span></div>
+            <div class="data-row"><span>선분 PC</span><span class="val-pc" id="valPC">0</span></div>
+            <div class="data-row target"><span>거리 차이</span><span class="val-diff" id="valDiff">0</span></div>
+          </div>
+          <div id="statusBox" class="status-box">P를 드래그해보세요.</div>
+        </div>`;
+    } else if (stage1Step === 4) {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">원리 관찰 2</span>
+          <div class="mission-title">규칙의 확장</div>
+          <div class="concept-box">
+            마찬가지로 두 점 A, C에서 같은 거리에 있는 점 P가 만드는 선은 <strong>'선분 AC의 수직이등분선'</strong>이 됩니다.
+          </div>
+        </div>`;
+    } else if (stage1Step === 5) {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">최종 탐구</span>
+          <div class="mission-title">세 거리가 같은 점</div>
+          <div class="mission-instruction">PA, PB, PC가 모두 같아지는 교점으로 P를 움직여 보세요.</div>
+          <div class="data-panel">
+            <div class="data-row"><span>선분 PA</span><span class="val-pa" id="valPA">0</span></div>
+            <div class="data-row"><span>선분 PB</span><span class="val-pb" id="valPB">0</span></div>
+            <div class="data-row"><span>선분 PC</span><span class="val-pc" id="valPC">0</span></div>
+            <div class="data-row target"><span>최대 거리 차이</span><span class="val-diff" id="valDiff">0</span></div>
+          </div>
+          <div id="statusBox" class="status-box">P를 드래그해보세요.</div>
+        </div>`;
+    } else if (stage1Step === 6) {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">개념 정립</span>
+          <div class="mission-title">왜 수직이등분선의 교점일까?</div>
+          <div class="concept-box">
+            • AB 수직이등분선 위 ➔ <strong>PA = PB</strong><br>
+            • AC 수직이등분선 위 ➔ <strong>PA = PC</strong><br>
+            • 두 선이 만나는 점 P ➔ <strong>PA = PB = PC</strong>
+          </div>
+          <div class="highlight-reason">
+            💡 <strong>외심의 정의 증명:</strong><br>
+            외심은 <b>'외접원의 중심(세 꼭짓점까지의 거리가 같은 점)'</b>입니다. 수직이등분선의 교점 P는 PA=PB=PC를 완벽히 만족하므로, <strong>외심의 정의 때문에 수직이등분선의 교점은 외심이 될 수밖에 없습니다!</strong>
+          </div>
+        </div>`;
+    } else if (stage1Step === 7) {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">증명 완결</span>
+          <div class="mission-title">세 번째 변 검증</div>
+          <div class="mission-instruction">나머지 선분 BC의 수직이등분선도 그려보세요.</div>
+          <div id="extMsg1" class="concept-box" style="${showBisectorBC ? 'display:block;' : 'display:none;'}">
+            ✅ BC의 수직이등분선 역시 동일한 교점 P를 통과함을 확인할 수 있습니다!
+          </div>
+        </div>`;
+    } else if (stage1Step === 8) {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">STAGE 01 완료</span>
+          <div class="mission-title">외접원 확인하기</div>
+          <div class="mission-instruction">점 O를 중심으로 하는 외접원을 확인하세요.</div>
+          <div id="extMsg2" class="concept-box" style="${showCircumcircle ? 'display:block;' : 'display:none;'}">
+            🎉 세 꼭짓점 A, B, C를 모두 지나는 외접원이 완성되었습니다!
+          </div>
+        </div>`;
+    }
+
+    container.innerHTML = content;
+  }
+
+  function renderStage2(container) {
+    let content = `
+      <div class="stage-badge-header">STAGE 02</div>
+      <div class="mission-card">
+        <div class="mission-title" style="font-size:1.2rem; color:#10b981;">외심의 핵심 개념 짚고 가기</div>
+        <p style="font-size:0.85rem; color:#94a3b8; margin-bottom:16px;">빈칸을 알맞게 채워 외심 학습을 완료하세요!</p>
+    `;
+
+    if (stage2Step === 1) {
+      content += `
+        <span class="step-badge">문제 01</span>
+        <div class="mission-instruction" style="margin-top:8px;">
+          삼각형의 외심은 세 변의 <br><span style="color:#60a5fa; font-weight:800; text-decoration:underline;">( 빈칸 ① )</span> 의 교점입니다.
+        </div>
+        <div class="quiz-input-group">
+          <input type="text" id="quizInput" class="quiz-input" placeholder="정답을 입력하세요" autocomplete="off">
+          <div id="quizError" class="error-text"></div>
+        </div>
+      `;
+    } else if (stage2Step === 2) {
+      content += `
+        <span class="step-badge">문제 02</span>
+        <div class="mission-instruction" style="margin-top:8px;">
+          삼각형의 외심으로부터 세 <br><span style="color:#60a5fa; font-weight:800; text-decoration:underline;">( 빈칸 ② )</span> 까지의 거리는 모두 같습니다.
+        </div>
+        <div class="quiz-input-group">
+          <input type="text" id="quizInput" class="quiz-input" placeholder="정답을 입력하세요" autocomplete="off">
+          <div id="quizError" class="error-text"></div>
+        </div>
+      `;
+    } else if (stage2Step === 3) {
+      content += `
+        <span class="step-badge">문제 03</span>
+        <div class="mission-instruction" style="margin-top:8px;">
+          삼각형의 외접원의 중심이 되는 이 점을 <br><span style="color:#60a5fa; font-weight:800; text-decoration:underline;">( 빈칸 ③ )</span> 이라고 합니다.
+        </div>
+        <div class="quiz-input-group">
+          <input type="text" id="quizInput" class="quiz-input" placeholder="정답을 입력하세요" autocomplete="off">
+          <div id="quizError" class="error-text"></div>
+        </div>
+      `;
+    }
+
+    content += `</div>`;
+    container.innerHTML = content;
+  }
+
+  function renderPasswordLock(container, fromStage, toStage) {
+    container.innerHTML = `
+      <div class="stage-badge-header">STAGE UNLOCK</div>
+      <div class="mission-card" style="border-color:#10b981;">
+        <span class="step-badge" style="background:rgba(16,185,129,0.2); color:#34d399;">🔒 스테이지 잠금</span>
+        <div class="mission-title" style="margin-top:8px;">STAGE 0${toStage} 진입 비밀번호</div>
+        <div class="mission-instruction">
+          STAGE 0${fromStage}을 완료했습니다!<br>
+          다음 스테이지로 이동하려면 비밀번호를 입력하세요.
+        </div>
+        <div class="quiz-input-group">
+          <input type="password" id="pwInput" class="quiz-input" placeholder="비밀번호 입력" pattern="[0-9]*" inputmode="numeric">
+          <div id="pwError" class="error-text"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderOptionCard(val, text) {
+    const isSelected = selectedOption === val ? 'selected' : '';
+    return `<div class="option-card ${isSelected}" onclick="selectOption('${val}')">
+      <span>${text}</span>
+    </div>`;
+  }
+
+  function selectOption(val) {
+    selectedOption = val;
+    stage3StatusMsg = '';
+    stage3StatusType = '';
+    renderUI();
+  }
+
+  function renderStage3StatusBox() {
+    if (!stage3StatusMsg) return '';
+    return `<div class="status-box ${stage3StatusType}">${stage3StatusMsg}</div>`;
+  }
+
+  function renderStage3(container) {
+    let content = `<div class="stage-badge-header">STAGE 03</div>`;
+
+    if (stage3Step === 'M1_DRAG') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">미션 1</span>
+          <div class="mission-title">예각삼각형 탐구</div>
+          <div class="mission-instruction">세 각이 모두 90°보다 작은 삼각형을 만들어 보세요.<br><span style="font-size:0.85rem; color:#94a3b8;">(꼭짓점 A, B, C를 드래그하세요)</span></div>
+          ${renderStage3StatusBox()}
+        </div>`;
+    } else if (stage3Step === 'M1_QUESTION') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">관찰 질문</span>
+          <div class="mission-instruction">외심 O는 삼각형의 어디에 있나요?</div>
+          <div class="option-group">
+            ${renderOptionCard('내부', '삼각형의 내부')}
+            ${renderOptionCard('한변위', '삼각형의 한 변 위')}
+            ${renderOptionCard('외부', '삼각형의 외부')}
+          </div>
+          ${renderStage3StatusBox()}
+        </div>`;
+    } else if (stage3Step === 'M1_SUMMARY') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">결과 정리</span>
+          <div class="mission-title" style="color:#34d399;">예각삼각형의 외심</div>
+          <div class="concept-box">
+            ✅ <strong>예각삼각형의 외심은 삼각형의 내부에 있습니다.</strong>
+          </div>
+        </div>`;
+    } else if (stage3Step === 'M2_DRAG') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">미션 2</span>
+          <div class="mission-title">직각삼각형 탐구</div>
+          <div class="mission-instruction">한 각이 90°인 삼각형을 만들어 보세요.<br><span style="font-size:0.85rem; color:#94a3b8;">(약 89°~91° 범위 허용)</span></div>
+          ${renderStage3StatusBox()}
+        </div>`;
+    } else if (stage3Step === 'M2_Q1') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">관찰 질문 1</span>
+          <div class="mission-instruction">외심 O는 삼각형의 어디에 있나요?</div>
+          <div class="option-group">
+            ${renderOptionCard('내부', '삼각형 내부')}
+            ${renderOptionCard('한변위', '삼각형의 한 변 위')}
+            ${renderOptionCard('외부', '삼각형 외부')}
+          </div>
+          ${renderStage3StatusBox()}
+        </div>`;
+    } else if (stage3Step === 'M2_Q2') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">관찰 질문 2</span>
+          <div class="mission-title">변 관찰하기</div>
+          <div class="mission-instruction">외심은 어느 변 위에 있나요?</div>
+          <div class="concept-box">
+            화면에 핑크색으로 강조된 변은 직각과 마주 보는 가장 긴 변인 <strong>'빗변'</strong>입니다.
+          </div>
+        </div>`;
+    } else if (stage3Step === 'M2_Q3') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">관찰 질문 3</span>
+          <div class="mission-instruction">외심은 빗변의 어느 위치에 있나요?</div>
+          <div class="option-group">
+            ${renderOptionCard('끝', '한쪽 끝에 가까운 곳')}
+            ${renderOptionCard('중점', '빗변의 중점')}
+            ${renderOptionCard('일정치않음', '위치가 일정하지 않음')}
+          </div>
+          ${renderStage3StatusBox()}
+        </div>`;
+    } else if (stage3Step === 'M2_SUMMARY') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">결과 정리</span>
+          <div class="mission-title" style="color:#34d399;">직각삼각형의 외심</div>
+          <div class="concept-box">
+            ✅ <strong>직각삼각형의 외심은 빗변의 중점입니다.</strong>
+          </div>
+        </div>`;
+    } else if (stage3Step === 'M3_DRAG') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">미션 3</span>
+          <div class="mission-title">둔각삼각형 탐구</div>
+          <div class="mission-instruction">한 각이 90°보다 큰 삼각형을 만들어 보세요.</div>
+          ${renderStage3StatusBox()}
+        </div>`;
+    } else if (stage3Step === 'M3_QUESTION') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">관찰 질문</span>
+          <div class="mission-instruction">외심 O는 삼각형의 어디에 있나요?</div>
+          <div class="option-group">
+            ${renderOptionCard('내부', '삼각형 내부')}
+            ${renderOptionCard('한변위', '삼각형의 한 변 위')}
+            ${renderOptionCard('외부', '삼각형 외부')}
+          </div>
+          ${renderStage3StatusBox()}
+        </div>`;
+    } else if (stage3Step === 'M3_SUMMARY') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">결과 정리</span>
+          <div class="mission-title" style="color:#34d399;">둔각삼각형의 외심</div>
+          <div class="concept-box">
+            ✅ <strong>둔각삼각형의 외심은 삼각형의 외부에 있습니다.</strong>
+          </div>
+        </div>`;
+    } else if (stage3Step === 'SUMMARY_TABLE') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">핵심 요약</span>
+          <div class="mission-title">삼각형 종류에 따른 외심의 위치</div>
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>삼각형 종류</th>
+                <th>외심의 위치</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>예각삼각형</td>
+                <td>삼각형의 내부</td>
+              </tr>
+              <tr>
+                <td>직각삼각형</td>
+                <td>빗변의 중점</td>
+              </tr>
+              <tr>
+                <td>둔각삼각형</td>
+                <td>삼각형의 외부</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="concept-box">
+            🎉 세 가지 삼각형 종류에 따른 외심의 위치 특징을 모두 확인했습니다!
+          </div>
+        </div>`;
+    } else if (stage3Step === 'CHALLENGE_1_Q') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">도전 문제 1</span>
+          <div class="mission-title">직각삼각형과 외접원</div>
+          <div class="mission-instruction">직각삼각형 ABC에서 빗변의 길이가 10cm일 때, 이 삼각형의 외접원의 반지름 길이는 얼마일까요?</div>
+          <div class="option-group">
+            ${renderOptionCard('3cm', '3 cm')}
+            ${renderOptionCard('5cm', '5 cm')}
+            ${renderOptionCard('10cm', '10 cm')}
+            ${renderOptionCard('20cm', '20 cm')}
+          </div>
+          ${renderStage3StatusBox()}
+        </div>`;
+    } else if (stage3Step === 'CHALLENGE_2_Q') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">도전 문제 2</span>
+          <div class="mission-title">외심의 위치 탐구</div>
+          <div class="mission-instruction">외심이 삼각형의 외부에 위치하는 삼각형은 어떤 삼각형일까요?</div>
+          <div class="option-group">
+            ${renderOptionCard('예각삼각형', '예각삼각형')}
+            ${renderOptionCard('직각삼각형', '직각삼각형')}
+            ${renderOptionCard('둔각삼각형', '둔각삼각형')}
+            ${renderOptionCard('정삼각형', '정삼각형')}
+          </div>
+          ${renderStage3StatusBox()}
+        </div>`;
+    } else if (stage3Step === 'CHALLENGE_3_Q') {
+      content += `
+        <div class="mission-card">
+          <span class="step-badge">도전 문제 3</span>
+          <div class="mission-title">외심의 개념 종합</div>
+          <div class="mission-instruction">다음 중 외심에 대한 설명으로 올바른 것은 무엇일까요?</div>
+          <div class="option-group">
+            ${renderOptionCard('opt1', '① 모든 삼각형의 외심은 항상 내부에 있다.')}
+            ${renderOptionCard('opt2', '② 직각삼각형의 외심은 빗변의 중점에 위치한다.')}
+            ${renderOptionCard('opt3', '③ 외심에서 세 변에 이르는 거리는 항상 같다.')}
+            ${renderOptionCard('opt4', '④ 외심은 세 내각의 이등분선의 교점이다.')}
+          </div>
+          ${renderStage3StatusBox()}
+        </div>`;
+    } else if (stage3Step === 'STAGE3_COMPLETE') {
+      content += `
+        <div class="mission-card" style="border-color:#10b981; text-align:center;">
+          <div style="font-size:3rem; margin-bottom:12px;">🏆</div>
+          <div class="mission-title" style="color:#34d399; font-size:1.5rem;">축하합니다!</div>
+          <div class="mission-instruction" style="margin-top:12px;">
+            삼각형의 외심 개념 탐구부터 위치 성질, 도전 문제 풀이까지 모든 과정을 완벽하게 마스터했습니다!
+          </div>
+        </div>`;
+    }
+
+    container.innerHTML = content;
+  }
+
+  // 6. 버튼 컨트롤 제어
+  function renderButtons() {
+    const btnArea = document.getElementById('btnArea');
+    btnArea.innerHTML = '';
+
+    if (currentStage === 1) {
+      if (stage1Step === 1) {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-primary';
+        btn.textContent = '다음 (원리 관찰)';
+        btn.disabled = !step1Success;
+        if (!step1Success) btn.style.opacity = '0.5';
+        btn.onclick = () => {
+          stage1Step = 2;
+          showBisectorAB = true;
+          renderUI();
+        };
+        btnArea.appendChild(btn);
+      } else if (stage1Step === 2) {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-primary';
+        btn.textContent = '다음 (탐구 2)';
+        btn.onclick = () => {
+          stage1Step = 3;
+          renderUI();
+        };
+        btnArea.appendChild(btn);
+      } else if (stage1Step === 3) {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-primary';
+        btn.textContent = '다음 (원리 관찰)';
+        btn.disabled = !step3Success;
+        if (!step3Success) btn.style.opacity = '0.5';
+        btn.onclick = () => {
+          stage1Step = 4;
+          showBisectorAC = true;
+          renderUI();
+        };
+        btnArea.appendChild(btn);
+      } else if (stage1Step === 4) {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-primary';
+        btn.textContent = '다음 (최종 탐구)';
+        btn.onclick = () => {
+          stage1Step = 5;
+          renderUI();
+        };
+        btnArea.appendChild(btn);
+      } else if (stage1Step === 5) {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-primary';
+        btn.textContent = '다음 (개념 정립)';
+        btn.disabled = !step5Success;
+        if (!step5Success) btn.style.opacity = '0.5';
+        btn.onclick = () => {
+          stage1Step = 6;
+          renderUI();
+        };
+        btnArea.appendChild(btn);
+      } else if (stage1Step === 6) {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-primary';
+        btn.textContent = '다음 (세 번째 변 검증)';
+        btn.onclick = () => {
+          stage1Step = 7;
+          renderUI();
+        };
+        btnArea.appendChild(btn);
+      } else if (stage1Step === 7) {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-primary';
+        if (!showBisectorBC) {
+          btn.textContent = '선분 BC 수직이등분선 그리기';
+          btn.onclick = () => {
+            showBisectorBC = true;
+            renderUI();
+          };
+        } else {
+          btn.textContent = '다음 (외접원 확인)';
+          btn.onclick = () => {
+            stage1Step = 8;
+            renderUI();
+          };
+        }
+        btnArea.appendChild(btn);
+      } else if (stage1Step === 8) {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-primary';
+        if (!showCircumcircle) {
+          btn.textContent = '외접원 그리기';
+          btn.onclick = () => {
+            showCircumcircle = true;
+            renderUI();
+          };
+        } else {
+          btn.textContent = 'STAGE 02로 이동';
+          btn.onclick = () => {
+            currentStage = 'LOCK_1_TO_2';
+            renderUI();
+          };
+        }
+        btnArea.appendChild(btn);
+      }
+    } else if (currentStage === 'LOCK_1_TO_2') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '잠금 해제';
+      btn.onclick = checkPasswordLock1To2;
+      btnArea.appendChild(btn);
+    } else if (currentStage === 2) {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '정답 확인';
+      btn.onclick = checkStage2Answer;
+      btnArea.appendChild(btn);
+    } else if (currentStage === 'LOCK_2_TO_3') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '잠금 해제';
+      btn.onclick = checkPasswordLock2To3;
+      btnArea.appendChild(btn);
+    } else if (currentStage === 3) {
+      renderStage3Buttons(btnArea);
+    }
+  }
+
+  function renderStage3Buttons(btnArea) {
+    if (stage3Step === 'M1_DRAG') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '확인 및 질문으로';
+      btn.onclick = () => {
+        const type = getTriangleType(A, B, C);
+        if (type === 'ACUTE') {
+          stage3Step = 'M1_QUESTION';
+          stage3StatusMsg = '';
+          selectedOption = '';
+          renderUI();
+        } else {
+          stage3StatusMsg = '❌ 세 각이 모두 90° 미만인 예각삼각형을 만들어 주세요.';
+          stage3StatusType = 'error';
+          renderUI();
+        }
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'M1_QUESTION') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '정답 제출';
+      btn.onclick = () => {
+        if (!selectedOption) {
+          stage3StatusMsg = '⚠️ 선택지를 골라주세요.';
+          stage3StatusType = 'error';
+          renderUI();
+          return;
+        }
+        if (selectedOption === '내부') {
+          stage3Step = 'M1_SUMMARY';
+          stage3StatusMsg = '';
+          selectedOption = '';
+          renderUI();
+        } else {
+          stage3StatusMsg = '❌ 다시 관찰해보세요. 외심 O가 삼각형 안에 있나요?';
+          stage3StatusType = 'error';
+          renderUI();
+        }
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'M1_SUMMARY') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '다음 미션 (직각삼각형)';
+      btn.onclick = () => {
+        stage3Step = 'M2_DRAG';
+        stage3StatusMsg = '';
+        selectedOption = '';
+        renderUI();
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'M2_DRAG') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '확인 및 질문으로';
+      btn.onclick = () => {
+        const type = getTriangleType(A, B, C);
+        if (type === 'RIGHT') {
+          stage3Step = 'M2_Q1';
+          stage3StatusMsg = '';
+          selectedOption = '';
+          renderUI();
+        } else {
+          stage3StatusMsg = '❌ 한 각이 약 90°(89°~91°)인 직각삼각형을 만들어 주세요.';
+          stage3StatusType = 'error';
+          renderUI();
+        }
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'M2_Q1') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '정답 제출';
+      btn.onclick = () => {
+        if (!selectedOption) {
+          stage3StatusMsg = '⚠️ 선택지를 골라주세요.';
+          stage3StatusType = 'error';
+          renderUI();
+          return;
+        }
+        if (selectedOption === '한변위') {
+          stage3Step = 'M2_Q2';
+          stage3StatusMsg = '';
+          selectedOption = '';
+          renderUI();
+        } else {
+          stage3StatusMsg = '❌ 외심 O가 삼각형 변의 경계에 있는 것을 볼 수 있습니다.';
+          stage3StatusType = 'error';
+          renderUI();
+        }
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'M2_Q2') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '다음 질문';
+      btn.onclick = () => {
+        stage3Step = 'M2_Q3';
+        stage3StatusMsg = '';
+        selectedOption = '';
+        renderUI();
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'M2_Q3') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '정답 제출';
+      btn.onclick = () => {
+        if (!selectedOption) {
+          stage3StatusMsg = '⚠️ 선택지를 골라주세요.';
+          stage3StatusType = 'error';
+          renderUI();
+          return;
+        }
+        if (selectedOption === '중점') {
+          stage3Step = 'M2_SUMMARY';
+          stage3StatusMsg = '';
+          selectedOption = '';
+          renderUI();
+        } else {
+          stage3StatusMsg = '❌ 빗변의 정확히 한가운데(중점)에 위치해 있습니다.';
+          stage3StatusType = 'error';
+          renderUI();
+        }
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'M2_SUMMARY') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '다음 미션 (둔각삼각형)';
+      btn.onclick = () => {
+        stage3Step = 'M3_DRAG';
+        stage3StatusMsg = '';
+        selectedOption = '';
+        renderUI();
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'M3_DRAG') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '확인 및 질문으로';
+      btn.onclick = () => {
+        const type = getTriangleType(A, B, C);
+        if (type === 'OBTUSE') {
+          stage3Step = 'M3_QUESTION';
+          stage3StatusMsg = '';
+          selectedOption = '';
+          renderUI();
+        } else {
+          stage3StatusMsg = '❌ 한 각이 90°보다 큰 둔각삼각형을 만들어 주세요.';
+          stage3StatusType = 'error';
+          renderUI();
+        }
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'M3_QUESTION') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '정답 제출';
+      btn.onclick = () => {
+        if (!selectedOption) {
+          stage3StatusMsg = '⚠️ 선택지를 골라주세요.';
+          stage3StatusType = 'error';
+          renderUI();
+          return;
+        }
+        if (selectedOption === '외부') {
+          stage3Step = 'M3_SUMMARY';
+          stage3StatusMsg = '';
+          selectedOption = '';
+          renderUI();
+        } else {
+          stage3StatusMsg = '❌ 외심 O가 삼각형의 바깥쪽에 위치해 있습니다.';
+          stage3StatusType = 'error';
+          renderUI();
+        }
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'M3_SUMMARY') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '결과 요약표 보기';
+      btn.onclick = () => {
+        stage3Step = 'SUMMARY_TABLE';
+        renderUI();
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'SUMMARY_TABLE') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '도전 과제 시작하기';
+      btn.onclick = () => {
+        stage3Step = 'CHALLENGE_1_Q';
+        selectedOption = '';
+        stage3StatusMsg = '';
+        renderUI();
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'CHALLENGE_1_Q') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '정답 제출';
+      btn.onclick = () => {
+        if (!selectedOption) {
+          stage3StatusMsg = '⚠️ 선택지를 골라주세요.';
+          stage3StatusType = 'error';
+          renderUI();
+          return;
+        }
+        if (selectedOption === '5cm') {
+          stage3Step = 'CHALLENGE_2_Q';
+          selectedOption = '';
+          stage3StatusMsg = '';
+          renderUI();
+        } else {
+          stage3StatusMsg = '❌ 직각삼각형의 외심은 빗변의 중점이므로 반지름은 빗변 길이의 절반(5cm)입니다.';
+          stage3StatusType = 'error';
+          renderUI();
+        }
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'CHALLENGE_2_Q') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '정답 제출';
+      btn.onclick = () => {
+        if (!selectedOption) {
+          stage3StatusMsg = '⚠️ 선택지를 골라주세요.';
+          stage3StatusType = 'error';
+          renderUI();
+          return;
+        }
+        if (selectedOption === '둔각삼각형') {
+          stage3Step = 'CHALLENGE_3_Q';
+          selectedOption = '';
+          stage3StatusMsg = '';
+          renderUI();
+        } else {
+          stage3StatusMsg = '❌ 다시 생각해보세요! 외심이 외부에 위치하는 것은 둔각삼각형입니다.';
+          stage3StatusType = 'error';
+          renderUI();
+        }
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'CHALLENGE_3_Q') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '정답 제출';
+      btn.onclick = () => {
+        if (!selectedOption) {
+          stage3StatusMsg = '⚠️ 선택지를 골라주세요.';
+          stage3StatusType = 'error';
+          renderUI();
+          return;
+        }
+        if (selectedOption === 'opt2') {
+          stage3Step = 'STAGE3_COMPLETE';
+          selectedOption = '';
+          stage3StatusMsg = '';
+          renderUI();
+        } else {
+          stage3StatusMsg = '❌ 다시 확인해보세요. ② 직각삼각형의 외심은 빗변의 중점에 위치합니다.';
+          stage3StatusType = 'error';
+          renderUI();
+        }
+      };
+      btnArea.appendChild(btn);
+    } else if (stage3Step === 'STAGE3_COMPLETE') {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '처음부터 다시 학습하기';
+      btn.onclick = resetAll;
+      btnArea.appendChild(btn);
+    }
+  }
+
+  // 7. 암호 검증 및 정답 처리 (수정된 부분: 정답 노출 방지)
+  function checkPasswordLock1To2() {
+    const pwInput = document.getElementById('pwInput');
+    const pwError = document.getElementById('pwError');
+    if (pwInput && pwInput.value.trim() === '1023') {
+      currentStage = 2;
+      stage2Step = 1;
+      renderUI();
+    } else {
+      if (pwError) pwError.textContent = '❌ 비밀번호가 올바르지 않습니다. 다시 시도해 주세요.';
+    }
+  }
+
+  function checkPasswordLock2To3() {
+    const pwInput = document.getElementById('pwInput');
+    const pwError = document.getElementById('pwError');
+    if (pwInput && pwInput.value.trim() === '1210') {
+      currentStage = 3;
+      stage3Step = 'M1_DRAG';
+      A = { x: 250, y: 150, label: 'A' };
+      B = { x: 450, y: 400, label: 'B' };
+      C = { x: 150, y: 420, label: 'C' };
+      renderUI();
+    } else {
+      if (pwError) pwError.textContent = '❌ 비밀번호가 올바르지 않습니다. 다시 시도해 주세요.';
+    }
+  }
+
+  function checkStage2Answer() {
+    const quizInput = document.getElementById('quizInput');
+    const quizError = document.getElementById('quizError');
+    if (!quizInput) return;
+    const val = quizInput.value.trim().replace(/\s+/g, '');
+
+    if (stage2Step === 1) {
+      if (val === '수직이등분선' || val === '수직이등분선의' || val === '수직이등분') {
+        stage2Step = 2;
+        renderUI();
+      } else {
+        if (quizError) quizError.textContent = '❌ 오답입니다. (힌트: 세 변의 수직을 이루고 이등분하는 선)';
+      }
+    } else if (stage2Step === 2) {
+      if (val === '꼭짓점' || val === '꼭지점' || val === '꼭짓점까지' || val === '꼭지점까지') {
+        stage2Step = 3;
+        renderUI();
+      } else {
+        if (quizError) quizError.textContent = '❌ 오답입니다. (힌트: A, B, C와 같은 점)';
+      }
+    } else if (stage2Step === 3) {
+      if (val === '외심' || val === '외심이다') {
+        currentStage = 'LOCK_2_TO_3';
+        renderUI();
+      } else {
+        if (quizError) quizError.textContent = '❌ 오답입니다. (힌트: 외접원의 중심)';
+      }
+    }
+  }
+
+  function resetAll() {
+    currentStage = 1;
+    stage1Step = 1;
+    stage2Step = 1;
+    stage3Step = 'M1_DRAG';
+    step1Success = false;
+    step3Success = false;
+    step5Success = false;
+    showBisectorAB = false;
+    showBisectorAC = false;
+    showBisectorBC = false;
+    showCircumcircle = false;
+    selectedOption = '';
+    stage3StatusMsg = '';
+    stage3StatusType = '';
+    A = { x: 220, y: 130, label: 'A' };
+    B = { x: 480, y: 390, label: 'B' };
+    C = { x: 120, y: 470, label: 'C' };
+    P = { x: 260, y: 220, label: 'P' };
+    renderUI();
+  }
+
+  // 8. 마우스 및 터치 이벤트 핸들러
+  function handlePointerDown(e) {
+    const pos = getCanvasCoords(e);
+
+    if (currentStage === 1 || currentStage === 2) {
+      const distP = getDist(pos, P);
+      if (distP <= DRAG_RADIUS) {
+        isDragging = true;
+        dragTarget = 'P';
+      }
+    } else if (currentStage === 3) {
+      const distA = getDist(pos, A);
+      const distB = getDist(pos, B);
+      const distC = getDist(pos, C);
+
+      const minDist = Math.min(distA, distB, distC);
+      if (minDist <= DRAG_RADIUS) {
+        isDragging = true;
+        if (minDist === distA) dragTarget = 'A';
+        else if (minDist === distB) dragTarget = 'B';
+        else if (minDist === distC) dragTarget = 'C';
+      }
+    }
+  }
+
+  function handlePointerMove(e) {
+    if (!isDragging || !dragTarget) return;
+    const pos = getCanvasCoords(e);
+    pos.x = Math.max(30, Math.min(canvas.width - 30, pos.x));
+    pos.y = Math.max(30, Math.min(canvas.height - 30, pos.y));
+
+    if (dragTarget === 'P') {
+      P.x = pos.x;
+      P.y = pos.y;
+    } else if (dragTarget === 'A') {
+      A.x = pos.x;
+      A.y = pos.y;
+    } else if (dragTarget === 'B') {
+      B.x = pos.x;
+      B.y = pos.y;
+    } else if (dragTarget === 'C') {
+      C.x = pos.x;
+      C.y = pos.y;
+    }
+
+    draw();
+    if (currentStage === 1) updateStage1Data();
+  }
+
+  function handlePointerUp() {
+    isDragging = false;
+    dragTarget = null;
+  }
+
+  canvas.addEventListener('mousedown', handlePointerDown);
+  canvas.addEventListener('mousemove', handlePointerMove);
+  window.addEventListener('mouseup', handlePointerUp);
+
+  canvas.addEventListener('touchstart', (e) => { e.preventDefault(); handlePointerDown(e); }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => { e.preventDefault(); handlePointerMove(e); }, { passive: false });
+  window.addEventListener('touchend', handlePointerUp);
+
+  // 초기화
+  renderUI();
+</script>
+</body>
+</html>

@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다각형의 대각선 탐구실</title>
+<style>
+:root{
+  --bg:#f4f1ea; --card:#fffdf9; --ink:#1f2433; --muted:#6b6f7b; --line:#e3dccb;
+  --accent:#2f5d8a; --accent-soft:#e6eef6; --warm:#d9622b; --warm-soft:#fdeee4;
+  --ok:#1f8a4c; --ok-soft:#e3f4ea; --bad:#c0392b; --bad-soft:#fbe7e4;
+  --poly:#f2eee2; --edge:#2d3142; --edgeBlue:#3b6fd8;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+header{max-width:1200px;margin:0 auto;padding:16px 20px 4px}
+header h1{font-size:1.35rem;margin:0;letter-spacing:-.02em}
+header .sub{color:var(--muted);font-size:.9rem}
+.tabs{max-width:1200px;margin:10px auto 0;padding:0 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tab{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;text-align:left;color:var(--ink)}
+.tab small{display:block;color:var(--muted);font-size:.75rem;font-weight:700}
+.tab span{font-weight:700;font-size:.92rem}
+.tab.on{border-color:var(--accent);background:var(--accent-soft)}
+.tab.done small::after{content:" ✓";color:var(--ok)}
+.tab:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:1200px;margin:0 auto;padding:12px 20px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:start}
+@media(max-width:880px){
+  .wrap{grid-template-columns:1fr;padding:10px 14px 24px}
+  header,.tabs{padding-left:14px;padding-right:14px}
+  .tabs{grid-template-columns:repeat(2,1fr)}
+}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 24px rgba(60,50,20,.06);padding:16px}
+.stage{position:sticky;top:12px;display:flex;flex-direction:column;gap:10px}
+@media(max-width:880px){.stage{position:static}}
+.stage-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:3px 12px;font-weight:700;font-size:.9rem}
+.counter{font-weight:700;color:var(--warm)}
+svg#board{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}
+.drawing .vtx{cursor:pointer}
+.drawing .vtx:hover circle.face{fill:#fff3c4}
+.note{min-height:1.6em;font-size:.93rem;color:var(--muted);text-align:center}
+.note.warn{color:var(--bad)} .note.good{color:var(--ok)}
+.pulse{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.tools{display:flex;flex-direction:column;gap:8px}
+.tools label{font-size:.92rem}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>button{flex:1}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;transition:background .15s,border-color .15s}
+button:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+button.primary:hover:not(:disabled){background:#244a6f}
+button.sel{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.panel h2{margin:0 0 4px;font-size:1.2rem}
+.goal{background:var(--accent-soft);border-radius:10px;padding:8px 12px;font-size:.92rem;margin:8px 0}
+.goal b{color:var(--accent)}
+ol.guide{padding-left:1.3em;margin:8px 0;font-size:.95rem}
+ol.guide li{margin:3px 0}
+.section{margin-top:14px}
+.section h3{font-size:1rem;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.groups{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.group{border:1.5px solid var(--line);border-radius:12px;padding:8px;min-height:84px;background:#fff}
+.group .gh{font-weight:700;font-size:.9rem;margin-bottom:4px}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;margin:2px;font-weight:700;font-size:.9rem}
+.chip.e{background:#e4ecfb;color:var(--edgeBlue)}
+.chip.d{background:var(--warm-soft);color:var(--warm)}
+table.data{border-collapse:collapse;width:100%;font-size:.92rem;background:#fff}
+table.data th,table.data td{border:1px solid var(--line);padding:6px;text-align:center}
+table.data th{background:var(--accent-soft);font-size:.85rem}
+table.data td.empty{color:var(--muted);font-size:.85rem}
+.match{color:var(--ok);font-weight:700} .miss{color:var(--warm);font-weight:700}
+.wait{color:var(--muted);font-size:.9rem;border:1.5px dashed var(--line);border-radius:12px;padding:10px;text-align:center}
+.quiz{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:#fff;animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.quiz .qq{font-weight:700;margin-bottom:8px}
+.quiz .opts{display:flex;flex-direction:column;gap:6px}
+.quiz .opts button{text-align:left}
+.quiz .opts button.right{border-color:var(--ok);background:var(--ok-soft);opacity:1;font-weight:700}
+.quiz .opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fb{font-size:.92rem;margin-top:8px;padding:8px 10px;border-radius:10px;display:none}
+.fb.bad{display:block;background:var(--bad-soft)}
+.fb.good{display:block;background:var(--ok-soft)}
+.concl{margin-top:14px;border:2px solid var(--ok);border-radius:14px;padding:12px 14px;background:var(--ok-soft);animation:pop .3s ease}
+.concl h3{margin:0 0 6px;color:var(--ok)}
+.formula{display:block;margin:8px 0;padding:10px;border:2px dashed var(--accent);border-radius:12px;background:#fff;text-align:center;font-size:1.12rem;font-weight:700}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.15}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.92rem}
+input[type=number]{font:inherit;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);width:90px;background:#fff}
+input[type=number]:focus{outline:none;border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center}
+.stat b{display:block;font-size:1.25rem;color:var(--accent)}
+.stat small{color:var(--muted);font-size:.78rem}
+.prob{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff}
+.prob.solved{border-color:var(--ok);background:var(--ok-soft)}
+.prob .pq{margin-bottom:6px}
+.prob .pfb{font-size:.9rem;margin-top:6px}
+textarea{width:100%;font:inherit;font-size:.93rem;border:1.5px solid var(--line);border-radius:10px;padding:8px;min-height:64px;resize:vertical;background:#fff}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);justify-content:center}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>📐 다각형의 대각선 탐구실</h1>
+  <div class="sub">중학교 1학년 · 평면도형 — 직접 긋고, 기록하고, 규칙을 찾아보세요.</div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+
+<main class="wrap">
+  <section class="card stage">
+    <div class="stage-top">
+      <span class="tag" id="shapeName"></span>
+      <span class="counter" id="counter"></span>
+    </div>
+    <svg id="board" viewBox="0 0 400 400" aria-label="다각형 그림판"></svg>
+    <div class="legend" id="legend"></div>
+    <div class="note" id="note"></div>
+    <div class="tools" id="tools"></div>
+  </section>
+
+  <section class="card panel" id="panel"></section>
+</main>
+
+<script>
+/* ===================== 기본 ===================== */
+const L = 'ABCDEFGHIJKLMNO';
+const NAMES = {3:'삼각형',4:'사각형',5:'오각형',6:'육각형',7:'칠각형',8:'팔각형',9:'구각형',10:'십각형',11:'십일각형',12:'십이각형',13:'십삼각형',14:'십사각형',15:'십오각형'};
+const nm = k => NAMES[k] || k+'각형';
+const FRAC = (a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const $ = id => document.getElementById(id);
+const board=$('board'), panel=$('panel'), tools=$('tools'), note=$('note');
+
+const STAGES = [
+  {t:'탐구 1', s:'대각선이란?'},
+  {t:'탐구 2', s:'한 꼭짓점에서'},
+  {t:'탐구 3', s:'모든 대각선'},
+  {t:'탐구 4', s:'적용과 확장'}
+];
+
+const st = {
+  stage:0, unlocked:0, n:6, lines:new Set(), edgesDrawn:new Set(), sel:null, mode:null,
+  dimV:[], pulseV:[], marks:[], explore:null, animating:false,
+  s1:{q:0, done:false},
+  s2:{rows:{}, q:0, done:false},
+  s3:{rows:{}, q:0, done:false, counted:false},
+  s4:{solved:{}, view:'all', n:8},
+  memo:['','','','']
+};
+
+function pts(k){
+  const off=-Math.PI/2-Math.PI/k, R=150;
+  return Array.from({length:k},(_,i)=>{const a=off+2*Math.PI*i/k;return [200+R*Math.cos(a),205+R*Math.sin(a)];});
+}
+const adj=(a,b)=>{const d=Math.abs(a-b);return d===1||d===st.n-1;};
+const key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+const nameOf=k=>{const [a,b]=k.split('-').map(Number);return L[a]+L[b];};
+const total=k=>k*(k-3)/2;
+function setNote(t,c=''){note.textContent=t;note.className='note '+c;}
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function btn(text,cls,fn){const b=el('button',cls,text);b.onclick=fn;return b;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ===================== 그림 ===================== */
+function render(){
+  const n=st.n, P=pts(n);
+  let s=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="var(--poly)"/>`;
+  if(st.explore){
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(!adj(i,j)){
+      if(st.explore.view==='one'&&i!==0)continue;
+      const hue=st.explore.view==='one'?20:Math.round(360*i/n);
+      s+=`<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[j][0]}" y2="${P[j][1]}" stroke="hsl(${hue} 65% 50%)" stroke-width="${n>10?1.4:2.2}" opacity=".85"/>`;
+    }
+  }
+  st.lines.forEach(k=>{const [a,b]=k.split('-').map(Number);
+    s+=`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="var(--warm)" stroke-width="3.5" stroke-linecap="round"/>`;});
+  for(let i=0;i<n;i++){const j=(i+1)%n;
+    const blue=st.edgesDrawn.has(key(i,j));
+    s+=`<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[j][0]}" y2="${P[j][1]}" stroke="${blue?'var(--edgeBlue)':'var(--edge)'}" stroke-width="${blue?6:3}" stroke-linecap="round"/>`;}
+  st.marks.forEach(([i,j])=>{
+    const x=P[i][0]+(P[j][0]-P[i][0])*.2, y=P[i][1]+(P[j][1]-P[i][1])*.2;
+    s+=`<circle cx="${x}" cy="${y}" r="6" fill="var(--ok)" stroke="#fff" stroke-width="1.5"/>`;});
+  if(st.sel!==null) s+=`<circle cx="${P[st.sel][0]}" cy="${P[st.sel][1]}" r="26" fill="none" stroke="var(--accent)" stroke-width="3" class="pulse"/>`;
+  st.pulseV.forEach(i=>{s+=`<circle cx="${P[i][0]}" cy="${P[i][1]}" r="27" fill="none" stroke="var(--bad)" stroke-width="3" class="pulse"/>`;});
+  const rv=n>10?13:16, fs=n>10?13:16;
+  P.forEach((p,i)=>{
+    const dim=st.dimV.find(d=>d[0]===i), isSel=st.sel===i;
+    const fill=isSel?'var(--accent)':dim?'#d5d3cd':'#fff', tc=isSel?'#fff':'var(--edge)';
+    s+=`<g class="vtx" data-i="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="${rv+9}" fill="transparent"/>
+      <circle class="face" cx="${p[0]}" cy="${p[1]}" r="${rv}" fill="${fill}" stroke="var(--edge)" stroke-width="2.2"/>
+      <text x="${p[0]}" y="${p[1]+fs*.36}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${tc}" pointer-events="none">${L[i]}</text></g>`;
+    if(dim){const dx=p[0]-200,dy=p[1]-205,d=Math.hypot(dx,dy)||1;
+      s+=`<text x="${p[0]+dx/d*44}" y="${p[1]+dy/d*36+5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--muted)">${dim[1]}</text>`;}
+  });
+  board.innerHTML=s;
+  board.classList.toggle('drawing',!!st.mode&&st.mode!=='explore'&&!st.animating);
+  $('shapeName').textContent=nm(n);
+  const c = st.stage===0 ? `그은 선분: ${st.lines.size+st.edgesDrawn.size}개`
+          : (st.mode==='fromA'||st.mode==='all') ? `그은 대각선: ${st.lines.size}개`
+          : st.explore ? `대각선: ${st.explore.view==='one'?n-3:total(n)}개` : '';
+  $('counter').textContent=c;
+}
+
+board.addEventListener('click',e=>{
+  const g=e.target.closest('.vtx'); if(!g||!st.mode||st.mode==='explore'||st.animating)return;
+  const i=+g.dataset.i;
+  if(st.sel===null){st.sel=i;setNote(`${L[i]}를 골랐어요. 이을 꼭짓점을 하나 더 누르세요.`);render();return;}
+  if(st.sel===i){st.sel=null;setNote('선택을 취소했어요.');render();return;}
+  const a=st.sel,b=i; st.sel=null; const k=key(a,b);
+  if(st.mode==='free'){ onFreeDraw(a,b,k); return; }
+  if(adj(a,b)){setNote(`${nameOf(k)}는 다각형의 변이에요. 대각선이 아니에요.`,'warn');render();return;}
+  if(st.mode==='fromA'&&a!==0&&b!==0){setNote('이번 탐구에서는 꼭짓점 A에서 나가는 대각선만 그어요.','warn');render();return;}
+  if(st.lines.has(k)){setNote(`${nameOf(k)}는 이미 그었어요.`,'warn');render();return;}
+  st.lines.add(k); st.pulseV=[]; st.marks=[];
+  setNote(`${nameOf(k)}를 그었어요.`,'good'); render();
+});
+
+/* ===================== 공통: 탐구 질문 ===================== */
+function quiz(parent,def,answered,onOk){
+  const box=el('div','quiz');
+  box.append(el('div','qq','🔍 '+def.q));
+  const opts=el('div','opts'), fb=el('div','fb');
+  const bs=[];
+  (answered?def.choices:shuffle([...def.choices])).forEach(c=>{
+    const b=btn(c.t,'',()=>{
+      if(c.ok){bs.forEach(x=>x.disabled=true);b.classList.add('right');
+        if(def.ok){fb.className='fb good';fb.innerHTML=def.ok;}
+        onOk();}
+      else{b.classList.add('wrong');b.disabled=true;fb.className='fb bad';fb.innerHTML=c.fb;}
+    });
+    if(answered){b.disabled=true;if(c.ok)b.classList.add('right');}
+    bs.push(b);opts.append(b);
+  });
+  box.append(opts,fb);
+  if(answered&&def.ok){fb.className='fb good';fb.innerHTML=def.ok;}
+  parent.append(box);
+  if(!answered) box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(answered) onOk();
+}
+function chain(parent,defs,state,done){
+  let k=0;
+  const next=()=>{ if(k>=defs.length){done();return;}
+    const idx=k, answered=idx<state.q;
+    quiz(parent,defs[idx],answered,()=>{ if(idx>=state.q) state.q=idx+1; k++; next(); });
+  };
+  next();
+}
+function conclusion(parent,html,stageIdx){
+  const c=el('div','concl',`<h3>✅ 탐구 결과</h3>${html}`);
+  const memo=el('div','section',`<h3>✏️ 나의 탐구 노트</h3>`);
+  const ta=el('textarea'); ta.placeholder='오늘 발견한 것, 궁금한 점을 자유롭게 적어 보세요.'; ta.value=st.memo[stageIdx];
+  ta.oninput=()=>st.memo[stageIdx]=ta.value;
+  memo.append(ta); c.append(memo);
+  if(stageIdx<3) c.append(el('div','section'), btn(`${STAGES[stageIdx+1].t}로 이동 →`,'primary',()=>enter(stageIdx+1)));
+  parent.append(c);
+  st.unlocked=Math.max(st.unlocked,stageIdx+1); renderTabs();
+  c.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ===================== 탐구 1 ===================== */
+const Q1=[{
+  q:'그룹 ㉡에 속한 선분들은 어떤 공통점이 있나요?',
+  choices:[
+    {t:'이웃하지 않은 두 꼭짓점을 이은 선분이다',ok:true},
+    {t:'다각형의 안쪽을 지나는 선분이다',fb:'다각형 안쪽을 지나는 선분은 꼭짓점이 아닌 점을 이어도 만들 수 있어요. 그룹 ㉡의 선분들은 양 끝이 모두 무엇인가요? 그리고 그 두 꼭짓점은 어떤 위치에 있나요?'},
+    {t:'길이가 변보다 긴 선분이다',fb:'다각형의 모양이 바뀌면 길이도 바뀔 수 있어요. 길이를 재지 않고도 두 그룹을 구별할 수 있는 기준을 찾아보세요. 그룹 ㉠의 선분 양 끝 꼭짓점은 서로 어떤 관계인가요?'}
+  ],
+  ok:'그룹 ㉠의 선분은 모두 <b>이웃한</b> 꼭짓점을, 그룹 ㉡의 선분은 모두 <b>이웃하지 않은</b> 꼭짓점을 이었어요.'
+}];
+function stage1(){
+  st.n=6; st.mode='free';
+  panel.innerHTML=`<h2>탐구 1. 대각선이란 무엇일까?</h2>
+  <div class="goal"><b>탐구 목표</b> 다각형의 두 꼭짓점을 이은 선분을 분류해 보고, 대각선의 뜻을 알아봅니다.</div>
+  <ol class="guide">
+    <li>육각형의 꼭짓점 두 개를 차례로 눌러 여러 가지 선분을 그어 보세요.</li>
+    <li>그은 선분은 어떤 기준에 따라 <b>그룹 ㉠</b>(파랑)과 <b>그룹 ㉡</b>(주황)으로 자동 분류됩니다.</li>
+    <li>두 그룹을 나눈 기준이 무엇인지 관찰해 보세요.</li>
+  </ol>
+  <div class="section"><h3>📋 분류 결과</h3>
+    <div class="groups">
+      <div class="group"><div class="gh" style="color:var(--edgeBlue)">그룹 ㉠</div><div id="g1"></div></div>
+      <div class="group"><div class="gh" style="color:var(--warm)">그룹 ㉡</div><div id="g2"></div></div>
+    </div></div>
+  <div class="section" id="qa"></div>`;
+  $('legend').innerHTML=`<span><i style="background:var(--edgeBlue)"></i>그룹 ㉠</span><span><i style="background:var(--warm)"></i>그룹 ㉡</span>`;
+  updGroups(); check1();
+}
+function onFreeDraw(a,b,k){
+  const set=adj(a,b)?st.edgesDrawn:st.lines;
+  if(set.has(k)){setNote(`${nameOf(k)}는 이미 그었어요.`,'warn');render();return;}
+  set.add(k); setNote(`${nameOf(k)} → ${adj(a,b)?'그룹 ㉠':'그룹 ㉡'}`,'good');
+  render(); updGroups(); check1();
+}
+function updGroups(){
+  if(!$('g1'))return;
+  $('g1').innerHTML=[...st.edgesDrawn].map(k=>`<span class="chip e">${nameOf(k)}</span>`).join('')||'<small style="color:var(--muted)">아직 없음</small>';
+  $('g2').innerHTML=[...st.lines].map(k=>`<span class="chip d">${nameOf(k)}</span>`).join('')||'<small style="color:var(--muted)">아직 없음</small>';
+}
+let q1Started=false;
+function check1(){
+  const qa=$('qa'); if(!qa)return;
+  const e=st.edgesDrawn.size, d=st.lines.size;
+  if(e>=2&&d>=3||st.s1.q>0){
+    if(q1Started)return; q1Started=true; qa.innerHTML='<h3>💡 규칙 찾기</h3>';
+    chain(qa,Q1,st.s1,()=>{ st.s1.done=true;
+      conclusion(qa,`그룹 ㉠의 선분은 다각형의 <b>변</b>이고, 그룹 ㉡의 선분은 <b>대각선</b>이에요.
+      <span class="formula">대각선: 다각형에서 이웃하지 않은 두 꼭짓점을 이은 선분</span>`,0);});
+  } else {
+    qa.innerHTML=`<div class="wait">그룹 ㉠ 선분 2개 이상, 그룹 ㉡ 선분 3개 이상을 그으면 규칙 찾기 질문이 나타나요.<br>(현재 ㉠ ${e}개 · ㉡ ${d}개)</div>`;
+  }
+}
+
+/* ===================== 탐구 2 ===================== */
+const Q2=[
+  {q:'표를 보세요. n각형의 한 꼭짓점에서 그을 수 있는 대각선의 개수를 n을 사용하여 나타내면?',
+   choices:[
+     {t:'n − 1 (개)',fb:'오각형(n = 5)에 대입하면 4개가 되어요. 표에 기록한 오각형의 결과와 비교해 보세요.'},
+     {t:'n − 2 (개)',fb:'오각형(n = 5)에 대입하면 3개가 되어요. 표의 결과와 같은가요?'},
+     {t:'n − 3 (개)',ok:true},
+     {t:'n ÷ 2 (개)',fb:'육각형이라면 3개로 맞지만, 다른 다각형에서도 맞는지 표의 모든 줄에 대입해 보세요.'}],
+   ok:'표의 모든 다각형에서 <b>(꼭짓점의 수) − 3</b>이 성립해요.'},
+  {q:'왜 n에서 3을 빼야 할까요? 그림에서 회색으로 표시된 꼭짓점을 살펴보세요.',
+   choices:[
+     {t:'꼭짓점 A 자신과, A와 이웃한 두 꼭짓점으로는 대각선을 그을 수 없기 때문이다',ok:true},
+     {t:'다각형에는 항상 삼각형이 3개 생기기 때문이다',fb:'삼각형의 개수는 다각형마다 달라요. 회색 꼭짓점들은 A와 어떤 관계인지 살펴보세요.'},
+     {t:'A와 마주 보는 꼭짓점 3개로는 그을 수 없기 때문이다',fb:'마주 보는 꼭짓점과는 대각선을 그을 수 있었어요. 실제로 대각선을 그을 수 <b>없었던</b> 꼭짓점은 어디였나요?'}],
+   ok:'A 자신(1개)과 이웃한 꼭짓점(2개)을 빼면 n − 3개가 남아요.'}
+];
+function stage2(){
+  st.mode='fromA';
+  if(st.n<4||st.n>10) st.n=5;
+  panel.innerHTML=`<h2>탐구 2. 한 꼭짓점에서 그을 수 있는 대각선</h2>
+  <div class="goal"><b>탐구 목표</b> 여러 다각형에서 한 꼭짓점에서 그을 수 있는 대각선의 개수를 조사하고 규칙을 찾습니다.</div>
+  <ol class="guide">
+    <li>왼쪽 슬라이더로 다각형을 고르세요.</li>
+    <li>먼저 개수를 <b>예상</b>해서 적어 보세요. (선택)</li>
+    <li>꼭짓점 <b>A</b>에서 그을 수 있는 대각선을 모두 그은 뒤 <b>기록하기</b>를 누르세요.</li>
+    <li>서로 다른 다각형 <b>3가지 이상</b>을 조사해 보세요.</li>
+  </ol>
+  <div class="predict">예상: <input type="number" id="pred" min="0" placeholder="?">개 <button class="primary" id="rec">📝 기록하기</button></div>
+  <div class="section"><h3>📋 관찰 기록표</h3><div id="tbl"></div></div>
+  <div class="section" id="qa"></div>`;
+  $('legend').innerHTML=`<span><i style="background:var(--warm)"></i>A에서 그은 대각선</span>`;
+  $('rec').onclick=record2;
+  table2(); check2();
+}
+function record2(){
+  const n=st.n, c=st.lines.size;
+  if(c<n-3){setNote('A에서 더 그을 수 있는 대각선이 남아 있어요. 모든 꼭짓점을 확인해 보세요.','warn');return;}
+  const pv=$('pred').value.trim();
+  st.s2.rows[n]={pred:pv===''?null:+pv,count:c};
+  st.dimV=[[0,'A 자신'],[1,'이웃'],[n-1,'이웃']];
+  setNote(`기록했어요! A와 대각선으로 이을 수 없었던 꼭짓점이 회색으로 표시돼요.`,'good');
+  $('pred').value=''; render(); table2(); check2();
+}
+function table2(){
+  const ks=Object.keys(st.s2.rows).map(Number).sort((a,b)=>a-b);
+  let h=`<table class="data"><tr><th>다각형</th><th>꼭짓점의 수</th><th>나의 예상</th><th>한 꼭짓점에서 그은 대각선</th></tr>`;
+  if(!ks.length) h+=`<tr><td colspan="4" class="empty">아직 기록이 없어요.</td></tr>`;
+  ks.forEach(k=>{const r=st.s2.rows[k];
+    const p=r.pred===null?'—':`<span class="${r.pred===r.count?'match':'miss'}">${r.pred}</span>`;
+    h+=`<tr><td>${nm(k)}</td><td>${k}</td><td>${p}</td><td><b>${r.count}</b></td></tr>`;});
+  $('tbl').innerHTML=h+'</table>';
+}
+let q2Started=false;
+function check2(){
+  const qa=$('qa'); if(!qa)return;
+  const cnt=Object.keys(st.s2.rows).length;
+  if(cnt>=3||st.s2.q>0){
+    if(q2Started)return; q2Started=true; qa.innerHTML='<h3>💡 규칙 찾기</h3>';
+    chain(qa,Q2,st.s2,()=>{st.s2.done=true;
+      conclusion(qa,`<span class="formula">n각형의 한 꼭짓점에서 그을 수 있는 대각선의 개수 = n − 3</span>
+      n개의 꼭짓점 중에서 자기 자신과 이웃한 두 꼭짓점, 모두 3개를 뺀 나머지와 대각선을 그을 수 있어요.`,1);});
+  } else qa.innerHTML=`<div class="wait">서로 다른 다각형을 3가지 이상 조사하면 규칙 찾기 질문이 나타나요. (현재 ${cnt}가지)</div>`;
+}
+
+/* ===================== 탐구 3 ===================== */
+const Q3=[
+  {q:'표에서 ‘꼭짓점마다 센 개수의 합’과 ‘실제 대각선의 수’를 비교해 보세요. 어떤 관계가 있나요?',
+   choices:[
+     {t:'꼭짓점마다 센 개수의 합이 실제 대각선 수의 2배이다',ok:true},
+     {t:'꼭짓점마다 센 개수의 합이 실제 대각선 수보다 3만큼 크다',fb:'오각형은 10과 5, 육각형은 18과 9예요. 차이가 항상 3인가요? 차이 말고 나눗셈으로 비교해 보세요.'},
+     {t:'항상 같다',fb:'표의 두 열을 다시 비교해 보세요. 오각형에서 10과 5는 같은가요?'}],
+   ok:'모든 다각형에서 합 ÷ 2 = 실제 대각선의 수예요.'},
+  {q:'왜 2배가 될까요? 왼쪽의 <b>꼭짓점마다 세어 보기</b>를 실행해 보고 초록 점의 개수를 관찰해 보세요.',
+   choices:[
+     {t:'대각선마다 양 끝 꼭짓점이 2개라서, 하나의 대각선이 두 번씩 세어진다',ok:true},
+     {t:'대각선끼리 서로 만나는 점이 있어서 두 번 세어진다',fb:'대각선이 만나는 점은 세는 방법과 관계가 없어요. 세어 보기에서 초록 점은 대각선의 어느 쪽에 찍혔나요?'},
+     {t:'다각형을 그릴 때 실수로 두 번 그었기 때문이다',fb:'같은 대각선은 두 번 그을 수 없었어요. 그런데도 셀 때는 두 번씩 세어지는 이유를 세어 보기에서 찾아보세요.'}],
+   ok:'대각선 AC는 A에서 셀 때 한 번, C에서 셀 때 또 한 번 세어져요.'},
+  {q:'지금까지의 탐구를 종합하면, n각형의 대각선의 개수는?',
+   choices:[
+     {t:'n(n − 3)',fb:'이것은 꼭짓점마다 센 개수의 <b>합</b>이에요. 실제 대각선의 수와는 어떤 관계였나요?'},
+     {t:'n(n − 3) ÷ 2',ok:true},
+     {t:'(n − 3) ÷ 2',fb:'n − 3은 꼭짓점 <b>하나</b>에서 센 개수예요. 꼭짓점은 모두 몇 개인가요?'},
+     {t:'n(n − 2) ÷ 2',fb:'탐구 2에서 한 꼭짓점의 대각선은 n − 2개였나요? 기록을 떠올려 보세요.'}]}
+];
+function stage3(){
+  st.mode='all'; if(st.n<4||st.n>8) st.n=5;
+  panel.innerHTML=`<h2>탐구 3. 다각형의 모든 대각선</h2>
+  <div class="goal"><b>탐구 목표</b> 다각형의 대각선을 모두 그어 그 개수를 조사하고, 대각선의 개수를 구하는 방법을 찾습니다.</div>
+  <ol class="guide">
+    <li>슬라이더로 다각형을 고르고, <b>모든</b> 대각선을 그은 뒤 <b>기록하기</b>를 누르세요.</li>
+    <li>표의 ‘꼭짓점마다 센 개수의 합’은 탐구 2의 결과(n − 3)를 꼭짓점 수만큼 더한 값이에요.</li>
+    <li>서로 다른 다각형 <b>3가지 이상</b>을 조사하고 두 값을 비교해 보세요.</li>
+  </ol>
+  <div class="row"><button class="primary" id="rec">📝 기록하기</button></div>
+  <div class="section"><h3>📋 관찰 기록표</h3><div id="tbl"></div></div>
+  <div class="section" id="qa"></div>`;
+  $('legend').innerHTML=`<span><i style="background:var(--warm)"></i>그은 대각선</span><span><i style="background:var(--ok);height:10px;width:10px;border-radius:50%"></i>세어 보기 표시</span>`;
+  $('rec').onclick=record3;
+  table3(); check3();
+}
+function deficient(){
+  const n=st.n,cnt=Array(n).fill(0);
+  st.lines.forEach(k=>{const [a,b]=k.split('-').map(Number);cnt[a]++;cnt[b]++;});
+  return cnt.map((c,i)=>c<n-3?i:-1).filter(i=>i>=0);
+}
+function record3(){
+  const n=st.n;
+  if(st.lines.size<total(n)){
+    st.pulseV=deficient();
+    setNote('아직 빠진 대각선이 있어요. 빨갛게 깜빡이는 꼭짓점을 확인해 보세요.','warn'); render(); return;}
+  st.s3.rows[n]=st.lines.size; st.pulseV=[];
+  setNote(`${nm(n)}의 대각선 ${st.lines.size}개를 기록했어요.`,'good'); render(); table3(); check3();
+}
+function table3(){
+  const ks=Object.keys(st.s3.rows).map(Number).sort((a,b)=>a-b);
+  let h=`<table class="data"><tr><th>다각형</th><th>한 꼭짓점의<br>대각선 (n−3)</th><th>꼭짓점마다 센<br>개수의 합</th><th>실제<br>대각선의 수</th></tr>`;
+  if(!ks.length) h+=`<tr><td colspan="4" class="empty">아직 기록이 없어요.</td></tr>`;
+  ks.forEach(k=>{h+=`<tr><td>${nm(k)}</td><td>${k-3}</td><td>${k} × ${k-3} = ${k*(k-3)}</td><td><b>${st.s3.rows[k]}</b></td></tr>`;});
+  $('tbl').innerHTML=h+'</table>';
+}
+let q3Started=false;
+function check3(){
+  const qa=$('qa'); if(!qa)return;
+  const cnt=Object.keys(st.s3.rows).length;
+  if(cnt>=3||st.s3.q>0){
+    if(q3Started)return; q3Started=true; qa.innerHTML='<h3>💡 규칙 찾기</h3>';
+    chain(qa,Q3,st.s3,()=>{st.s3.done=true;
+      conclusion(qa,`<span class="formula">n각형의 대각선의 개수 = ${FRAC('n(n − 3)','2')}</span>
+      (꼭짓점의 수) × (한 꼭짓점에서 그은 대각선의 수)를 구하면 모든 대각선이 두 번씩 세어지므로 2로 나눠요.`,2);});
+  } else qa.innerHTML=`<div class="wait">서로 다른 다각형을 3가지 이상 조사하면 규칙 찾기 질문이 나타나요. (현재 ${cnt}가지)</div>`;
+}
+async function countAnim(){
+  if(st.animating)return;
+  if(st.lines.size<total(st.n)){st.pulseV=deficient();setNote('먼저 모든 대각선을 그어야 세어 볼 수 있어요.','warn');render();return;}
+  st.animating=true; st.marks=[]; st.pulseV=[]; renderTools();
+  let sum=0;
+  for(let i=0;i<st.n;i++){
+    st.sel=i; render();
+    const mine=[...st.lines].map(k=>k.split('-').map(Number)).filter(([a,b])=>a===i||b===i);
+    for(const [a,b] of mine){ st.marks.push(a===i?[a,b]:[b,a]); sum++;
+      setNote(`꼭짓점 ${L[i]}에서 세는 중… 지금까지 센 개수: ${sum}`); render(); await wait(260); }
+    await wait(250);
+  }
+  st.sel=null; st.animating=false; st.s3.counted=true;
+  setNote(`센 개수의 합: ${sum}개 / 실제 대각선: ${st.lines.size}개 — 대각선마다 초록 점이 몇 개씩 있나요?`,'good');
+  render(); renderTools();
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ===================== 탐구 4 ===================== */
+const PROBS=[
+  {q:'십각형의 한 꼭짓점에서 그을 수 있는 대각선의 개수는?',a:7,h:['한 꼭짓점에서 그을 수 있는 대각선의 개수는 n − 3이었어요.'],
+   fbFor:v=>v===9?'자기 자신만 뺐어요. 이웃한 꼭짓점도 생각해 보세요.':v===8?'두 개만 뺐어요. 자기 자신과 이웃 두 개는 모두 몇 개인가요?':null},
+  {q:'칠각형의 대각선의 개수는?',a:14,h:['n = 7을 n(n − 3) ÷ 2에 대입해 보세요.'],
+   fbFor:v=>v===28?'꼭짓점마다 센 개수의 합이에요. 이 합에서는 대각선이 몇 번씩 세어졌나요?':v===4?'한 꼭짓점에서의 개수예요. 전체 대각선을 구해 보세요.':null},
+  {q:'대각선의 개수가 20개인 다각형은 몇 각형인가요? (n의 값을 입력)',a:8,h:['n(n − 3) ÷ 2 = 20이면 n(n − 3) = 40이에요.','차이가 3인 두 자연수의 곱이 40인 경우를 찾아보세요.'],
+   fbFor:v=>(Number.isInteger(v)&&v>=3&&v<=30)?`${nm(v)}의 대각선은 ${v}×${v-3}÷2 = ${total(v)}개예요. 20개보다 ${total(v)<20?'적으니 n을 늘려 보세요.':'많으니 n을 줄여 보세요.'}`:null},
+  {q:'삼각형의 대각선의 개수는?',a:0,h:['삼각형에서 서로 이웃하지 않은 두 꼭짓점이 있나요? 공식에 n = 3을 대입해 보세요.']},
+  {q:'한 꼭짓점에서 그을 수 있는 대각선이 9개인 다각형의 대각선의 개수는?',a:54,h:['먼저 몇 각형인지 구해 보세요. n − 3 = 9','n = 12예요. 12 × 9 ÷ 2는?'],
+   fbFor:v=>v===108?'꼭짓점마다 센 개수의 합이에요. 2로 나눠야 해요.':null}
+];
+function stage4(){
+  st.mode='explore'; st.n=st.s4.n; st.explore={view:st.s4.view};
+  panel.innerHTML=`<h2>탐구 4. 적용과 확장</h2>
+  <div class="goal"><b>탐구 목표</b> 찾아낸 규칙을 여러 다각형에 적용하고, 꼭짓점의 수와 대각선의 수 사이의 관계를 관찰합니다.</div>
+  <div class="section"><h3>🔭 관찰하기</h3>
+    <p style="margin:0;font-size:.95rem">왼쪽 슬라이더로 꼭짓점의 수를 바꿔 보세요. 꼭짓점이 1개 늘어날 때마다 대각선은 몇 개씩 늘어나나요? 그 수에는 어떤 규칙이 있나요?</p>
+    <div id="grow" style="margin-top:8px"></div></div>
+  <div class="section"><h3>🧩 문제 해결</h3><div id="probs"></div></div>
+  <div class="section" id="fin"></div>`;
+  $('legend').innerHTML='';
+  growTable(); probs();
+}
+function growTable(){
+  let h=`<table class="data"><tr><th>n</th>`; for(let k=3;k<=10;k++)h+=`<td${k===st.n?' style="background:var(--warm-soft);font-weight:700"':''}>${k}</td>`;
+  h+=`</tr><tr><th>대각선</th>`; for(let k=3;k<=10;k++)h+=`<td>${total(k)}</td>`;
+  h+=`</tr><tr><th>증가량</th><td>—</td>`; for(let k=4;k<=10;k++)h+=`<td style="color:var(--warm)">+${total(k)-total(k-1)}</td>`;
+  $('grow').innerHTML=h+'</tr></table>';
+}
+function probs(){
+  const box=$('probs'); box.innerHTML='';
+  PROBS.forEach((p,i)=>{
+    const solved=st.s4.solved[i]; let tries=0;
+    const d=el('div','prob'+(solved?' solved':''),`<div class="pq"><b>${i+1}.</b> ${p.q}</div>`);
+    const row=el('div','row'); const inp=el('input'); inp.type='number'; inp.inputMode='numeric';
+    const fb=el('div','pfb');
+    const go=()=>{ if(inp.value.trim()==='')return; const v=Number(inp.value);
+      if(v===p.a){st.s4.solved[i]=true;d.className='prob solved';fb.innerHTML='⭕ 정답이에요!';inp.disabled=true;ok.disabled=true;checkFin();}
+      else{fb.innerHTML='🤔 '+((p.fbFor&&p.fbFor(v))||p.h[Math.min(tries,p.h.length-1)]);tries++;}};
+    inp.onkeydown=e=>{if(e.key==='Enter')go();};
+    const ok=btn('확인','primary',go); ok.style.flex='0 0 auto';
+    if(solved){inp.value=p.a;inp.disabled=true;ok.disabled=true;fb.innerHTML='⭕ 정답이에요!';}
+    row.append(inp,ok); d.append(row,fb); box.append(d);
+  });
+  checkFin();
+}
+function checkFin(){
+  const all=PROBS.every((_,i)=>st.s4.solved[i]); const f=$('fin'); if(!f)return;
+  if(all&&!f.innerHTML){
+    f.innerHTML=`<div class="concl"><h3>🎉 모든 탐구를 마쳤어요!</h3>
+    <b>정리</b><br>① 대각선: 다각형에서 이웃하지 않은 두 꼭짓점을 이은 선분<br>
+    ② n각형의 한 꼭짓점에서 그을 수 있는 대각선: n − 3 (개)<br>
+    ③ n각형의 대각선의 개수: ${FRAC('n(n − 3)','2')} (개)<br><br>
+    <b>더 생각해 보기</b> — n각형의 한 꼭짓점에서 대각선을 모두 그으면 다각형이 몇 개의 삼각형으로 나뉘나요? 이것을 이용하면 무엇을 구할 수 있을까요?</div>`;
+    st.unlocked=Math.max(st.unlocked,3); renderTabs();
+  }
+}
+
+/* ===================== 도구(왼쪽 아래) ===================== */
+function renderTools(){
+  tools.innerHTML='';
+  const s=st.stage;
+  if(s===1||s===2||s===3){
+    const [lo,hi]=s===1?[4,10]:s===2?[4,8]:[3,15];
+    const lab=el('label',null,`꼭짓점의 수 n = <b id="nv">${st.n}</b> (${nm(st.n)})`);
+    const r=el('input'); r.type='range'; r.min=lo; r.max=hi; r.value=st.n; r.disabled=st.animating;
+    r.oninput=()=>{st.n=+r.value; st.lines.clear(); st.dimV=[]; st.pulseV=[]; st.marks=[]; st.sel=null;
+      $('nv').textContent=st.n; lab.lastChild.textContent=` (${nm(st.n)})`;
+      if(s===3){st.s4.n=st.n; growTable(); updStats();}
+      setNote(s===3?'':(s===1?'꼭짓점 A를 먼저 눌러 보세요.':'꼭짓점 두 개를 차례로 눌러 대각선을 그어 보세요.')); render();};
+    tools.append(lab,r);
+  }
+  const row=el('div','row');
+  if(s<3) row.append(btn('🧽 모두 지우기','',()=>{if(st.animating)return;st.lines.clear();st.edgesDrawn.clear();st.dimV=[];st.pulseV=[];st.marks=[];st.sel=null;setNote('다시 그어 보세요.');render();updGroups();}));
+  if(s===2){const b=btn('🔢 꼭짓점마다 세어 보기','primary',countAnim);b.disabled=st.animating;row.append(b);}
+  if(s===3){
+    const a=btn('모든 대각선','',()=>{st.explore.view=st.s4.view='all';renderTools();render();updStats();});
+    const o=btn('꼭짓점 A에서만','',()=>{st.explore.view=st.s4.view='one';renderTools();render();updStats();});
+    (st.explore.view==='all'?a:o).classList.add('sel'); row.append(a,o);
+  }
+  tools.append(row);
+  if(s===3){tools.append(el('div','stats',`<div class="stat"><b id="s1"></b><small>꼭짓점 n</small></div><div class="stat"><b id="s2"></b><small>한 꼭짓점 n−3</small></div><div class="stat"><b id="s3"></b><small>전체 n(n−3)÷2</small></div>`));updStats();}
+}
+function updStats(){ if(!$('s1'))return; $('s1').textContent=st.n; $('s2').textContent=st.n-3; $('s3').textContent=total(st.n); }
+
+/* ===================== 단계 전환 ===================== */
+function renderTabs(){
+  const t=$('tabs'); t.innerHTML='';
+  STAGES.forEach((s,i)=>{
+    const done=[st.s1.done,st.s2.done,st.s3.done,PROBS.every((_,k)=>st.s4.solved[k])][i];
+    const b=el('button','tab'+(i===st.stage?' on':'')+(done?' done':''),`<small>${s.t}</small><span>${i<=st.unlocked?'':'🔒 '}${s.s}</span>`);
+    b.disabled=i>st.unlocked; b.onclick=()=>enter(i); t.append(b);
+  });
+}
+function enter(i){
+  if(st.animating)return;
+  st.stage=i; st.lines.clear(); st.edgesDrawn.clear(); st.sel=null; st.dimV=[]; st.pulseV=[]; st.marks=[]; st.explore=null;
+  q1Started=q2Started=q3Started=false;
+  [stage1,stage2,stage3,stage4][i]();
+  setNote(i===3?'':(i===1?'꼭짓점 A를 먼저 눌러 보세요.':'꼭짓점 두 개를 차례로 눌러 선분을 그어 보세요.'));
+  renderTabs(); renderTools(); render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+enter(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>피타고라스 정리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: 모눈종이 위 수업 노트 — 위쪽 단계 칩, 가운데 한 단계씩 넘기는 학습 카드, 아래쪽 이전/다음 */
+:root{
+  --bg:#f5f7f4; --paper:#ffffff; --ink:#1c2b2d; --muted:#5b6b6c; --line:#d7dfdb; --grid:#e6ece8; --gridStrong:#cdd8d2;
+  --accent:#1f6f6a; --accentInk:#ffffff; --accentSoft:#e3f1ee;
+  --ga:#f7d792; --gaInk:#8a5b00; --na:#f3b9c0; --naInk:#9b2f3d; --da:#a8dcca; --daInk:#17604b;
+  --shade:#b9d3f2; --shadeInk:#24508a;
+  --tri:#eef1ee; --ok:#2e8b57; --okSoft:#e2f3e8; --bad:#c0392b; --badSoft:#fbe6e3; --theorem:#fbf3e4; --theoremInk:#9a3b1b;
+  --display:"Do Hyeon","IBM Plex Sans KR",system-ui,sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141b1c; --paper:#1b2425; --ink:#e7eeec; --muted:#9db0ae; --line:#2f3d3e; --grid:#1f2c2d; --gridStrong:#2f4243;
+  --accent:#5cc3b8; --accentInk:#0d1a1a; --accentSoft:#1e3533;
+  --ga:#b9923c; --gaInk:#ffe2a6; --na:#b45f6b; --naInk:#ffd3d9; --da:#3f8f78; --daInk:#c9f2e4;
+  --shade:#3b5f8c; --shadeInk:#d3e5ff;
+  --tri:#263334; --ok:#6fd39a; --okSoft:#1c3427; --bad:#ff8a7a; --badSoft:#3a2321; --theorem:#2e2619; --theoremInk:#ffb48f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141b1c; --paper:#1b2425; --ink:#e7eeec; --muted:#9db0ae; --line:#2f3d3e; --grid:#1f2c2d; --gridStrong:#2f4243;
+  --accent:#5cc3b8; --accentInk:#0d1a1a; --accentSoft:#1e3533;
+  --ga:#b9923c; --gaInk:#ffe2a6; --na:#b45f6b; --naInk:#ffd3d9; --da:#3f8f78; --daInk:#c9f2e4;
+  --shade:#3b5f8c; --shadeInk:#d3e5ff;
+  --tri:#263334; --ok:#6fd39a; --okSoft:#1c3427; --bad:#ff8a7a; --badSoft:#3a2321; --theorem:#2e2619; --theoremInk:#ffb48f; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:24px 48px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.unit{font-family:var(--display);font-size:64px;line-height:.9;color:var(--accent)}
+.htext{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4.5vw,40px);line-height:1.15;margin:0}
+.goals{margin:0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.goals li::before{content:"• ";color:var(--accent)}
+
+.stepper{overflow-x:auto;scrollbar-width:thin;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;margin-inline:-4px;padding-inline:4px}
+.stepper ol{list-style:none;margin:0;padding:0;display:flex;gap:6px;min-width:max-content}
+.chip{display:flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:700;padding:6px 12px 6px 6px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip .no{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg);font-family:var(--mono);font-size:12px}
+.chip[aria-current="step"]{border-color:var(--accent);background:var(--accent);color:var(--accentInk)}
+.chip[aria-current="step"] .no{background:var(--accentInk);color:var(--accent)}
+.chip.done .no{background:var(--ok);color:#fff}
+.chip.done .no::after{content:"✓"} .chip.done .no span{display:none}
+.progress{height:6px;background:var(--paper);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+
+.step{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:20px}
+.step-head{display:flex;flex-direction:column;gap:6px}
+.tag{align-self:flex-start;font-family:var(--display);font-size:15px;padding:2px 12px;border-radius:999px;background:var(--accentSoft);color:var(--accent)}
+.tag.ex{background:var(--theorem);color:var(--theoremInk)}
+h2{font-family:var(--display);font-weight:400;font-size:28px;margin:0;line-height:1.25;text-wrap:balance}
+h3{font-size:17px;margin:0;display:flex;gap:8px;align-items:center}
+h3 .q{font-family:var(--display);font-weight:400;font-size:20px;color:var(--theoremInk)}
+p{margin:0;max-width:68ch}
+.muted{color:var(--muted)}
+.ov{text-decoration:overline;text-decoration-thickness:1.5px;text-underline-offset:2px;font-style:normal}
+.note.fig{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:center}
+@media (max-width:620px){.note.fig{grid-template-columns:1fr}}
+.note.fig svg{width:100%;max-width:240px;height:auto;justify-self:center}
+.block{display:flex;flex-direction:column;gap:12px}
+.divider{border:0;border-top:1.5px dashed var(--line);margin:4px 0}
+
+.bench{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.bench{grid-template-columns:1fr}}
+.stage{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;overflow:hidden;touch-action:none}
+.stage svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+.k{display:inline-grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;font-size:.85em;font-weight:700;border:1.5px solid currentColor;line-height:1;vertical-align:middle}
+.k.ga{color:var(--gaInk);background:var(--ga)} .k.na{color:var(--naInk);background:var(--na)} .k.da{color:var(--daInk);background:var(--da)}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cell{border-radius:10px;padding:8px 12px;display:flex;flex-direction:column}
+.cell.ga{background:var(--ga);color:var(--gaInk)} .cell.na{background:var(--na);color:var(--naInk)} .cell.da{background:var(--da);color:var(--daInk)}
+.cell .lbl{font-size:13px;font-weight:700}
+.cell .val{font-family:var(--mono);font-size:22px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cell .sub{font-size:12px;font-family:var(--mono)}
+.slider{display:grid;grid-template-columns:7em 1fr 3em;gap:10px;align-items:center;font-size:14px}
+.slider output{font-family:var(--mono);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.checks label{display:flex;gap:6px;align-items:center;cursor:pointer}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent);width:16px;height:16px}
+
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-size:14px;font-weight:700;border-radius:8px;padding:8px 14px;cursor:pointer;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accentInk);border-color:var(--accent)}
+button:focus-visible,a:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+th{font-weight:700;font-size:13px;background:var(--bg)}
+th.ga{background:var(--ga);color:var(--gaInk)} th.na{background:var(--na);color:var(--naInk)} th.da{background:var(--da);color:var(--daInk)}
+td{font-family:var(--mono)} td:first-child{font-family:var(--body);color:var(--muted)}
+td input{width:4.2em;font:inherit;font-family:var(--mono);text-align:center;padding:4px;border:1.5px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+td input.ok{border-color:var(--ok);background:var(--okSoft)} td input.no{border-color:var(--bad);background:var(--badSoft)}
+
+/* 문제 */
+.quiz{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--paper)}
+.quiz.solved{border-color:var(--ok)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{font-weight:500;font-family:var(--body)}
+.opts button.right{background:var(--okSoft);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts button.wrong{background:var(--badSoft);border-color:var(--bad);color:var(--bad)}
+.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ans input{width:6em;font:inherit;font-family:var(--mono);font-size:16px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.fb{font-size:14px;font-weight:700;min-height:1.4em}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--bad)}
+.probs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.prob{border:1.5px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.prob.pick{cursor:pointer}
+.prob.pick.on{border-color:var(--accent);background:var(--accentSoft)}
+.prob.pick.right{border-color:var(--ok);background:var(--okSoft)}
+.prob.pick.wrong{border-color:var(--bad);background:var(--badSoft)}
+.prob .pn{font-family:var(--mono);font-weight:500;color:var(--muted)}
+.prob svg{width:100%;height:auto;max-height:170px}
+.solution{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:15px;display:flex;flex-direction:column;gap:4px}
+.solution .ln{font-family:var(--mono)}
+
+.theorem{background:var(--theorem);border-radius:12px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px;align-items:center}
+@media (max-width:560px){.theorem{grid-template-columns:1fr}}
+.theorem .tt{font-family:var(--display);font-size:20px;color:var(--theoremInk)}
+.formula{font-family:var(--mono);font-size:22px;color:var(--accent);font-weight:500}
+.note{border-left:4px solid var(--accent);background:var(--bg);padding:12px 14px;border-radius:0 10px 10px 0;display:flex;flex-direction:column;gap:6px}
+.howto{margin:0;padding-left:1.2em;font-size:14px;color:var(--muted)}
+kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--paper)}
+.status{font-weight:700;font-size:15px}
+.status.done{color:var(--ok)}
+.meter{height:10px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--da);transition:width .3s}
+.cmp{font-family:var(--mono);font-size:17px;background:var(--bg);border-radius:10px;padding:10px 12px;font-variant-numeric:tabular-nums}
+.cmp b{font-size:20px}
+.cmp .eq{color:var(--ok)} .cmp .ne{color:var(--bad)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sumcard{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.score{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.score div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.score .s-ok{color:var(--ok);font-weight:700} .score .s-no{color:var(--muted)}
+.selfcheck label{display:flex;gap:8px;align-items:flex-start;font-size:15px;padding:4px 0;cursor:pointer}
+
+.navbar{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.navbar .where{font-size:13px;color:var(--muted)}
+
+/* SVG 공통 */
+.g-grid line{stroke:var(--grid);stroke-width:1;vector-effect:non-scaling-stroke}
+.g-grid line.axis{stroke:var(--gridStrong)}
+.g-over{pointer-events:none}
+.g-over line{stroke:var(--ink);stroke-opacity:.28;stroke-width:1;vector-effect:non-scaling-stroke}
+.outline{fill:none;stroke:var(--ink);stroke-width:1.8;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
+.sq{stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.sq.ga{fill:var(--ga)} .sq.na{fill:var(--na)} .sq.da{fill:var(--da);fill-opacity:.85}
+.tri{fill:var(--tri);stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.ra{fill:none;stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.dash{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+.dashTri{fill:var(--accent);fill-opacity:.12;stroke:var(--accent);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.vlabel{font-family:var(--body);font-weight:700;fill:var(--ink)}
+.slabel{font-family:var(--body);font-weight:700;text-anchor:middle;dominant-baseline:central}
+.handle{fill:var(--accent);stroke:var(--paper);stroke-width:3;vector-effect:non-scaling-stroke;cursor:grab}
+.handle-ring{fill:var(--accent);fill-opacity:.18;animation:pulse 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes pulse{0%,100%{fill-opacity:.08}50%{fill-opacity:.28}}
+.edge{fill:none;stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.tlabel{font-family:var(--body);font-size:13px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.tlabel.x{font-style:italic;font-weight:700;fill:var(--theoremInk)}
+.dim{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.shade{fill:var(--shade);transition:opacity .6s}
+.mtri{fill:var(--paper);stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.mt{transition:transform .9s cubic-bezier(.4,.1,.2,1)}
+.mt.noanim{transition:none}
+.shlabel{font-family:var(--mono);font-weight:500;fill:var(--shadeInk);text-anchor:middle;dominant-baseline:central;transition:opacity .6s}
+.angarc{fill:var(--na);fill-opacity:.6;stroke:var(--naInk);stroke-width:1;vector-effect:non-scaling-stroke}
+
+.ghost{fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.target{fill:var(--paper);stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
+.slot{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.piece{cursor:grab}
+.piece polygon{stroke:var(--ink);stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.piece.sel polygon{stroke:var(--accent);stroke-width:3.2}
+.piece.dragging{cursor:grabbing}
+.piece.anim{transition:transform .7s cubic-bezier(.3,.8,.3,1)}
+.plabel{font-family:var(--body);font-weight:700;fill:var(--muted);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.handle-ring{animation:none}.piece.anim,.mt,.shade,.shlabel,.progress i,.meter i{transition:none!important}}
+
+.ctl6{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.ctl6 .slider{flex:1;min-width:240px}
+.side6{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.side6.ab{stroke:#d6457a}
+.ra6{fill:none;stroke:var(--ink);stroke-width:1.4}
+.v6{font-family:var(--body);font-size:18px;font-weight:700;fill:var(--ink)}
+.pill rect{fill:var(--paper);stroke:var(--line);stroke-width:1}
+.pill text{font-family:var(--body);font-size:14px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.pill.hot rect{fill:var(--badSoft);stroke:#d6457a}
+.pill.okp rect{fill:var(--okSoft);stroke:var(--ok)} .pill.okp text{fill:var(--ok);font-weight:700}
+.handle6{fill:var(--accent);stroke:var(--paper);stroke-width:3;cursor:grab}
+.handle-ring6{fill:var(--accent);fill-opacity:.15;pointer-events:none}
+.t6 tr.live td{background:var(--accentSoft);font-weight:700}
+.t6 tr.live td:last-child{color:#d6457a;font-size:16px}
+.t6 tr.match td{outline:2px solid var(--accent);outline-offset:-2px}
+.fwith{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fwith svg{width:150px;max-width:100%;height:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="htext">
+      <h1>피타고라스 정리</h1>
+      <ul class="goals">
+        <li>피타고라스 정리를 이해하고 정당화할 수 있다.</li>
+        <li>세 변의 길이가 주어진 삼각형이 직각삼각형인지 판별할 수 있다.</li>
+      </ul>
+    </div>
+  </header>
+
+  <nav class="stepper" aria-label="학습 단계"><ol id="chips"></ol></nav>
+  <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+
+  <!-- 1. 생각해요 -->
+  <section class="step" data-title="생각해요">
+    <div class="step-head">
+      <span class="tag">생각해요</span>
+      <h2>세 정사각형 ㉮, ㉯, ㉰의 넓이를 구해 볼까?</h2>
+      <p>한 칸의 넓이가 1인 모눈 위에 ∠C = 90°인 직각삼각형 ABC와, 세 변을 각각 한 변으로 하는 정사각형 ㉮, ㉯, ㉰를 그렸습니다. 점 <b>A</b>는 위아래로, 점 <b>B</b>는 좌우로 끌어 모양을 바꿀 수 있어요.</p>
+    </div>
+    <div class="bench">
+      <div class="stage"><svg id="svg1" viewBox="-12.6 -12.6 19.2 19.2" aria-label="직각삼각형과 세 정사각형"></svg></div>
+      <div class="side">
+        <div class="readout">
+          <div class="cell ga"><span class="lbl"><span class="k ga">㉮</span> 넓이</span><span class="val" id="vGa">4</span><span class="sub" id="sGa"></span></div>
+          <div class="cell na"><span class="lbl"><span class="k na">㉯</span> 넓이</span><span class="val" id="vNa">1</span><span class="sub" id="sNa"></span></div>
+          <div class="cell da"><span class="lbl"><span class="k da">㉰</span> 넓이</span><span class="val" id="vDa">?</span><span class="sub" id="sDa"></span></div>
+        </div>
+        <div class="slider"><label for="rngA"><span class="ov">BC</span> 길이</label><input type="range" id="rngA" min="1" max="6" step="1" value="2"><output id="oA">2</output></div>
+        <div class="slider"><label for="rngB"><span class="ov">CA</span> 길이</label><input type="range" id="rngB" min="1" max="6" step="1" value="1"><output id="oB">1</output></div>
+        <div class="checks">
+          <label><input type="checkbox" id="chkBox"> ㉰를 둘러싼 정사각형 보기 (세는 방법 힌트)</label>
+          <label><input type="checkbox" id="chkShow"> ㉰의 넓이 보기</label>
+        </div>
+        <p class="muted" id="boxHint" hidden style="font-size:14px"></p>
+      </div>
+    </div>
+    <div class="block">
+      <h3>다음 표를 완성하고, ㉮와 ㉯의 넓이의 합과 ㉰의 넓이를 비교해 보자.</h3>
+      <p class="muted" style="font-size:14px">교과서 [그림 2], [그림 3]처럼 삼각형을 만들고 넓이를 세어 적어 보세요. <b>지금 모양 넣기</b>를 누르면 ㉮, ㉯의 넓이가 빈 줄에 들어갑니다. ㉰와 마지막 칸은 직접 구해 보세요.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th></th><th class="ga">㉮의 넓이</th><th class="na">㉯의 넓이</th><th class="da">㉰의 넓이</th><th>(㉮의 넓이) + (㉯의 넓이)</th></tr></thead>
+        <tbody id="tbl1">
+          <tr><td>[그림 1]</td><td>4</td><td>1</td><td>5</td><td>5</td></tr>
+          <tr data-row="2"><td>[그림 2]</td><td><input id="t2a" inputmode="numeric" aria-label="그림2 가의 넓이"></td><td><input id="t2b" inputmode="numeric" aria-label="그림2 나의 넓이"></td><td><input id="t2c" inputmode="numeric" aria-label="그림2 다의 넓이"></td><td><input id="t2d" inputmode="numeric" aria-label="그림2 합"></td></tr>
+          <tr data-row="3"><td>[그림 3]</td><td><input id="t3a" inputmode="numeric" aria-label="그림3 가의 넓이"></td><td><input id="t3b" inputmode="numeric" aria-label="그림3 나의 넓이"></td><td><input id="t3c" inputmode="numeric" aria-label="그림3 다의 넓이"></td><td><input id="t3d" inputmode="numeric" aria-label="그림3 합"></td></tr>
+        </tbody>
+      </table></div>
+      <div class="btns"><button id="btnFill">지금 모양 넣기</button><button class="primary" id="btnCheckTbl">표 확인하기</button><span class="fb" id="fbTbl"></span></div>
+    </div>
+    <div class="quiz" data-q="s1">
+      <h3><span class="q">Q</span> 표에서 (㉮의 넓이) + (㉯의 넓이)와 (㉰의 넓이)를 비교하면?</h3>
+      <div class="opts" data-answer="1"><button>(㉮ + ㉯)가 더 크다</button><button>항상 같다</button><button>㉰가 더 크다</button></div>
+      <div class="fb" data-ok="맞아요! 직각삼각형이면 언제나 (㉮의 넓이) + (㉯의 넓이) = (㉰의 넓이)입니다." data-no="표의 두 열을 다시 비교해 보세요."></div>
+    </div>
+  </section>
+
+  <!-- 2. 생각 1 -->
+  <section class="step" data-title="생각 1" hidden>
+    <div class="step-head">
+      <span class="tag">생각 1</span>
+      <h2>직각삼각형의 세 변의 길이 사이에는 어떤 관계가 있나요?</h2>
+    </div>
+    <div class="note fig">
+      <div class="block" style="gap:6px">
+      <p><b>생각해요</b>에서 (㉮의 넓이) + (㉯의 넓이) = (㉰의 넓이)가 성립함을 알 수 있었습니다. 세 정사각형 ㉮, ㉯, ㉰의 넓이는 각각 <span class="ov">BC</span>², <span class="ov">CA</span>², <span class="ov">AB</span>²이므로</p>
+      <p class="formula"><span class="ov">BC</span>² + <span class="ov">CA</span>² = <span class="ov">AB</span>²</p>
+      <p>이 성립합니다.</p>
+      </div>
+      <svg id="figThink1" viewBox="-6.4 -6.6 9.6 10" role="img" aria-label="직각삼각형 ABC의 세 변 위의 정사각형 넓이 BC², CA², AB²"></svg>
+    </div>
+    <p>직각을 낀 두 변의 길이를 <i>a</i>, <i>b</i>, 빗변의 길이를 <i>c</i>라 할 때 <b><i>a</i>² + <i>b</i>² = <i>c</i>²</b>인 관계가 항상 성립하는지 알아봅시다. 이 직각삼각형 4개를 이용하여 한 변의 길이가 <i>a</i> + <i>b</i>인 정사각형을 만들어 봅니다.</p>
+    <div class="bench">
+      <div class="stage"><svg id="svg2" viewBox="-12 -12 124 124" aria-label="직각삼각형 4개로 만든 정사각형"></svg></div>
+      <div class="side">
+        <div class="seg" role="group" aria-label="배치 선택"><button id="arr1" aria-pressed="true">[그림 1]</button><button id="arr2" aria-pressed="false">[그림 2]</button></div>
+        <button class="primary" id="btnMove">삼각형 옮기기 ▶</button>
+        <div class="slider"><label for="rA">a 길이</label><input type="range" id="rA" min="1" max="5" step="0.5" value="3"><output id="oRA">3</output></div>
+        <div class="slider"><label for="rB">b 길이</label><input type="range" id="rB" min="1" max="5" step="0.5" value="2"><output id="oRB">2</output></div>
+        <p class="muted" style="font-size:14px">두 그림 모두 한 변의 길이가 <i>a</i>+<i>b</i>인 정사각형에서 합동인 직각삼각형 4개를 뺀 것이므로, 색칠한 부분의 넓이는 같습니다.</p>
+      </div>
+    </div>
+    <div class="quiz" data-q="s2a">
+      <h3><span class="q">Q1</span> [그림 1]에서 색칠한 부분의 넓이는?</h3>
+      <div class="opts" data-answer="2"><button>(<i>a</i>+<i>b</i>)²</button><button>2<i>ab</i></button><button><i>a</i>² + <i>b</i>²</button><button><i>c</i>²</button></div>
+      <div class="fb" data-ok="맞아요. 한 변이 a인 정사각형과 한 변이 b인 정사각형이 있어요." data-no="[그림 1]의 색칠한 두 정사각형의 한 변의 길이를 보세요."></div>
+    </div>
+    <div class="quiz" data-q="s2b">
+      <h3><span class="q">Q2</span> [그림 2]에서 색칠한 부분의 넓이는?</h3>
+      <div class="opts" data-answer="0"><button><i>c</i>²</button><button>4<i>c</i></button><button><i>ab</i></button><button>(<i>a</i>+<i>b</i>)²</button></div>
+      <div class="fb" data-ok="맞아요. 네 변의 길이가 모두 c이고 네 각이 모두 같으므로 정사각형이에요. 따라서 a² + b² = c²" data-no="[그림 2]의 색칠한 사각형은 네 변의 길이가 모두 c인 정사각형이에요."></div>
+    </div>
+  </section>
+
+  <!-- 3. 개념 정리 -->
+  <section class="step" data-title="개념 정리" hidden>
+    <div class="step-head">
+      <span class="tag">개념 정리</span>
+      <h2>피타고라스 정리</h2>
+      <p>[그림 1]의 색칠한 부분 넓이는 <i>a</i>² + <i>b</i>²이고, [그림 2]의 색칠한 부분 넓이는 <i>c</i>²이므로 <i>a</i>² + <i>b</i>² = <i>c</i>²입니다. 즉, 직각삼각형에서 직각을 낀 두 변의 길이의 제곱의 합은 빗변의 길이의 제곱과 같습니다.</p>
+    </div>
+    <div class="theorem">
+      <div class="block" style="gap:6px">
+        <span class="tt">피타고라스 정리</span>
+        <p>직각삼각형에서 직각을 낀 두 변의 길이를 각각 <i>a</i>, <i>b</i>라 하고, 빗변의 길이를 <i>c</i>라고 하면</p>
+        <p class="formula">a² + b² = c²</p>
+      </div>
+      <svg id="thmTri" viewBox="0 0 170 110" aria-hidden="true"></svg>
+    </div>
+    <div class="quiz" data-q="s3">
+      <h3><span class="q">Q</span> 빈칸에 알맞은 말은? “직각삼각형에서 직각을 낀 두 변의 길이의 ( ㉠ )의 합은 ( ㉡ )의 길이의 제곱과 같다.”</h3>
+      <div class="opts" data-answer="3"><button>㉠ 합, ㉡ 빗변</button><button>㉠ 제곱, ㉡ 가장 짧은 변</button><button>㉠ 곱, ㉡ 빗변</button><button>㉠ 제곱, ㉡ 빗변</button></div>
+      <div class="fb" data-ok="정확해요! 빗변은 직각과 마주 보는 가장 긴 변입니다." data-no="a² + b² = c²에서 c는 어떤 변인지 떠올려 보세요."></div>
+    </div>
+  </section>
+
+  <!-- 4. 수학 실험실 -->
+  <section class="step" data-title="수학 실험실" hidden>
+    <div class="step-head">
+      <span class="tag">수학 실험실</span>
+      <h2>퍼즐로 확인하는 피타고라스 정리</h2>
+      <p>작은 두 정사각형 ㉮, ㉯를 나눈 조각을 <b>모두</b> 사용해서 큰 정사각형 ㉰를 빈틈없이 채워 보세요. 가장 큰 정사각형의 넓이가 나머지 두 정사각형의 넓이의 합과 같다면 피타고라스 정리가 성립함을 확인할 수 있습니다.</p>
+    </div>
+    <div class="seg" role="group" aria-label="퍼즐 선택"><button id="pz1" aria-pressed="true">퍼즐 1</button><button id="pz2" aria-pressed="false">퍼즐 2</button></div>
+    <div class="bench">
+      <div class="stage"><svg id="svgPz" viewBox="0 0 10 10" aria-label="피타고라스 퍼즐"></svg></div>
+      <div class="side">
+        <ol class="howto">
+          <li>조각을 끌어서 옮깁니다.</li>
+          <li>조각을 누른 뒤 회전 버튼, 더블클릭, 또는 <kbd>Q</kbd> <kbd>E</kbd> 키로 45°씩 돌립니다.</li>
+          <li>알맞은 자리 근처에 놓으면 딱 맞게 붙습니다.</li>
+        </ol>
+        <div class="btns">
+          <button id="rotL" aria-label="선택한 조각 왼쪽으로 45도 회전">⟲ 45°</button>
+          <button id="rotR" aria-label="선택한 조각 오른쪽으로 45도 회전">⟳ 45°</button>
+          <button id="btnHint">자리 힌트 보기</button>
+        </div>
+        <div><div class="status" id="pzStatus"></div><div class="meter"><i id="pzMeter"></i></div></div>
+        <div class="btns"><button id="btnSolve">정답 보기</button><button id="btnReset">처음으로</button></div>
+        <div class="note" id="pzDone" hidden>
+          <p><b>㉮와 ㉯의 조각만으로 ㉰가 빈틈없이 채워졌습니다.</b></p>
+          <p>조각을 옮기거나 돌려도 넓이는 변하지 않으므로 (㉮의 넓이) + (㉯의 넓이) = (㉰의 넓이), 즉 <b>a² + b² = c²</b>입니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 예제·문제 1 -->
+  <section class="step" data-title="예제·문제 1" hidden>
+    <div class="step-head">
+      <span class="tag ex">예제 1</span>
+      <h2>직각삼각형에서 <i>x</i>의 값 구하기</h2>
+    </div>
+    <div class="bench">
+      <div class="block">
+        <p>오른쪽 직각삼각형에서 <i>x</i>의 값을 구하시오.</p>
+        <div class="solution" id="ex1sol">
+          <span class="muted" style="font-size:13px">풀이</span>
+          <span class="ln" hidden>피타고라스 정리에 의하여</span>
+          <span class="ln" hidden>4² + 3² = <i>x</i>²,&nbsp; <i>x</i>² = 25 = 5²</span>
+          <span class="ln" hidden>그런데 <i>x</i> &gt; 0이므로 <i>x</i> = 5</span>
+        </div>
+        <div class="btns"><button id="btnEx1">풀이 한 줄씩 보기</button></div>
+      </div>
+      <div class="prob"><svg id="ex1Tri"></svg></div>
+    </div>
+    <hr class="divider">
+    <div class="block">
+      <h3><span class="q">문제 1</span> 다음 직각삼각형에서 <i>x</i>의 값을 구하시오.</h3>
+      <div class="probs">
+        <div class="prob quiz" data-q="p1a">
+          <span class="pn">(1)</span><svg id="p1aTri"></svg>
+          <div class="ans" data-answer="12"><label for="p1aIn"><i>x</i> =</label><input id="p1aIn" inputmode="decimal"><button>확인</button></div>
+          <div class="fb" data-ok="정답! 5² + x² = 13²에서 x² = 144, x = 12" data-no="빗변은 13 cm예요. 5² + x² = 13²을 세워 보세요."></div>
+        </div>
+        <div class="prob quiz" data-q="p1b">
+          <span class="pn">(2)</span><svg id="p1bTri"></svg>
+          <div class="ans" data-answer="17"><label for="p1bIn"><i>x</i> =</label><input id="p1bIn" inputmode="decimal"><button>확인</button></div>
+          <div class="fb" data-ok="정답! 15² + 8² = x²에서 x² = 289, x = 17" data-no="직각과 마주 보는 변 x가 빗변이에요."></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 생각 2 -->
+  <section class="step" data-title="생각 2" hidden>
+    <div class="step-head">
+      <span class="tag">생각 2</span>
+      <h2>직각삼각형이 되는 조건은 무엇인가요?</h2>
+      <p>삼각형의 세 변의 길이 사이에 어떤 관계가 있으면 직각삼각형이 되는지 알아봅시다. <b>함께해요</b> <span class="ov">BC</span> = 4, <span class="ov">CA</span> = 3이고 <span class="ov">AB</span>의 길이가 다른 △ABC를 그려 봅니다.</p>
+    </div>
+    <div class="block">
+      <div class="stage"><svg id="svg6" viewBox="0 0 480 260" aria-label="변 BC는 4, 변 CA는 3인 삼각형 ABC. 점 A를 움직일 수 있음"></svg></div>
+      <div class="ctl6">
+        <div class="seg" role="group" aria-label="삼각형 선택"><button data-ab="4">(가)</button><button data-ab="5">(나)</button><button data-ab="6">(다)</button></div>
+        <div class="slider"><label for="rAB"><span class="ov">AB</span> 길이</label><input type="range" id="rAB" min="1.5" max="6.9" step="0.1" value="4"><output id="oAB">4</output></div>
+        <label class="checks"><span style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="chkAng"> ∠C의 크기 재기</span></label>
+      </div>
+      <p class="muted" style="font-size:14px">점 <b>A</b>를 끌거나 슬라이더를 움직여 <span class="ov">AB</span>의 길이를 바꿔 보세요. <span class="ov">BC</span> = 4, <span class="ov">CA</span> = 3은 그대로이고, 아래 표의 <b>지금</b> 줄이 함께 바뀝니다.</p>
+    </div>
+    <div class="block">
+      <h3>1. 다음 표를 완성해 보자.</h3>
+      <div class="tablewrap"><table class="t6">
+        <thead><tr><th></th><th><span class="ov">BC</span>²</th><th><span class="ov">CA</span>²</th><th><span class="ov">BC</span>² + <span class="ov">CA</span>²</th><th><span class="ov">AB</span>²</th></tr></thead>
+        <tbody>
+          <tr class="live"><td>지금 <span id="liveAB"></span></td><td>16</td><td>9</td><td>25</td><td id="liveAB2"></td></tr>
+          <tr data-row="4"><td>(가)</td><td>16</td><td>9</td><td>25</td><td><input id="g1" data-answer="16" inputmode="numeric" aria-label="가의 AB 제곱"></td></tr>
+          <tr data-row="5"><td>(나)</td><td>16</td><td>9</td><td>25</td><td><input id="g2" data-answer="25" inputmode="numeric" aria-label="나의 AB 제곱"></td></tr>
+          <tr data-row="6"><td>(다)</td><td>16</td><td>9</td><td>25</td><td><input id="g3" data-answer="36" inputmode="numeric" aria-label="다의 AB 제곱"></td></tr>
+        </tbody>
+      </table></div>
+      <div class="cmp" id="cmp6"></div>
+      <div class="btns"><button class="primary" id="btnCheck6">표 확인하기</button><span class="fb" id="fb6"></span></div>
+    </div>
+    <div class="quiz" data-q="s6">
+      <h3><span class="q">2</span> ∠C의 크기를 확인하여 △ABC가 직각삼각형인 것을 찾아보자.</h3>
+      <div class="opts" data-answer="1"><button>(가)</button><button>(나)</button><button>(다)</button></div>
+      <div class="fb" data-ok="맞아요! (나)에서 3² + 4² = 5²이고 ∠C = 90°입니다." data-no="위 그림에서 ∠C가 90°인 것을 찾아보세요."></div>
+    </div>
+    <div class="note">
+      <p>(나)에서 △ABC의 세 변의 길이 3, 4, 5 사이에 3² + 4² = 5²의 관계가 있고, 이때 △ABC는 ∠C = 90°인 직각삼각형입니다. 즉, <b><span class="ov">BC</span>² + <span class="ov">CA</span>² = <span class="ov">AB</span>²</b>의 관계가 성립할 때 △ABC는 ∠C = 90°인 직각삼각형입니다.</p>
+    </div>
+    <div class="theorem">
+      <div class="block" style="gap:6px">
+        <span class="tt">직각삼각형이 되는 조건</span>
+        <p>삼각형의 세 변의 길이가 <i>a</i>, <i>b</i>, <i>c</i>일 때 <b><i>a</i>² + <i>b</i>² = <i>c</i>²</b>이면 이 삼각형은 빗변의 길이가 <i>c</i>인 직각삼각형이다.</p>
+        <p class="muted" style="font-size:14px">이 성질로 세 변의 길이가 주어진 삼각형이 직각삼각형인지 아닌지 판별할 수 있습니다.</p>
+      </div>
+      <svg id="thmTri2" viewBox="0 0 170 110" aria-hidden="true"></svg>
+    </div>
+  </section>
+
+  <!-- 7. 확인해요·문제 2 -->
+  <section class="step" data-title="확인해요·문제 2" hidden>
+    <div class="step-head">
+      <span class="tag">확인해요</span>
+      <h2>직각삼각형인지 판별하기</h2>
+    </div>
+    <div class="solution">
+      <span>(1) 세 변의 길이가 6 cm, 8 cm, 10 cm인 삼각형</span>
+      <span class="ln">→ 6² + 8² = 10²이므로 빗변의 길이가 10 cm인 직각삼각형이다.</span>
+      <span style="margin-top:6px">(2) 세 변의 길이가 2 cm, 3 cm, 4 cm인 삼각형</span>
+      <span class="ln">→ 2² + 3² ≠ 4²이므로 직각삼각형이 아니다.</span>
+    </div>
+    <p class="muted" style="font-size:14px">판별할 때는 <b>가장 긴 변</b>의 제곱과 나머지 두 변의 제곱의 합을 비교합니다.</p>
+    <hr class="divider">
+    <div class="quiz" data-q="p2">
+      <h3><span class="q">문제 2</span> 다음 중 직각삼각형인 것을 모두 고르시오.</h3>
+      <div class="probs" id="p2grid"></div>
+      <div class="btns"><button class="primary" id="btnP2">확인</button></div>
+      <div class="fb" id="fbP2"></div>
+    </div>
+  </section>
+
+  <!-- 8. 생각 넓히기 -->
+  <section class="step" data-title="생각 넓히기" hidden>
+    <div class="step-head">
+      <span class="tag ex">생각 넓히기 · 문제해결 · 추론</span>
+      <h2>빨대로 직각삼각형 만들기</h2>
+    </div>
+    <div class="bench">
+      <div class="block">
+        <p>길이가 각각 15 cm, 12 cm인 빨대가 있다. 빨대를 하나만 추가하여 직각삼각형을 만들려고 한다. 세 빨대 중 길이가 15 cm인 빨대가 가장 긴 빨대가 되도록 할 때, 추가할 빨대의 길이는 몇 cm인지 구하시오. <span class="muted">(단, 빨대의 두께는 생각하지 않는다.)</span></p>
+        <div class="quiz" data-q="s8">
+          <div class="ans" data-answer="9"><label for="s8In">추가할 빨대 =</label><input id="s8In" inputmode="decimal"><span>cm</span><button>확인</button></div>
+          <div class="fb" data-ok="정답! 15 cm가 빗변이므로 x² + 12² = 15², x² = 81, x = 9" data-no="가장 긴 15 cm 빨대가 빗변이 됩니다. x² + 12² = 15²을 풀어 보세요."></div>
+          <div class="btns"><button id="btnS8Hint">힌트 보기</button></div>
+          <p class="muted" id="s8Hint" hidden style="font-size:14px">가장 긴 변이 빗변이에요. 추가할 빨대를 <i>x</i> cm라 하면 직각을 낀 두 변은 <i>x</i>와 12입니다.</p>
+        </div>
+      </div>
+      <div class="stage"><svg id="svg8" viewBox="0 0 220 170" aria-label="빨대 그림"></svg></div>
+    </div>
+  </section>
+
+  <!-- 9. 마무리 -->
+  <section class="step" data-title="마무리" hidden>
+    <div class="step-head">
+      <span class="tag">마무리</span>
+      <h2>오늘 배운 내용 정리</h2>
+    </div>
+    <div class="summary">
+      <div class="sumcard">
+        <h3>피타고라스 정리</h3>
+        <p>직각삼각형에서 직각을 낀 두 변의 길이를 <i>a</i>, <i>b</i>, 빗변의 길이를 <i>c</i>라 하면</p>
+        <div class="fwith"><p class="formula">a² + b² = c²</p><svg id="sumTri1" viewBox="0 0 170 110" role="img" aria-label="직각을 낀 두 변 a, b와 빗변 c인 직각삼각형"></svg></div>
+        <p class="muted" style="font-size:14px">정당화: 한 변이 <i>a</i>+<i>b</i>인 정사각형에서 합동인 직각삼각형 4개를 빼는 두 가지 방법을 비교.</p>
+      </div>
+      <div class="sumcard">
+        <h3>직각삼각형이 되는 조건</h3>
+        <p>세 변의 길이가 <i>a</i>, <i>b</i>, <i>c</i>인 삼각형에서</p>
+        <div class="fwith"><p class="formula">a² + b² = c²</p><svg id="sumTri2" viewBox="0 0 170 110" role="img" aria-label="세 변 a, b, c인 삼각형에서 c와 마주 보는 각이 직각"></svg></div>
+        <p>이면 빗변의 길이가 <i>c</i>인 직각삼각형이다.</p>
+        <p class="muted" style="font-size:14px">판별: (가장 긴 변)² 과 (나머지 두 변의 제곱의 합)을 비교.</p>
+      </div>
+      <div class="sumcard">
+        <h3>문제 풀이 기록</h3>
+        <div class="score" id="score"></div>
+      </div>
+    </div>
+    <div class="sumcard selfcheck">
+      <h3>스스로 확인하기</h3>
+      <label><input type="checkbox" id="sc1"> 직각삼각형에서 빗변을 찾을 수 있다.</label>
+      <label><input type="checkbox" id="sc2"> 넓이를 이용하여 피타고라스 정리가 성립하는 이유를 설명할 수 있다.</label>
+      <label><input type="checkbox" id="sc3"> 피타고라스 정리를 이용하여 변의 길이를 구할 수 있다.</label>
+      <label><input type="checkbox" id="sc4"> 세 변의 길이로 직각삼각형인지 판별할 수 있다.</label>
+    </div>
+  </section>
+
+  <div class="navbar">
+    <button id="prev">← 이전</button>
+    <span class="where" id="where"></span>
+    <button class="primary" id="next">다음 →</button>
+  </div>
+</div>
+
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const pts=a=>a.map(p=>(+p[0]).toFixed(4)+','+(+p[1]).toFixed(4)).join(' ');
+const $=id=>document.getElementById(id);
+function svgPoint(svg,evt){const p=svg.createSVGPoint();p.x=evt.clientX;p.y=evt.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+
+/* ================= 단계 이동 ================= */
+const steps=[...document.querySelectorAll('section.step')];
+const done=new Set();
+let cur=0;
+const chips=$('chips');
+steps.forEach((s,i)=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<button class="chip" data-i="${i}"><span class="no"><span>${i+1}</span></span>${s.dataset.title}</button>`;
+  li.firstChild.addEventListener('click',()=>go(i));
+  chips.appendChild(li);
+});
+function stepHasQuiz(i){return steps[i].querySelector('.quiz')!==null}
+function refreshChips(){
+  chips.querySelectorAll('.chip').forEach((c,i)=>{
+    c.classList.toggle('done',done.has(i));
+    if(i===cur)c.setAttribute('aria-current','step');else c.removeAttribute('aria-current');
+  });
+  $('progBar').style.width=(done.size/steps.length*100)+'%';
+}
+function go(i){
+  if(i<0||i>=steps.length)return;
+  steps[cur].hidden=true;cur=i;steps[cur].hidden=false;
+  if(!stepHasQuiz(i)&&i!==3)done.add(i);
+  $('prev').disabled=cur===0;$('next').disabled=cur===steps.length-1;
+  $('where').textContent=`${cur+1} / ${steps.length} · ${steps[cur].dataset.title}`;
+  refreshChips();renderScore();
+  const c=chips.querySelector(`[data-i="${i}"]`);c&&c.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('prev').addEventListener('click',()=>go(cur-1));
+$('next').addEventListener('click',()=>go(cur+1));
+const solved=new Set();
+function checkStepDone(i){
+  const qs=[...steps[i].querySelectorAll('.quiz')];
+  if(qs.length&&qs.every(q=>q.classList.contains('solved'))){done.add(i);refreshChips();renderScore()}
+}
+function markSolved(q){
+  q.classList.add('solved');solved.add(q.dataset.q);
+  checkStepDone(steps.indexOf(q.closest('section.step')));
+}
+
+/* 객관식 */
+document.querySelectorAll('.opts').forEach(box=>{
+  const q=box.closest('.quiz'),fb=q.querySelector(':scope > .fb'),ans=+box.dataset.answer;
+  [...box.children].forEach((b,i)=>b.addEventListener('click',()=>{
+    if(q.classList.contains('solved'))return;
+    if(i===ans){b.classList.add('right');fb.textContent=fb.dataset.ok;fb.className='fb ok';markSolved(q)}
+    else{b.classList.add('wrong');fb.textContent=fb.dataset.no;fb.className='fb no'}
+  }));
+});
+/* 주관식 */
+document.querySelectorAll('.ans').forEach(box=>{
+  const q=box.closest('.quiz'),fb=q.querySelector('.fb'),inp=box.querySelector('input'),btn=box.querySelector('button');
+  const check=()=>{
+    const v=parseFloat(inp.value.replace(/[^0-9.\-]/g,''));
+    if(isNaN(v)){fb.textContent='숫자를 입력하세요.';fb.className='fb no';return}
+    if(Math.abs(v-+box.dataset.answer)<1e-9){fb.textContent=fb.dataset.ok;fb.className='fb ok';inp.disabled=true;btn.disabled=true;markSolved(q);if(q.dataset.q==='s8')drawStraws(true)}
+    else{fb.textContent=fb.dataset.no;fb.className='fb no'}
+  };
+  btn.addEventListener('click',check);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+});
+
+/* ================= 삼각형 그리기 도우미 ================= */
+// 변0 = P0P1(밑변), 변1 = P1P2, 변2 = P2P0
+function drawTri(svg,L,labels,opts={}){
+  const [a,b,c]=L;
+  const x=(a*a+c*c-b*b)/(2*a), y=-Math.sqrt(Math.max(0,c*c-x*x));
+  let P=[[0,0],[a,0],[x,y]];
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+  const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
+  const W=240,H=opts.H||150,pad=30,k=Math.min((W-2*pad)/w,(H-2*pad)/h);
+  const ox=(W-w*k)/2-Math.min(...xs)*k, oy=(H+h*k)/2;
+  P=P.map(([px,py])=>[px*k+ox,py*k+oy]);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+  el('polygon',{points:pts(P),class:'edge'},svg);
+  const G=[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3];
+  for(let i=0;i<3;i++){
+    const A=P[i],B=P[(i+1)%3];
+    const m=[(A[0]+B[0])/2,(A[1]+B[1])/2];
+    let n=[-(B[1]-A[1]),B[0]-A[0]];const ln=Math.hypot(...n);n=[n[0]/ln,n[1]/ln];
+    if((m[0]-G[0])*n[0]+(m[1]-G[1])*n[1]<0)n=[-n[0],-n[1]];
+    const t=el('text',{x:m[0]+n[0]*14,y:m[1]+n[1]*12,class:'tlabel'+(labels[i].includes('x')?' x':'')},svg);t.textContent=labels[i];
+  }
+  if(opts.mark){
+    for(let i=0;i<3;i++){
+      const V=P[i],A=P[(i+1)%3],B=P[(i+2)%3];
+      const u=[A[0]-V[0],A[1]-V[1]],v=[B[0]-V[0],B[1]-V[1]];
+      const cos=(u[0]*v[0]+u[1]*v[1])/(Math.hypot(...u)*Math.hypot(...v));
+      if(Math.abs(cos)<1e-6){
+        const s=9,uu=[u[0]/Math.hypot(...u)*s,u[1]/Math.hypot(...u)*s],vv=[v[0]/Math.hypot(...v)*s,v[1]/Math.hypot(...v)*s];
+        el('path',{d:`M${V[0]+uu[0]},${V[1]+uu[1]} L${V[0]+uu[0]+vv[0]},${V[1]+uu[1]+vv[1]} L${V[0]+vv[0]},${V[1]+vv[1]}`,class:'ra'},svg);
+      }
+    }
+  }
+}
+function thmTri(svg){
+  svg.innerHTML='';
+  const P=[[20,90],[150,90],[150,20]];
+  el('polygon',{points:pts(P),class:'edge'},svg);
+  el('path',{d:'M140,90 L140,80 L150,80',class:'ra'},svg);
+  [[85,104,'a'],[162,55,'b'],[76,44,'c']].forEach(([x,y,t])=>{const e=el('text',{x,y,class:'tlabel x'},svg);e.textContent=t});
+}
+thmTri($('thmTri'));thmTri($('thmTri2'));
+/* 마무리 그림 */
+thmTri($('sumTri1'));
+(function(){
+  const s=$('sumTri2');
+  const P=[[20,90],[150,90],[150,20]];
+  el('polygon',{points:pts(P),class:'edge'},s);
+  [[85,104,'a'],[162,55,'b'],[76,44,'c']].forEach(([x,y,t])=>{const e=el('text',{x,y,class:'tlabel x'},s);e.textContent=t});
+  el('path',{d:'M138,90 L138,78 L150,78',class:'ra'},s);
+  el('path',{d:'M128,90 A22,22 0 0 0 150,68',fill:'none',stroke:'var(--ok)','stroke-width':2},s);
+  const q=el('text',{x:118,y:70,class:'tlabel',style:'fill:var(--ok);font-weight:700;font-size:12px'},s);q.textContent='90°';
+})();
+
+drawTri($('ex1Tri'),[4,3,5],['4 cm','3 cm','x cm'],{mark:true});
+drawTri($('p1aTri'),[12,13,5],['x cm','13 cm','5 cm'],{mark:true});
+drawTri($('p1bTri'),[17,8,15],['x cm','8 cm','15 cm'],{mark:true});
+
+
+/* 생각 1 설명 그림 */
+(function(){
+  const s=$('figThink1'),a=3,b=2;
+  const C=[0,0],B=[-a,0],A=[0,-b];
+  el('polygon',{points:pts([B,A,[-b,-(a+b)],[-a-b,-a]]),class:'sq da'},s);
+  el('polygon',{points:pts([B,C,[0,a],[-a,a]]),class:'sq ga'},s);
+  el('polygon',{points:pts([C,A,[b,-b],[b,0]]),class:'sq na'},s);
+  el('polygon',{points:pts([A,B,C]),class:'tri'},s);
+  el('path',{d:'M-0.35,0 L-0.35,-0.35 L0,-0.35',class:'ra'},s);
+  const vl=(x,y,t)=>{const e=el('text',{x,y,class:'vlabel','font-size':.6},s);e.textContent=t};
+  vl(-a-.6,.55,'B');vl(.12,.6,'C');vl(.15,-b-.12,'A');
+  // 선분 기호가 있는 넓이 라벨
+  const seg=(cx,cy,name,fs,color)=>{
+    const g=el('g',{},s);
+    const t=el('text',{x:cx,y:cy,class:'slabel','font-size':fs},g);
+    t.style.fill=color;
+    const n=el('tspan',{},t);n.textContent=name;
+    const sup=el('tspan',{'font-size':fs*.65,dy:-fs*.35},t);sup.textContent='2';
+    const w=fs*1.32,x0=cx-w/2-fs*.18;
+    el('line',{x1:x0,y1:cy-fs*.62,x2:x0+w,y2:cy-fs*.62,stroke:color,'stroke-width':fs*.07},g);
+  };
+  seg(-a/2,a/2,'BC',.7,'var(--gaInk)');
+  seg(b/2,-b/2,'CA',.55,'var(--naInk)');
+  seg(-(a+b)/2,-(a+b)/2,'AB',.75,'var(--daInk)');
+})();
+
+/* ================= 1. 생각해요 : 모눈 ================= */
+const svg1=$('svg1');
+const S={a:2,b:1,show:false,box:false};
+const grid=el('g',{class:'g-grid'},svg1);
+for(let i=-12;i<=6;i++){el('line',{x1:i,y1:-12.6,x2:i,y2:6.6,class:i===0?'axis':''},grid);el('line',{x1:-12.6,y1:i,x2:6.6,y2:i,class:i===0?'axis':''},grid)}
+const gDraw=el('g',{},svg1);
+function draw1(){
+  const {a,b}=S;gDraw.innerHTML='';
+  const C=[0,0],B=[-a,0],A=[0,-b];
+  if(S.box){
+    el('rect',{x:-a-b,y:-(a+b),width:a+b,height:a+b,class:'dash'},gDraw);
+    [[[-a-b,-(a+b)],[-b,-(a+b)],[-a-b,-a]],[[-b,-(a+b)],[0,-(a+b)],[0,-b]],[[0,-b],[0,0],[-a,0]],[[-a,0],[-a-b,0],[-a-b,-a]]].forEach(t=>el('polygon',{points:pts(t),class:'dashTri'},gDraw));
+  }
+  el('polygon',{points:pts([B,A,[-b,-(a+b)],[-a-b,-a]]),class:'sq da'},gDraw);
+  el('polygon',{points:pts([B,C,[0,a],[-a,a]]),class:'sq ga'},gDraw);
+  el('polygon',{points:pts([C,A,[b,-b],[b,0]]),class:'sq na'},gDraw);
+  el('polygon',{points:pts([A,B,C]),class:'tri'},gDraw);
+  // 칸을 셀 수 있도록 색칠한 도형 위에 격자를 다시 그림
+  const lo=-(a+b),hiX=Math.max(b,0),hiY=a;
+  const cp=el('clipPath',{id:'shapesClip'},el('defs',{},gDraw));
+  [[[-a,0],[0,-b],[-b,-(a+b)],[-a-b,-a]],[[-a,0],[0,0],[0,a],[-a,a]],[[0,0],[0,-b],[b,-b],[b,0]],[A,B,C]].forEach(P=>el('polygon',{points:pts(P)},cp));
+  const ov=el('g',{class:'g-over','clip-path':'url(#shapesClip)'},gDraw);
+  for(let i=lo;i<=hiX;i++)el('line',{x1:i,y1:-(a+b),x2:i,y2:hiY},ov);
+  for(let j=-(a+b);j<=hiY;j++)el('line',{x1:lo,y1:j,x2:hiX,y2:j},ov);
+  [[[-a,0],[0,-b],[-b,-(a+b)],[-a-b,-a]],[[-a,0],[0,0],[0,a],[-a,a]],[[0,0],[0,-b],[b,-b],[b,0]],[A,B,C]]
+    .forEach(P=>el('polygon',{points:pts(P),class:'outline'},gDraw));
+  const r=Math.min(0.45,a/3,b/3);el('path',{d:`M${-r},0 L${-r},${-r} L0,${-r}`,class:'ra'},gDraw);
+  const lab=(x,y,t,c,s)=>{const e=el('text',{x,y,class:'slabel','font-size':s},gDraw);e.textContent=t;e.style.fill=c};
+  lab(-a/2,a/2,'㉮','var(--gaInk)',Math.min(1,.35+a*.18));
+  lab(b/2,-b/2,'㉯','var(--naInk)',Math.min(1,.35+b*.18));
+  lab((-a-b)/2,-(a+b)/2,'㉰','var(--daInk)',Math.min(1.2,.5+(a+b)*.08));
+  const vl=(x,y,t)=>{const e=el('text',{x,y,class:'vlabel','font-size':.75},gDraw);e.textContent=t};
+  vl(-a-.75,.75,'B');vl(.2,.75,'C');vl(.25,-b-.15,'A');
+  for(const [id,P] of [['hA',A],['hB',B]]){
+    el('circle',{cx:P[0],cy:P[1],r:.75,class:'handle-ring'},gDraw);
+    const h=el('circle',{cx:P[0],cy:P[1],r:.38,class:'handle',id,tabindex:0,'aria-label':id==='hA'?'점 A 움직이기':'점 B 움직이기'},gDraw);
+    h.addEventListener('pointerdown',e=>{e.preventDefault();dragH=id;svg1.setPointerCapture(e.pointerId)});
+  }
+  const ga=a*a,na=b*b,da=ga+na;
+  $('vGa').textContent=ga;$('vNa').textContent=na;$('vDa').textContent=S.show?da:'?';
+  $('sGa').innerHTML='<span class="ov">BC</span> = '+a;$('sNa').innerHTML='<span class="ov">CA</span> = '+b;$('sDa').textContent=S.show?'':'직접 세어 보세요';
+  $('oA').textContent=a;$('oB').textContent=b;
+  const hint=$('boxHint');hint.hidden=!S.box;
+  if(S.box)hint.textContent=`점선 정사각형(한 변 ${a+b})의 넓이 ${(a+b)**2}에서 색칠한 직각삼각형 4개(각 넓이 ${a*b/2})의 넓이를 빼면 ㉰의 넓이가 됩니다.`;
+}
+let dragH=null;
+svg1.addEventListener('pointermove',e=>{
+  if(!dragH)return;const p=svgPoint(svg1,e);
+  let v=Math.round(Math.max(1,Math.min(6,dragH==='hB'?-p.x:-p.y)));
+  if(dragH==='hB'){if(v!==S.a){S.a=v;$('rngA').value=v;draw1()}}else if(v!==S.b){S.b=v;$('rngB').value=v;draw1()}
+});
+['pointerup','pointercancel'].forEach(t=>svg1.addEventListener(t,()=>dragH=null));
+svg1.addEventListener('keydown',e=>{
+  const t=e.target.id;if(t!=='hA'&&t!=='hB')return;
+  const map={hA:{ArrowUp:1,ArrowDown:-1},hB:{ArrowLeft:1,ArrowRight:-1}};const d=map[t][e.key];if(!d)return;
+  e.preventDefault();const key=t==='hA'?'b':'a';S[key]=Math.max(1,Math.min(6,S[key]+d));$('rngA').value=S.a;$('rngB').value=S.b;draw1();$(t).focus();
+});
+$('rngA').addEventListener('input',e=>{S.a=+e.target.value;draw1()});
+$('rngB').addEventListener('input',e=>{S.b=+e.target.value;draw1()});
+$('chkBox').addEventListener('change',e=>{S.box=e.target.checked;draw1()});
+$('chkShow').addEventListener('change',e=>{S.show=e.target.checked;draw1()});
+draw1();
+let tblChecked=false;
+$('btnFill').addEventListener('click',()=>{
+  for(const r of [2,3]){if(!$(`t${r}a`).value&&!$(`t${r}b`).value){$(`t${r}a`).value=S.a*S.a;$(`t${r}b`).value=S.b*S.b;$(`t${r}c`).focus();return}}
+  $('fbTbl').textContent='빈 줄이 없어요. 값을 지우고 다시 넣어 보세요.';$('fbTbl').className='fb no';
+});
+const isSq=n=>n>0&&Number.isInteger(Math.sqrt(n));
+$('btnCheckTbl').addEventListener('click',()=>{
+  let allOk=true,msg='';
+  for(const r of [2,3]){
+    const [a,b,c,d]=['a','b','c','d'].map(k=>$(`t${r}${k}`));
+    const [va,vb,vc,vd]=[a,b,c,d].map(x=>parseFloat(x.value));
+    const okA=isSq(va),okB=isSq(vb),okD=okA&&okB&&vd===va+vb,okC=okA&&okB&&vc===va+vb;
+    [[a,okA],[b,okB],[c,okC],[d,okD]].forEach(([x,ok])=>{x.classList.toggle('ok',ok);x.classList.toggle('no',!ok&&x.value!=='')});
+    if(!(okA&&okB&&okC&&okD)){allOk=false;
+      if(!okA||!okB)msg=`[그림 ${r}] ㉮, ㉯는 정사각형이므로 (한 변)² 꼴의 수예요.`;
+      else if(!okD)msg=`[그림 ${r}] 마지막 칸은 ㉮와 ㉯의 넓이를 더한 값이에요.`;
+      else msg=`[그림 ${r}] ㉰의 넓이를 다시 세어 보세요. ‘둘러싼 정사각형 보기’가 도움이 됩니다.`;}
+  }
+  const fb=$('fbTbl');
+  if(allOk){fb.textContent='표를 바르게 완성했어요!';fb.className='fb ok';tblChecked=true}else{fb.textContent=msg;fb.className='fb no'}
+});
+
+/* ================= 2. 생각 1 : 삼각형 4개 옮기기 ================= */
+const svg2=$('svg2');
+const R={a:3,b:2,arr:1};
+function draw2(anim){
+  const {a,b}=R,s=a+b,k=100/s,A=a*k,B=b*k,S2=100;
+  if(!svg2._built){
+    svg2._built=true;
+    el('rect',{x:0,y:0,width:100,height:100,fill:'var(--paper)',stroke:'var(--ink)','stroke-width':2,'vector-effect':'non-scaling-stroke'},svg2);
+    svg2._sh1=el('g',{class:'shade-g'},svg2);svg2._sh2=el('g',{},svg2);
+    svg2._tris=[0,1,2,3].map(()=>{const g=el('g',{class:'mt'},svg2);el('polygon',{class:'mtri'},g);return g});
+    svg2._labs=el('g',{},svg2);
+  }
+  svg2._sh1.innerHTML='';svg2._sh2.innerHTML='';svg2._labs.innerHTML='';
+  // 그림1 색칠: a² 오른쪽 위, b² 왼쪽 아래
+  el('rect',{x:B,y:0,width:A,height:A,class:'shade',opacity:R.arr===1?1:0},svg2._sh1);
+  el('rect',{x:0,y:A,width:B,height:B,class:'shade',opacity:R.arr===1?1:0},svg2._sh1);
+  el('polygon',{points:pts([[B,0],[S2,B],[A,S2],[0,A]]),class:'shade',opacity:R.arr===2?1:0},svg2._sh2);
+  const fs=Math.max(6,Math.min(10,Math.min(A,B)*.35));
+  const sl=(x,y,t,on)=>{const e=el('text',{x,y,class:'shlabel','font-size':fs+2,opacity:on?1:0},svg2._sh2);e.textContent=t};
+  sl(B+A/2,A/2,'a²',R.arr===1);sl(B/2,A+B/2,'b²',R.arr===1);sl(50,50,'c²',R.arr===2);
+  // 삼각형: 직각 꼭짓점 (0,0), (b,0), (0,a)
+  const local=[[0,0],[B,0],[0,A]];
+  const T1=[[0,0,0],[S2,A,90],[B,A,180],[B,S2,270]];
+  const T2=[[0,0,0],[S2,0,90],[S2,S2,180],[0,S2,270]];
+  const T=R.arr===1?T1:T2;
+  svg2._tris.forEach((g,i)=>{
+    g.classList.toggle('noanim',!anim);
+    g.firstChild.setAttribute('points',pts(local));
+    g.style.transform=`translate(${T[i][0]}px,${T[i][1]}px) rotate(${T[i][2]}deg)`;
+  });
+  // 바깥 길이 표시
+  const L=svg2._labs,off=6;
+  const tx=(x,y,t)=>{const e=el('text',{x,y,class:'tlabel x'},L);e.style.fontSize='8px';e.textContent=t};
+  const top=R.arr===1?[['b',B/2],['a',B+A/2]]:[['b',B/2],['a',B+A/2]];
+  top.forEach(([t,x])=>tx(x,-off,t));
+  [['a',A/2],['b',A+B/2]].forEach(([t,y])=>tx(-off,y,t));
+  if(R.arr===1){[['b',B/2],['a',B+A/2]].forEach(([t,x])=>tx(x,100+off,t));[['a',A/2],['b',A+B/2]].forEach(([t,y])=>tx(100+off,y,t))}
+  else{[['a',A/2],['b',A+B/2]].forEach(([t,x])=>tx(x,100+off,t));[['b',B/2],['a',B+A/2]].forEach(([t,y])=>tx(100+off,y,t))}
+  if(!anim)requestAnimationFrame(()=>svg2._tris.forEach(g=>g.classList.remove('noanim')));
+  $('oRA').textContent=a;$('oRB').textContent=b;
+  $('arr1').setAttribute('aria-pressed',R.arr===1);$('arr2').setAttribute('aria-pressed',R.arr===2);
+  $('btnMove').textContent=R.arr===1?'삼각형 옮겨서 [그림 2] 만들기 ▶':'◀ 다시 [그림 1]로 옮기기';
+}
+$('arr1').addEventListener('click',()=>{R.arr=1;draw2(true)});
+$('arr2').addEventListener('click',()=>{R.arr=2;draw2(true)});
+$('btnMove').addEventListener('click',()=>{R.arr=R.arr===1?2:1;draw2(true)});
+$('rA').addEventListener('input',e=>{R.a=+e.target.value;draw2(false)});
+$('rB').addEventListener('input',e=>{R.b=+e.target.value;draw2(false)});
+draw2(false);
+
+/* ================= 4. 수학 실험실 : 퍼즐 ================= */
+const svgPz=$('svgPz');
+const area=P=>{let s=0;for(let i=0;i<P.length;i++){const [x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length];s+=x1*y2-x2*y1}return s/2};
+const centroid=P=>{let A=0,cx=0,cy=0;for(let i=0;i<P.length;i++){const [x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length];const f=x1*y2-x2*y1;A+=f;cx+=(x1+x2)*f;cy+=(y1+y2)*f}A/=2;return[cx/(6*A),cy/(6*A)]};
+const shift=(P,dx,dy)=>P.map(([x,y])=>[x+dx,y+dy]);
+function clip(P,axis,val,keepLess){
+  const out=[],idx=axis==='x'?0:1,inside=p=>keepLess?p[idx]<=val+1e-9:p[idx]>=val-1e-9;
+  for(let i=0;i<P.length;i++){const cur=P[i],prev=P[(i+P.length-1)%P.length];const ci=inside(cur),pi=inside(prev);
+    if(ci!==pi){const t=(val-prev[idx])/(cur[idx]-prev[idx]);out.push([prev[0]+t*(cur[0]-prev[0]),prev[1]+t*(cur[1]-prev[1])])}
+    if(ci)out.push(cur)}
+  return out;
+}
+const rot=(p,deg)=>{const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return[p[0]*c-p[1]*s,p[0]*s+p[1]*c]};
+function buildPerigal(){
+  const a=3,b=4,c=5,V=[a*a/c,-a*b/c],L=[0,0],Rr=[c,0];
+  const nB=[Rr[1]-V[1],-(Rr[0]-V[0])],sqB=[V,Rr,[Rr[0]+nB[0],Rr[1]+nB[1]],[V[0]+nB[0],V[1]+nB[1]]];
+  const nA=[V[1]-L[1],-(V[0]-L[0])],sqA=[L,V,[V[0]+nA[0],V[1]+nA[1]],[L[0]+nA[0],L[1]+nA[1]]];
+  const O=centroid(sqB),cols=['#f4c6cf','#86d1c3','#fbe3a8','#eaa8b0'],pieces=[];
+  [[true,true],[true,false],[false,true],[false,false]].forEach(([xl,yl],i)=>{
+    const P=clip(clip(sqB,'x',O[0],xl),'y',O[1],yl),k=[xl?c:0,yl?c:0];
+    pieces.push({src:P,tgt:shift(P,k[0]-O[0],k[1]-O[1]),color:cols[i]});
+  });
+  const ca=centroid(sqA);pieces.push({src:sqA,tgt:shift(sqA,c/2-ca[0],c/2-ca[1]),color:'#a9c4ec'});
+  return {c,tri:[L,V,Rr],V,sqA,sqB,pieces};
+}
+function buildIso(){
+  const c=4,L=[0,0],Rr=[4,0],V=[2,-2],sqA=[L,V,[0,-4],[-2,-2]],sqB=[V,Rr,[6,-2],[4,-4]],C2=[4,-2];
+  const pieces=[
+    {src:[[-2,-2],[2,-2],[0,-4]],tgt:[[0,4],[4,4],[2,2]],color:'#a9c4ec'},
+    {src:[[-2,-2],[0,0],[2,-2]],tgt:[[0,0],[2,2],[4,0]],color:'#f7c98a'},
+    {src:[V,C2,Rr],tgt:[[2,2],[4,2],[4,4]],color:'#9ec0ea'},
+    {src:[V,[4,-4],C2],tgt:[[2,2],[4,0],[4,2]],color:'#cdb7e6'},
+    {src:[C2,[4,-4],[6,-2]],tgt:[[0,0],[0,2],[2,2]],color:'#cfe8b8'},
+    {src:[C2,[6,-2],Rr],tgt:[[0,2],[0,4],[2,2]],color:'#f2b3bd'}];
+  return {c,tri:[L,V,Rr],V,sqA,sqB,pieces};
+}
+let PZ=null,selected=null,showHint=false;
+const gRoot=el('g',{},svgPz);
+function loadPuzzle(which){
+  const def=which===1?buildPerigal():buildIso(),{c}=def;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;[def.sqA,def.sqB,[[0,0],[c,c]]].flat().forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});
+  const pad=.7;svgPz.setAttribute('viewBox',`${x0-pad} ${y0-pad} ${x1-x0+2*pad} ${y1-y0+2*pad}`);
+  gRoot.innerHTML='';
+  const gBase=el('g',{},gRoot);
+  el('rect',{x:0,y:0,width:c,height:c,class:'target'},gBase);
+  el('polygon',{points:pts(def.sqA),class:'ghost'},gBase);el('polygon',{points:pts(def.sqB),class:'ghost'},gBase);
+  el('polygon',{points:pts(def.tri),class:'tri'},gBase);
+  const V=def.V,nrm=v=>{const l=Math.hypot(v[0],v[1]);return[v[0]/l*.3,v[1]/l*.3]};
+  const a1=nrm([def.tri[0][0]-V[0],def.tri[0][1]-V[1]]),a2=nrm([def.tri[2][0]-V[0],def.tri[2][1]-V[1]]);
+  el('path',{d:`M${V[0]+a1[0]},${V[1]+a1[1]} L${V[0]+a1[0]+a2[0]},${V[1]+a1[1]+a2[1]} L${V[0]+a2[0]},${V[1]+a2[1]}`,class:'ra'},gBase);
+  const t=el('text',{x:c/2,y:c/2,class:'plabel','font-size':1.1},gBase);t.textContent='㉰';
+  const gSlots=el('g',{id:'slots'},gRoot);gSlots.style.display=showHint?'':'none';
+  const slots=def.pieces.map(p=>{el('polygon',{points:pts(p.tgt),class:'slot'},gSlots);return{poly:p.tgt,c:centroid(p.tgt),area:Math.abs(area(p.tgt)),by:null}});
+  const gPieces=el('g',{},gRoot);
+  const pieces=def.pieces.map((p,i)=>{
+    const cc=centroid(p.src),local=p.src.map(([x,y])=>[x-cc[0],y-cc[1]]);
+    const g=el('g',{class:'piece',tabindex:0,'aria-label':`조각 ${i+1}`},gPieces);
+    el('polygon',{points:pts(local),fill:p.color},g);
+    const piece={i,g,local,home:cc,x:cc[0],y:cc[1],ang:0,area:Math.abs(area(p.src)),slot:null,valid:[],target:i};
+    slots.forEach((s,si)=>{
+      if(Math.abs(s.area-piece.area)>1e-6)return;
+      for(let k=0;k<8;k++){const W=local.map(v=>{const r=rot(v,k*45);return[r[0]+s.c[0],r[1]+s.c[1]]});
+        if(W.length===s.poly.length&&W.every(w=>s.poly.some(q=>Math.hypot(q[0]-w[0],q[1]-w[1])<1e-4)))piece.valid.push({si,ang:k*45})}
+    });
+    g.addEventListener('pointerdown',e=>startPiece(e,piece));
+    g.addEventListener('dblclick',e=>{e.preventDefault();select(piece);rotate(piece,45)});
+    g.addEventListener('focus',()=>select(piece));
+    place(piece);return piece;
+  });
+  const gTop=el('g',{style:'pointer-events:none'},gRoot);
+  [[def.sqA,'㉮'],[def.sqB,'㉯']].forEach(([P,tx])=>{const cc=centroid(P);const e=el('text',{x:cc[0],y:cc[1],class:'plabel','font-size':.9},gTop);e.textContent=tx;e.style.fill='var(--ink)';e.style.opacity='.55'});
+  PZ={slots,pieces,gPieces,total:c*c};selected=null;updatePz();
+}
+function place(p){p.g.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.ang}deg)`}
+const norm=a=>((a%360)+360)%360;
+function select(p){if(selected)selected.g.classList.remove('sel');selected=p;if(p){p.g.classList.add('sel');PZ.gPieces.appendChild(p.g)}$('rotL').disabled=!p;$('rotR').disabled=!p}
+function unsnap(p){if(p.slot!==null){PZ.slots[p.slot].by=null;p.slot=null}}
+function trySnap(p){
+  for(const v of p.valid){const s=PZ.slots[v.si];
+    if(s.by!==null&&s.by!==p.i)continue;if(norm(v.ang)!==norm(p.ang))continue;
+    if(Math.hypot(p.x-s.c[0],p.y-s.c[1])<.55){p.x=s.c[0];p.y=s.c[1];s.by=p.i;p.slot=v.si;place(p);return true}}
+  return false;
+}
+function rotate(p,d){if(!p)return;unsnap(p);p.g.classList.add('anim');p.ang+=d;place(p);setTimeout(()=>p.g.classList.remove('anim'),300);trySnap(p);updatePz()}
+let drag=null;
+function startPiece(e,p){e.preventDefault();e.stopPropagation();select(p);p.g.classList.remove('anim');const pt=svgPoint(svgPz,e);drag={p,dx:p.x-pt.x,dy:p.y-pt.y,id:e.pointerId};unsnap(p);p.g.classList.add('dragging');svgPz.setPointerCapture(e.pointerId);updatePz()}
+svgPz.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const pt=svgPoint(svgPz,e),p=drag.p,vb=svgPz.viewBox.baseVal;
+  p.x=Math.max(vb.x,Math.min(vb.x+vb.width,pt.x+drag.dx));p.y=Math.max(vb.y,Math.min(vb.y+vb.height,pt.y+drag.dy));place(p)});
+function endPiece(){if(!drag)return;const p=drag.p;drag=null;p.g.classList.remove('dragging');trySnap(p);updatePz()}
+svgPz.addEventListener('pointerup',endPiece);svgPz.addEventListener('pointercancel',endPiece);
+svgPz.addEventListener('pointerdown',e=>{if(!e.target.closest('.piece'))select(null)});
+document.addEventListener('keydown',e=>{
+  if(!selected||steps[cur].dataset.title!=='수학 실험실')return;
+  if(e.target.closest&&e.target.closest('input'))return;
+  const k=e.key.toLowerCase();
+  if(k==='q'){rotate(selected,-45);e.preventDefault()}else if(k==='e'){rotate(selected,45);e.preventDefault()}
+});
+$('rotL').addEventListener('click',()=>rotate(selected,-45));
+$('rotR').addEventListener('click',()=>rotate(selected,45));
+$('btnHint').addEventListener('click',e=>{showHint=!showHint;$('slots').style.display=showHint?'':'none';e.target.textContent=showHint?'자리 힌트 숨기기':'자리 힌트 보기'});
+function animateAll(fn){PZ.pieces.forEach(p=>{unsnap(p);p.g.classList.add('anim');fn(p);place(p)});setTimeout(()=>PZ.pieces.forEach(p=>p.g.classList.remove('anim')),750)}
+$('btnSolve').addEventListener('click',()=>{select(null);animateAll(p=>{const s=PZ.slots[p.target];p.x=s.c[0];p.y=s.c[1];p.ang=0});PZ.pieces.forEach(trySnap);updatePz()});
+$('btnReset').addEventListener('click',()=>{select(null);animateAll(p=>{p.x=p.home[0];p.y=p.home[1];p.ang=0});updatePz()});
+function updatePz(){
+  const filled=PZ.pieces.filter(p=>p.slot!==null).reduce((s,p)=>s+p.area,0),ok=PZ.pieces.every(p=>p.slot!==null),t=PZ.total;
+  const st=$('pzStatus');st.textContent=ok?`완성! ㉰를 빈틈없이 채웠습니다 (${t} / ${t})`:`㉰를 채운 넓이: ${Math.round(filled*100)/100} / ${t}`;
+  st.classList.toggle('done',ok);$('pzMeter').style.width=(filled/t*100)+'%';$('pzDone').hidden=!ok;
+  if(ok){done.add(3);refreshChips()}
+}
+function choosePz(w){$('pz1').setAttribute('aria-pressed',w===1);$('pz2').setAttribute('aria-pressed',w===2);loadPuzzle(w);select(null)}
+$('pz1').addEventListener('click',()=>choosePz(1));$('pz2').addEventListener('click',()=>choosePz(2));
+choosePz(1);
+
+/* ================= 5. 예제 풀이 ================= */
+$('btnEx1').addEventListener('click',e=>{
+  const ln=[...$('ex1sol').querySelectorAll('.ln')].find(l=>l.hidden);
+  if(ln)ln.hidden=false;
+  if(![...$('ex1sol').querySelectorAll('.ln')].some(l=>l.hidden)){e.target.disabled=true;e.target.textContent='풀이 끝 · 답 5'}
+});
+
+/* ================= 6. 생각 2 : 직각삼각형이 되는 조건 ================= */
+const svg6=$('svg6');
+const G6={L:4,showAng:false};
+const U=48, Cx=270, Cy=205, Bx=Cx-4*U;
+function A6(L){const cosC=(25-L*L)/24,C=Math.acos(Math.max(-1,Math.min(1,cosC))),phi=Math.PI-C;return{C,phi,x:Cx+3*U*Math.cos(phi),y:Cy-3*U*Math.sin(phi)}}
+function pill(x,y,text,cls){
+  const g=el('g',{class:'pill '+(cls||'')},svg6);
+  const w=text.length*9+18;
+  el('rect',{x:x-w/2,y:y-13,width:w,height:26,rx:6},g);
+  const t=el('text',{x,y:y+1},g);t.textContent=text;return g;
+}
+function draw6(L){
+  L=Math.round(L*10)/10;G6.L=L;
+  svg6.innerHTML='';
+  const {C,phi,x:Ax,y:Ay}=A6(L), deg=C*180/Math.PI, right=Math.abs(L-5)<1e-9;
+  // 각 C
+  const r=24;
+  if(right) el('path',{d:`M${Cx-16},${Cy} L${Cx-16},${Cy-16} L${Cx},${Cy-16}`,class:'ra6'},svg6);
+  el('path',{d:`M${Cx},${Cy} L${Cx-r},${Cy} A${r},${r} 0 0 1 ${Cx+r*Math.cos(phi)},${Cy-r*Math.sin(phi)} Z`,class:'angarc'},svg6);
+  // 변
+  el('line',{x1:Bx,y1:Cy,x2:Cx,y2:Cy,class:'side6'},svg6);
+  el('line',{x1:Cx,y1:Cy,x2:Ax,y2:Ay,class:'side6'},svg6);
+  el('line',{x1:Bx,y1:Cy,x2:Ax,y2:Ay,class:'side6 ab'},svg6);
+  // 길이 라벨
+  pill((Bx+Cx)/2,Cy+24,'길이: 4');
+  const mx=(Cx+Ax)/2,my=(Cy+Ay)/2;
+  let qx=Ay-Cy,qy=-(Ax-Cx);const ql=Math.hypot(qx,qy);qx/=ql;qy/=ql;if(qx*(Bx-Cx)>0||(Math.abs(qx)<1e-6&&qy>0)){qx=-qx;qy=-qy}
+  pill(mx+qx*40,my+qy*22,'길이: 3');
+  // AB 바깥쪽(위쪽) 방향
+  let nx=-(Ay-Cy),ny=Ax-Bx;const nl=Math.hypot(nx,ny);nx/=nl;ny/=nl;if(ny>0){nx=-nx;ny=-ny}
+  pill((Bx+Ax)/2+nx*26,(Cy+Ay)/2+ny*26,'길이: '+(Number.isInteger(L)?L:L.toFixed(1)),'hot');
+  // 꼭짓점
+  const v=(x,y,t)=>{const e=el('text',{x,y,class:'v6'},svg6);e.textContent=t};
+  v(Bx-18,Cy+6,'B');v(Cx+8,Cy+20,'C');v(Ax+(Ax>=Cx?10:-8),Ay-12,'A');
+  // 각도
+  if(G6.showAng){pill(Cx+80,Cy+24,'∠C = '+(right?'90':deg.toFixed(1))+'°',right?'okp':'');}
+  // 손잡이
+  el('circle',{cx:Ax,cy:Ay,r:20,class:'handle-ring6'},svg6);
+  const h=el('circle',{cx:Ax,cy:Ay,r:9,class:'handle6',tabindex:0,'aria-label':'점 A 움직이기'},svg6);
+  h.addEventListener('pointerdown',e=>{e.preventDefault();drag6=true;svg6.setPointerCapture(e.pointerId)});
+  // 표/비교
+  const L2=Math.round(L*L*100)/100,sign=right?'=':(L2<25?'>':'<');
+  $('liveAB').innerHTML=`(<span class="ov">AB</span> = ${Number.isInteger(L)?L:L.toFixed(1)})`;
+  $('liveAB2').textContent=L2;
+  $('cmp6').innerHTML=`<span class="ov">BC</span>² + <span class="ov">CA</span>² = 25 &nbsp;<b class="${sign==='='?'eq':'ne'}">${sign}</b>&nbsp; <span class="ov">AB</span>² = ${L2}`+(G6.showAng?`<br><span style="font-size:14px">∠C = ${right?'90':deg.toFixed(1)}° ${right?'· 직각삼각형!':(sign==='>'?'(90°보다 작다)':'(90°보다 크다)')}</span>`:'');
+  $('oAB').textContent=Number.isInteger(L)?L:L.toFixed(1);$('rAB').value=L;
+  document.querySelectorAll('[data-ab]').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.ab-L)<1e-9));
+  document.querySelectorAll('.t6 tr[data-row]').forEach(tr=>tr.classList.toggle('match',Math.abs(+tr.dataset.row-L)<1e-9));
+}
+let drag6=false;
+svg6.addEventListener('pointermove',e=>{
+  if(!drag6)return;const p=svgPoint(svg6,e);
+  let phi=Math.atan2(-(p.y-Cy),p.x-Cx);if(phi<0)phi=phi<-Math.PI/2?Math.PI:0;
+  const C=Math.PI-phi;let L=Math.sqrt(25-24*Math.cos(C));
+  L=Math.max(1.5,Math.min(6.9,L));
+  if(Math.round(L*10)/10!==G6.L)draw6(L);
+});
+['pointerup','pointercancel'].forEach(t=>svg6.addEventListener(t,()=>drag6=false));
+svg6.addEventListener('keydown',e=>{const d={ArrowRight:.1,ArrowUp:.1,ArrowLeft:-.1,ArrowDown:-.1}[e.key];if(d===undefined)return;e.preventDefault();draw6(Math.max(1.5,Math.min(6.9,G6.L+d)));svg6.querySelector('.handle6').focus()});
+$('rAB').addEventListener('input',e=>draw6(+e.target.value));
+$('chkAng').addEventListener('change',e=>{G6.showAng=e.target.checked;draw6(G6.L)});
+document.querySelectorAll('[data-ab]').forEach(b=>b.addEventListener('click',()=>draw6(+b.dataset.ab)));
+draw6(4);
+$('btnCheck6').addEventListener('click',()=>{
+  let ok=true;['g1','g2','g3'].forEach(id=>{const i=$(id),good=parseFloat(i.value)===+i.dataset.answer;i.classList.toggle('ok',good);i.classList.toggle('no',!good);ok=ok&&good});
+  $('fb6').innerHTML=ok?'정답! <span class="ov">AB</span>²은 각각 16, 25, 36입니다.':'<span class="ov">AB</span>의 길이를 제곱해 보세요. (가) 4, (나) 5, (다) 6';$('fb6').className='fb '+(ok?'ok':'no');
+});
+
+/* ================= 7. 문제 2 ================= */
+const P2=[{L:[4,7,8],lab:['4 cm','7 cm','8 cm'],r:false,why:'4² + 7² = 65 ≠ 8² = 64'},
+          {L:[15,17,8],lab:['15 cm','17 cm','8 cm'],r:true,why:'8² + 15² = 289 = 17²'},
+          {L:[11,12,16],lab:['11 cm','12 cm','16 cm'],r:false,why:'11² + 12² = 265 ≠ 16² = 256'},
+          {L:[20,16,12],lab:['20 cm','16 cm','12 cm'],r:true,why:'12² + 16² = 400 = 20²'}];
+const grid2=$('p2grid');
+P2.forEach((p,i)=>{
+  const d=document.createElement('div');d.className='prob pick';d.tabIndex=0;d.setAttribute('role','checkbox');d.setAttribute('aria-checked','false');
+  d.innerHTML=`<span class="pn">(${i+1})</span><svg></svg><span class="why muted" style="font-size:13px;font-family:var(--mono)" hidden>${p.why}</span>`;
+  drawTri(d.querySelector('svg'),p.L,p.lab,{H:140});
+  const tog=()=>{if(grid2.dataset.locked)return;d.classList.toggle('on');d.setAttribute('aria-checked',d.classList.contains('on'));d.classList.remove('right','wrong')};
+  d.addEventListener('click',tog);d.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tog()}});
+  grid2.appendChild(d);
+});
+$('btnP2').addEventListener('click',()=>{
+  const cards=[...grid2.children];let ok=true;
+  cards.forEach((c,i)=>{const on=c.classList.contains('on');if(on!==P2[i].r)ok=false;c.classList.remove('right','wrong');if(on)c.classList.add(P2[i].r?'right':'wrong')});
+  const fb=$('fbP2'),q=grid2.closest('.quiz');
+  if(ok){fb.textContent='정답! (2), (4)가 직각삼각형입니다.';fb.className='fb ok';cards.forEach(c=>c.querySelector('.why').hidden=false);grid2.dataset.locked='1';markSolved(q)}
+  else{fb.textContent='다시 생각해 보세요. 가장 긴 변의 제곱과 나머지 두 변의 제곱의 합을 비교해요.';fb.className='fb no'}
+});
+
+/* ================= 8. 생각 넓히기 ================= */
+function drawStraws(solvedState){
+  const s=$('svg8');s.innerHTML='';
+  const straw=(x1,y1,x2,y2,c)=>{el('line',{x1,y1,x2,y2,stroke:c,'stroke-width':10,'stroke-linecap':'round'},s);el('line',{x1,y1,x2,y2,stroke:'var(--paper)','stroke-width':3,'stroke-dasharray':'2 6','stroke-linecap':'round'},s)};
+  const k=9;
+  if(!solvedState){
+    straw(40,150,40+12*k,150,'#7fb08f');straw(150,135,150+15*k*0.35,135-15*k*0.94,'#7fb08f');
+    const t1=el('text',{x:40+6*k,y:132,class:'tlabel'},s);t1.textContent='12 cm';
+    const t2=el('text',{x:165,y:60,class:'tlabel'},s);t2.textContent='15 cm';
+    const t3=el('text',{x:60,y:60,class:'tlabel x','font-size':16},s);t3.textContent='?';
+  }else{
+    const O=[50,150],P=[50+12*k,150],Q=[50,150-9*k];
+    straw(O[0],O[1],P[0],P[1],'#7fb08f');straw(P[0],P[1],Q[0],Q[1],'#7fb08f');straw(O[0],O[1],Q[0],Q[1],'#d9a54b');
+    el('path',{d:`M${O[0]+10},${O[1]} L${O[0]+10},${O[1]-10} L${O[0]},${O[1]-10}`,class:'ra'},s);
+    [[O[0]+6*k,165,'12 cm'],[O[0]+6*k+28,105,'15 cm'],[24,150-4.5*k,'9 cm']].forEach(([x,y,t])=>{const e=el('text',{x,y,class:'tlabel'+(t==='9 cm'?' x':'')},s);e.textContent=t});
+  }
+}
+drawStraws(false);
+$('btnS8Hint').addEventListener('click',()=>{$('s8Hint').hidden=false});
+
+/* ================= 9. 마무리 ================= */
+const scoreItems=[['s1','생각해요 비교'],['s2a','생각 1 · Q1'],['s2b','생각 1 · Q2'],['s3','개념 정리 빈칸'],['p1a','문제 1 (1)'],['p1b','문제 1 (2)'],['s6','생각 2 · 직각삼각형 찾기'],['p2','문제 2'],['s8','생각 넓히기']];
+function renderScore(){
+  const n=scoreItems.filter(([k])=>solved.has(k)).length;
+  $('score').innerHTML=scoreItems.map(([k,t])=>`<div><span>${t}</span><span class="${solved.has(k)?'s-ok':'s-no'}">${solved.has(k)?'해결 ✓':'아직'}</span></div>`).join('')+`<div style="border:0"><b>해결한 문제</b><b>${n} / ${scoreItems.length}</b></div>`;
+}
+go(0);
+})();
+</script>
+</body>
+</html>

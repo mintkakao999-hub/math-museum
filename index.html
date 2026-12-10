@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>선생님이 만든 수학 — 전북AI수학수업연구회 작품전</title>
+<style>
+  :root{
+    --stone:#ece5d6; --stone-2:#e2d9c6; --ink:#1d1a16; --soft:#6f675a;
+    --rouge:#5a1a1f; --rouge-2:#481418; --nuit:#18222f; --nuit-2:#111a25;
+    --gold:#c8a45a; --gold-hi:#ecd9a0; --gold-lo:#8a6a2c; --ivory:#f7f2e6; --line:#cfc5b0;
+    --latin:"Didot","Bodoni MT","Playfair Display","Times New Roman",serif;
+    --serif:"Noto Serif KR","Nanum Myeongjo","Batang","바탕",serif;
+    --sans:"Pretendard","Noto Sans KR","Malgun Gothic","맑은 고딕",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);color:var(--ink);background:var(--stone);line-height:1.6;word-break:keep-all;-webkit-text-size-adjust:100%}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  .latin{font-family:var(--latin);letter-spacing:.32em;text-transform:uppercase;font-size:.72rem}
+
+  /* 안내 띠 */
+  nav{position:sticky;top:0;z-index:5;background:rgba(236,229,214,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:18px;align-items:center;overflow-x:auto;white-space:nowrap;padding-top:11px;padding-bottom:11px;font-size:.86rem}
+  nav b{font-family:var(--latin);letter-spacing:.22em;font-size:.74rem;margin-right:auto}
+  nav a{text-decoration:none;color:var(--soft)}
+  nav a:hover{color:var(--ink)}
+
+  /* 들머리 */
+  header.hall{text-align:center;padding:54px 0 0;background:linear-gradient(var(--stone),var(--stone-2))}
+  .hall h1{font-family:var(--serif);font-size:clamp(2.3rem,7.2vw,4.6rem);line-height:1.15;margin:16px 0 8px;font-weight:700;text-wrap:balance}
+  .hall .sub{font-family:var(--serif);font-size:clamp(1rem,2.4vw,1.35rem)}
+  .hall .lead{color:var(--soft);margin:16px auto 0;max-width:26em;font-size:1rem}
+  .pyramid{display:block;width:min(560px,86vw);margin:34px auto 0}
+  .how{background:var(--stone-2);border-top:1px solid var(--line);padding:26px 0 30px}
+  .how ol{list-style:none;display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}
+  .how li{border-top:2px solid var(--ink);padding-top:10px;font-size:.92rem;color:var(--soft)}
+  .how li b{display:block;font-family:var(--serif);font-size:1.12rem;color:var(--ink)}
+
+  /* 전시실 벽 */
+  section.wall{padding:58px 0 64px;color:var(--ivory)}
+  .rouge{background:radial-gradient(120% 80% at 50% 0%,#6b2026 0%,var(--rouge) 45%,var(--rouge-2) 100%)}
+  .nuit{background:radial-gradient(120% 80% at 50% 0%,#22303f 0%,var(--nuit) 45%,var(--nuit-2) 100%)}
+  .wall > .wrap > .latin{color:var(--gold);display:block;text-align:center}
+  .wall h2{font-family:var(--serif);text-align:center;font-size:clamp(1.6rem,4.4vw,2.5rem);margin:8px 0 6px;font-weight:700}
+  .wall .intro{text-align:center;color:rgba(247,242,230,.72);font-size:.96rem;margin-bottom:38px}
+  .rule{width:64px;height:1px;background:var(--gold);margin:14px auto 16px}
+
+  /* 금빛 액자 */
+  .frame{display:block;padding:12px;border-radius:2px;text-decoration:none;
+    background:linear-gradient(135deg,var(--gold-hi) 0%,var(--gold) 22%,var(--gold-lo) 50%,var(--gold) 78%,var(--gold-hi) 100%);
+    box-shadow:0 0 0 1px #5d4517, inset 0 0 0 3px rgba(60,40,8,.42), inset 0 0 0 5px var(--gold-hi), 0 18px 34px rgba(0,0,0,.45)}
+  .frame .mat{background:#fff;padding:10px;box-shadow:inset 0 0 0 1px rgba(60,40,8,.35), inset 0 2px 8px rgba(0,0,0,.18)}
+  .frame img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff}
+
+  /* 작품 설명판 */
+  .cartel{background:var(--ivory);color:var(--ink);padding:14px 16px;border-left:3px solid var(--gold);box-shadow:0 6px 14px rgba(0,0,0,.28)}
+  .cartel .who{font-family:var(--serif);font-weight:700;font-size:1.12rem}
+  .cartel .who span{font-family:var(--sans);font-weight:400;font-size:.84rem;color:var(--soft);margin-left:6px}
+  .cartel .work{font-family:var(--serif);font-style:italic;margin-top:2px}
+  .cartel .medium{font-size:.8rem;color:var(--soft);margin-top:4px}
+
+  /* 오늘의 전시실 */
+  .room{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:44px;align-items:start;padding:40px 0;border-top:1px solid rgba(200,164,90,.28)}
+  .room:first-of-type{border-top:0;padding-top:0}
+  .room .no{font-family:var(--latin);letter-spacing:.3em;font-size:.74rem;color:var(--gold)}
+  .room h3{font-family:var(--serif);font-size:clamp(1.4rem,3.4vw,2rem);line-height:1.3;margin:4px 0 14px;text-wrap:balance}
+  .room .cartel{margin-top:16px}
+  .entry{font-size:.9rem;color:rgba(247,242,230,.74);margin-bottom:10px}
+  ol.todo{list-style:none;counter-reset:t;margin-bottom:22px}
+  ol.todo li{counter-increment:t;display:grid;grid-template-columns:1.7em 1fr;padding:11px 0;border-bottom:1px solid rgba(247,242,230,.16);font-size:1.04rem}
+  ol.todo li::before{content:counter(t);font-family:var(--latin);color:var(--gold);font-size:1.15rem}
+  .enter{display:inline-block;background:var(--gold);color:#241a06;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:2px;letter-spacing:.04em;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+  .enter:hover{background:var(--gold-hi)}
+  details.note{margin-top:22px;border:1px solid rgba(200,164,90,.45);background:rgba(0,0,0,.18)}
+  details.note summary{cursor:pointer;padding:12px 16px;font-family:var(--latin);letter-spacing:.2em;font-size:.76rem;color:var(--gold);list-style:none;display:flex;justify-content:space-between}
+  details.note summary::-webkit-details-marker{display:none}
+  details.note summary::after{content:"열기 +";font-family:var(--sans);letter-spacing:0}
+  details.note[open] summary::after{content:"닫기 −"}
+  .note .in{padding:4px 16px 18px}
+  .note dt{font-size:.74rem;letter-spacing:.14em;color:var(--gold);margin-top:12px}
+  .note dd{font-size:.98rem}
+  .note dd.tip{font-family:var(--serif);font-size:1.22rem;font-weight:700;line-height:1.4}
+  .note dd.tip small{display:block;font-family:var(--sans);font-weight:400;font-size:.9rem;color:rgba(247,242,230,.74);margin-top:4px}
+
+  /* 소장품 */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:40px 30px}
+  .piece .frame{padding:9px}
+  .piece .frame .mat{padding:7px}
+  .piece .cartel{margin-top:14px}
+  .piece .see{font-size:.92rem;margin-top:8px}
+  .piece .tip{font-size:.86rem;color:rgba(247,242,230,.78);margin-top:12px;padding-left:12px;border-left:1px solid var(--gold)}
+  .piece .go{display:inline-block;margin-top:12px;font-size:.88rem;color:var(--gold);text-decoration:none;border-bottom:1px solid currentColor}
+  .piece .go:hover{color:var(--gold-hi)}
+
+  /* 나가는 길 */
+  section.exit{padding:56px 0 30px;text-align:center}
+  .exit .latin{color:var(--gold-lo)}
+  .exit h2{font-family:var(--serif);font-size:clamp(1.5rem,4vw,2.2rem);margin:8px 0 26px}
+  .exit ol{list-style:none;counter-reset:e;max-width:620px;margin:0 auto;text-align:left;border-top:2px solid var(--ink)}
+  .exit li{counter-increment:e;display:grid;grid-template-columns:3em 1fr;padding:14px 0;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:1.08rem}
+  .exit li::before{content:counter(e,upper-roman);font-family:var(--latin);color:var(--gold-lo)}
+  footer{text-align:center;color:var(--soft);font-size:.8rem;padding:30px 0 44px}
+
+  a:focus-visible,summary:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+  @media (max-width:760px){
+    .room{grid-template-columns:1fr;gap:22px}
+    .how ol{grid-template-columns:1fr}
+    section.wall{padding:44px 0 48px}
+    nav .wrap{gap:13px;font-size:.8rem}
+    nav b{letter-spacing:.08em;font-size:.68rem}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <b>MUSÉE DES MATHS</b>
+  <a href="#salles">오늘의 전시실</a>
+  <a href="#collection">소장품</a>
+  <a href="#sortie">나가는 길</a>
+</div></nav>
+
+<header class="hall">
+  <div class="wrap">
+    <div class="latin">Exposition · 2026</div>
+    <h1 id="t-title"></h1>
+    <p class="sub" id="t-sub"></p>
+    <p class="lead" id="t-lead"></p>
+  </div>
+  <svg class="pyramid" viewBox="0 0 560 210" role="img" aria-label="유리 피라미드">
+    <g fill="none" stroke="#1d1a16" stroke-width="1.1" stroke-linejoin="round">
+      <path d="M280 14 L42 200 H518 Z" fill="rgba(255,255,255,.34)" stroke-width="1.8"/>
+      <g id="lattice" stroke-opacity=".55"></g>
+      <path d="M0 200 H560" stroke-width="1.8"/>
+    </g>
+  </svg>
+</header>
+
+<div class="how"><div class="wrap">
+  <ol>
+    <li><b>해 보기</b>액자를 누르고 학생이 되어 봅니다.</li>
+    <li><b>함께 보기</b>모인 답을, 또는 핵심 장면을 큰 화면으로 봅니다.</li>
+    <li><b>큐레이터 노트</b>만든 선생님의 중점을 듣습니다.</li>
+  </ol>
+</div></div>
+
+<section class="wall rouge" id="salles"><div class="wrap">
+  <span class="latin">Salles du jour</span>
+  <h2>오늘의 전시실</h2>
+  <div class="rule"></div>
+  <p class="intro" id="rooms-intro"></p>
+  <div id="rooms"></div>
+</div></section>
+
+<section class="wall nuit" id="collection"><div class="wrap">
+  <span class="latin">Collection permanente</span>
+  <h2>소장품</h2>
+  <div class="rule"></div>
+  <p class="intro">자유롭게 둘러보세요. 모두 연구회 선생님이 직접 만든 수업입니다.</p>
+  <div class="grid" id="pieces"></div>
+</div></section>
+
+<section class="exit" id="sortie"><div class="wrap">
+  <div class="latin">Sortie</div>
+  <h2>수학을 가르치는 바이브 코딩, 다섯 가지</h2>
+  <ol id="closing"></ol>
+</div></section>
+<footer>전북AI수학수업연구회 · 2026</footer>
+
+<script>
+const D = {"title": "선생님이 만든 수학", "subtitle": "전북AI수학수업연구회 작품전", "lead": "보고, 해 보고, 모이는 것을 보고, 만든 이의 생각을 듣습니다.", "rooms": [{"maker": "임진환", "school": "고창중학교", "title": "다각형의 대각선의 개수", "label": "중학교 1학년 · 도형의 성질 · 실시간 수업 웹앱", "entry": "학번은 진행자가 불러 주는 번호로, 이름은 별명으로 입장합니다.", "mission": ["오늘 기분을 배터리로 좌표평면에 놓기", "육각형에 대각선을 모두 긋기. 한 번은 일부러 틀려 보기", "“왜 2로 나눌까?” 한 문장 쓰기. 모르면 ‘모르겠어요’"], "focus": "공식이 아니라 “왜 2로 나누는가”. 성취기준의 낱말은 ‘이해하고 설명’입니다.", "tip": "기능이 아니라 수업 장면을 주문합니다.", "tipDetail": "틀린 학생에게 무엇을 보여 줄지, 교사만 볼 것은 무엇인지.", "img": "img/diagonal-lim.jpg", "link": "https://script.google.com/macros/s/AKfycbyEpMEXmwWrn9FbqwBFfeYHNM6wc7Q2oWiZUMcLsjPu1mW4xgwSMbI9bnBMJOr4SYPt/exec", "medium": "웹앱, 실시간 수업 · 중학교 1학년"}, {"maker": "김유진", "school": "완산중학교", "title": "원의 현 탐구실", "label": "중학교 3학년 · 원의 성질 · 탐구에서 증명까지", "entry": "‘학번이름’ 칸에 네 자리 번호와 별명을 붙여 씁니다.", "mission": ["중심이 숨은 원에 현을 두 개 고정하고 중심 찾기", "아래 문항 두 개 풀기", "‘합동으로 증명하기’에서 근거 고르기. 한 번은 일부러 틀려 보기"], "focus": "오개념 세 가지를 먼저 정했습니다. 그래 보여서, 재 보지 않고, 결론을 근거로.", "tip": "오개념 목록을 AI에게 먼저 줍니다.", "tipDetail": "오답 보기와 힌트가 거기서 나옵니다. 모범 답은 학생이 쓴 뒤에만 열립니다.", "img": "img/chord-kim.jpg", "link": "works/chord-kim.html", "medium": "웹앱, 탐구와 증명 · 중학교 3학년"}, {"maker": "안태위", "school": "익산부송중학교", "title": "휴게공간 타일 설계실", "label": "중학교 1학년 · 정다면체와 정다각형 · 설계 과제", "entry": "반, 번, 이름 칸에 별명으로 적습니다.", "mission": ["‘2 접어 보기’에서 정삼각형 6장을 한 점에 모아 접기", "‘3 바닥 깔기’에서 정오각형을 깔고 말풍선 읽기", "‘4 제안서’에서 타일을 골라 색칠하고 제출하기"], "focus": "정다면체와 타일을 한 가지 생각으로. 한 점에 모인 각의 합이 360°보다 작은가, 같은가, 큰가.", "tip": "화면보다 먼저 ‘이 차시의 한 문장’을 정합니다.", "tipDetail": "모든 조작이 그 문장으로 모이는지 봅니다.", "img": "img/tile-ahn.jpg", "link": "https://script.google.com/macros/s/AKfycbwQQOJO2Q5UYZ4A_gijyiri9D05EkqtMlviNuePK_tMGknZ-hyfJKXaQy7GuQx091xy/exec", "medium": "웹앱, 3D 조작과 설계 과제 · 중학교 1학년"}, {"maker": "안태위", "school": "익산부송중학교", "title": "배달 드론 그래프, AI는 제대로 그렸을까?", "label": "중학교 1학년 · 그래프와 해석 · AI 피드백", "entry": "학번과 이름을 별명으로 적고 시작합니다.", "mission": ["상황을 읽고 그래프를 머릿속에 먼저 그리기", "AI가 그린 그래프에서 틀린 곳을 글로 쓰기", "한 번은 일부러 대충 써서 AI가 뭐라 하는지 보기"], "focus": "AI가 답을 주지 않습니다. 학생이 AI를 검증합니다.", "tip": "AI에게 시킬 일보다 금지할 일을 먼저 적습니다.", "tipDetail": "정답과 점수는 말하지 않기. 학생이 쓴 근거 하나를 확인하고 질문은 하나만.", "img": "img/drone-ahn.jpg", "link": "https://script.google.com/macros/s/AKfycbxjaETRyHyGb1kfLaTFepQnKDB0qFTVPG5Ra23SaEFP7kvT4iaUW_-QvZSL6jPLzAuj/exec", "medium": "웹앱, AI 피드백 · 중학교 1학년"}, {"maker": "박경원", "title": "피타고라스 정리", "label": "중학교 2학년 · 피타고라스 정리 · 발견에서 정당화까지", "medium": "웹앱, 교과서 한 차시 9단계 · 중학교 2학년", "entry": "이름 없이 바로 시작합니다. 위쪽 단계 버튼으로 옮겨 다닙니다.", "mission": ["‘생각 1’에서 직각삼각형 네 개를 옮겨 보기", "a, b의 길이를 바꿔도 그대로인지 보기", "‘수학 실험실’에서 퍼즐 하나 맞추기"], "phase2": "함께 보기", "switch": "진행자 화면으로 함께 봅니다", "focus": "공식을 외우기 전에 넓이를 근거로 관계를 세웁니다. 교과서의 흐름 그대로 아홉 단계.", "tip": "한 번에 완성되지 않습니다.", "tipDetail": "교과서와 나란히 놓고 고쳐 달라고 합니다. 격자, 선분 기호, 그림 하나까지.", "school": "신흥중학교", "img": "img/pythagoras-park.jpg", "link": "works/pythagoras-park.html"}, {"maker": "장소현", "title": "무리수의 대소 관계", "label": "중학교 3학년 · 제곱근과 실수 · 수직선 위의 작도", "medium": "웹앱, 작도와 돋보기 · 중학교 3학년", "entry": "학번과 이름을 별명으로 적고 시작합니다.", "mission": ["삼각형의 밑변과 높이를 정하고 호 그리기", "마지막 10번 문제를 열고 ‘수직선 힌트’ 보기", "확대와 돋보기로 두 점 가려내기"], "phase2": "함께 보기", "switch": "진행자 화면으로 함께 봅니다", "focus": "두 수의 차를 계산해 비교하던 것을, 수직선 위의 위치로 보고 설명하게 했습니다.", "tip": "종이로 되는 것은 종이로.", "tipDetail": "종이로 안 되는 것만 만듭니다. 여기서는 거의 겹치는 두 점.", "school": "용지중학교", "img": "img/irrational-jang.jpg", "link": "works/irrational-jang.html"}, {"maker": "한윤석", "title": "물고기에서 걸리버까지", "label": "중학교 2학년 · 닮음의 넓이와 부피 · 여덟 단계 탐구", "medium": "웹앱, 예상하고 쓰는 탐구 · 중학교 2학년", "entry": "이름 없이 바로 시작합니다. 왼쪽 단계 목록으로 옮겨 다닙니다.", "mission": ["1단계: 물고기의 가로만 3배면 넓이는 몇 배일지 예상 쓰기", "3단계: 띠를 128개까지 얇게 나눠 보기", "7단계: 걸리버의 한 끼는 몇 인분일까"], "phase2": "함께 보기", "switch": "진행자 화면으로 함께 봅니다", "focus": "왜 k², k³인가. 공식을 주지 않고 띠와 층으로 설명하게 했습니다.", "tip": "프롬프트에 이렇게 적었습니다. “결론은 화면에 먼저 쓰지 마.”", "tipDetail": "학생이 예상하고, 조작하고, 설명해서 만들게 해 달라고.", "school": "성당중학교", "img": "img/similarity-han.jpg", "link": "works/similarity-han.html"}], "walk": [], "closing": ["성취기준과 오개념부터 적는다", "틀린 학생에게 정답 대신 무엇을 보여 줄지 정한다", "학생의 말이 남는 칸을 둔다", "기록이 교사에게 오게 한다", "학생처럼 끝까지 눌러 보고, 수학은 교사가 검산한다"], "collection": [{"maker": "김서연", "school": "기전중학교", "title": "원주각과 중심각", "medium": "중학교 3학년", "img": "img/inscribed-kim.jpg", "link": "works/inscribed-kim.html", "see": "점을 움직이다 멈춘 바로 그 그림의 증명으로 넘어갑니다.", "tip": "정답을 주지 않고 힌트를 쪼갭니다. 학생이 필요한 만큼만 엽니다."}, {"maker": "최운호", "school": "함열여자중학교", "title": "다각형의 대각선 탐구실", "medium": "중학교 1학년", "img": "img/diagonal-choi.jpg", "link": "works/diagonal-choi.html", "see": "뜻을 알려 주지 않습니다. 그은 선분이 두 무리로 나뉘는 것을 보고 대각선을 찾습니다.", "tip": "오답마다 다른 되묻기를 넣어 달라고 합니다."}, {"maker": "고경수", "school": "효문중학교", "title": "부채꼴의 넓이", "medium": "중학교 1학년", "img": "img/sector-ko.jpg", "link": "works/sector-ko.html", "see": "부채꼴을 잘게 잘라 펼치면 직사각형이 됩니다.", "tip": "교과서 그림 한 장을 움직이게 하는 것에서 시작합니다."}, {"maker": "김홍석", "school": "오송중학교", "title": "삼각형의 외심", "medium": "중학교 2학년", "img": "img/circumcenter-kim.jpg", "link": "works/circumcenter-kim.html", "see": "세 꼭짓점까지 거리가 같아지는 점을 손으로 찾습니다.", "tip": "미션과 잠금으로 수업의 속도를 교사가 쥡니다."}, {"maker": "유경현", "school": "인월고등학교", "title": "평행이동과 대칭이동", "medium": "고등학교 1학년", "img": "img/transform-yu.jpg", "link": "works/transform-yu.html", "see": "도형을 옮기고 뒤집어 목표에 겹칩니다. 순서를 바꾸면 결과가 달라집니다.", "tip": "마지막에 게임 한 판. 배운 규칙을 섞어 쓰게 합니다."}, {"maker": "안태위", "school": "익산부송중학교", "title": "데이터 탐험대", "medium": "중학교 통계", "img": "img/data-ahn.jpg", "link": "https://script.google.com/macros/s/AKfycbxYn50uxkMj-KjClGLoUNIYUCFlbwdPptEoSwpMxlXWNAsuhyqFJfUgQ0kxzXNW2heAVg/exec", "see": "내 자료로 그래프를 여러 번 그려 보고, 발견과 한계를 씁니다.", "tip": "틀린 선택을 막지 않고 질문으로 되돌립니다."}, {"maker": "안태위", "school": "익산부송중학교", "title": "달리기 그래프 서술형 평가", "medium": "중학교 1학년", "img": "img/essay-ahn.jpg", "link": "https://script.google.com/macros/s/AKfycbxZcu3PUty-hjX4EPs2gl1_oiBOWdD3DORXhLDL64K9UNU0Gvukya7rBeTKfCKSMkzI/exec", "see": "서술형 답을 쓰면 바로 피드백이 옵니다. 고쳐서 다시 받습니다.", "tip": "문항과 그림만 바꾸면 다른 단원이 됩니다."}]};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $ = id => document.getElementById(id);
+$("t-title").textContent = D.title; $("t-sub").textContent = D.subtitle; $("t-lead").textContent = D.lead;
+
+// 피라미드 유리 격자
+(() => {
+  const A=[280,14], L=[42,200], R=[518,200], n=9, mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t];
+  let d="";
+  for(let i=1;i<n;i++){
+    const t=i/n, l=mix(A,L,t), r=mix(A,R,t), bl=mix(L,R,t), br=mix(L,R,1-t);
+    d += `M${l[0]} ${l[1]} L${br[0]} ${br[1]} M${r[0]} ${r[1]} L${bl[0]} ${bl[1]} `;
+  }
+  $("lattice").innerHTML = `<path d="${d}"/>`;
+})();
+
+const cartel = w => `<div class="cartel">
+  <div class="who">${esc(w.maker)}<span>${esc(w.school)}</span></div>
+  <div class="work">《${esc(w.title)}》, 2026</div>
+  <div class="medium">${esc(w.medium)}</div></div>`;
+const frame = w => `<a class="frame" href="${esc(w.link)}" target="_blank" rel="noopener" aria-label="${esc(w.title)} 열기">
+  <div class="mat"><img src="${esc(w.img)}" alt="${esc(w.title)} 화면" loading="lazy"></div></a>`;
+
+$("rooms").innerHTML = D.rooms.map((r,i) => `
+  <article class="room" id="salle-${i+1}">
+    <div>${frame(r)}${cartel(r)}</div>
+    <div>
+      <div class="no">SALLE ${i+1} · 제${i+1}전시실</div>
+      <h3>${esc(r.title)}</h3>
+      <p class="entry">${esc(r.entry)}</p>
+      <ol class="todo">${r.mission.map(m=>`<li>${esc(m)}</li>`).join("")}</ol>
+      <a class="enter" href="${esc(r.link)}" target="_blank" rel="noopener">입장하기 →</a>
+      <details class="note"><summary>큐레이터 노트</summary><div class="in"><dl>
+        <dt>중점</dt><dd>${esc(r.focus)}</dd>
+        <dt>바이브 코딩 한 줄</dt><dd class="tip">${esc(r.tip)}<small>${esc(r.tipDetail)}</small></dd>
+      </dl></div></details>
+    </div>
+  </article>`).join("");
+
+$("pieces").innerHTML = D.collection.map(w => `
+  <article class="piece">
+    ${frame(w)}${cartel(w)}
+    <p class="see">${esc(w.see)}</p>
+    <p class="tip">${esc(w.tip)}</p>
+    <a class="go" href="${esc(w.link)}" target="_blank" rel="noopener">감상하기 →</a>
+  </article>`).join("");
+
+$("rooms-intro").textContent = `진행자와 함께 전시실 ${D.rooms.length}곳을 차례로 지납니다.`;
+$("closing").innerHTML = D.closing.map(c => `<li>${esc(c)}</li>`).join("");
+</script>
+</body>
+</html>

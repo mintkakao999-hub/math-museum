@@ -1,0 +1,525 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>부채꼴 넓이 탐구 활동지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=STIX+Two+Text:ital,wght@1,500&display=swap">
+<style>
+:root{
+  /* 레이아웃: 흰 바탕 위에 파스텔 카드 하나씩. 그림 → 조작 → 질문(흰 칸) → 문제 순서로 내려간다 */
+  --bg:#ffffff; --fg:#2d3652; --muted:#68728f; --line:#e1e6f3; --grid:#eef1f8; --track:#e4e8f5;
+  --accent:#5766d1; --on-accent:#ffffff; --ink:#3b4668;
+  --pink:#ffb9cf; --sky:#b6dcff;
+  --t-lav:#f2f0ff; --t-peach:#fff4ea; --t-mint:#eafaf2; --t-sky:#eaf5ff; --t-pink:#fff0f5;
+  --ok:#1c7650; --okbg:#eafaf2; --no:#8f4d0a; --nobg:#fff4ea;
+  --f-display:'Gowun Batang','Noto Serif KR',serif;
+  --f-body:'IBM Plex Sans KR','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;
+  --f-math:'STIX Two Text','Times New Roman',serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.7 var(--f-body);padding-inline:16px;padding-block:28px 56px;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{max-width:860px;margin:0 auto;display:grid;gap:26px}
+.sheet>*{min-width:0}
+h1,h2{font-family:var(--f-display);font-weight:700;text-wrap:balance;margin:0;line-height:1.35}
+h1{font-size:clamp(1.65rem,5vw,2.3rem)}
+h2{font-size:1.4rem}
+p{margin:0}
+.v{font-family:var(--f-math);font-style:italic;font-size:1.12em;padding-inline:.04em}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;margin-inline:.18em}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em .06em}
+.frac>span:last-child{padding:.06em .25em 0}
+sup{font-size:.7em;line-height:0}
+.note{font-size:.9rem;color:var(--muted)}
+
+.top{display:grid;gap:12px}
+.pill{display:inline-block;align-self:start;justify-self:start;font-size:.82rem;font-weight:600;letter-spacing:.04em;padding:3px 12px;border-radius:999px;background:var(--t-lav);color:var(--accent)}
+.titlerow{display:flex;align-items:center;gap:14px}
+.titlerow svg{flex:none}
+.lead{color:var(--muted);max-width:40em}
+
+.recall{background:var(--t-peach);border-radius:16px;padding:20px 22px;display:grid;gap:12px}
+.recall h2{font-size:1.2rem}
+.known{display:grid;gap:10px}
+.known .eqrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:1.15rem;background:#fff;border-radius:12px;padding:10px 16px}
+.known b{font-family:var(--f-body);font-weight:600;font-size:.9rem;color:var(--muted);min-width:7.5em}
+
+.act{display:grid;gap:16px}
+.act>header{display:grid;gap:6px;justify-items:start}
+.steps{margin:0;padding-left:1.3em;display:grid;gap:4px}
+.steps li::marker{color:var(--accent);font-weight:600}
+kbd{font:inherit;font-weight:600;background:var(--t-lav);padding:1px 8px;border-radius:6px}
+
+.stage{min-width:0;overflow:hidden;border:1.5px solid var(--line);border-radius:16px;background-color:#fff;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;background-position:-1px -1px}
+.stage canvas{display:block}
+.caption{text-align:center;font-size:.95rem;color:var(--muted);margin-top:-6px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;background:var(--t-sky);border-radius:16px;padding:16px 20px}
+.ctl{display:grid;gap:2px;min-width:0}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.ctl .sub{font-size:.85rem;color:var(--muted)}
+@media (max-width:620px){.controls{grid-template-columns:1fr}}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(to right,var(--accent) var(--p,0%),#fff var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--accent);margin-top:-9px}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:#fff}
+input[type=range]::-moz-range-progress{height:10px;border-radius:5px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+.angles{background:var(--t-pink);border-radius:16px;padding:14px 20px;display:grid;gap:8px}
+.angles p{font-weight:600}
+.group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px}
+.chip,.btn{font:inherit;cursor:pointer;min-height:42px;border-radius:10px}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--fg);padding:4px 14px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn{border:1.5px solid var(--accent);background:var(--accent);color:var(--on-accent);padding:6px 20px;font-weight:600}
+.btn.ghost{background:#fff;color:var(--accent)}
+.chip:focus-visible,.btn:focus-visible,.tile:focus-visible,.slot:focus-visible,textarea:focus-visible,.ans:focus-visible,.opt input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 질문 칸: 모든 내용이 흰 칸 안에 들어간다 */
+.q{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:20px 22px 22px;display:grid;gap:14px;break-inside:avoid;min-width:0}
+.q-title{font-weight:600;line-height:1.7}
+.qn{display:inline-block;background:var(--t-lav);color:var(--accent);border-radius:999px;padding:1px 12px;font-size:.88rem;margin-right:8px;font-weight:600}
+.tag{display:inline-block;background:var(--t-mint);color:var(--ok);border-radius:999px;padding:1px 10px;font-size:.8rem;margin-left:8px;font-weight:600}
+.opts{display:grid;gap:8px}
+.opts.row{display:flex;flex-wrap:wrap}
+.opt{position:relative;display:block}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:block;border:1.5px solid var(--line);border-radius:12px;padding:9px 16px;min-height:46px;background:#fff}
+.opt input:checked+span{border-color:var(--accent);background:var(--t-lav);font-weight:600}
+.fb{min-height:1.7em;font-size:.95rem}
+.fb.ok{color:var(--ok)}
+.fb.no{color:var(--no)}
+.fb:not(:empty){padding:8px 12px;border-radius:10px}
+.fb.ok:not(:empty){background:var(--okbg)}
+.fb.no:not(:empty){background:var(--nobg)}
+textarea{font:inherit;width:100%;min-height:92px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--fg);padding:10px 12px;resize:vertical}
+details{font-size:.95rem}
+summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:32px}
+details p{margin-top:6px;color:var(--muted)}
+
+.eqbuild{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:1.35rem}
+.slot,.tile{font:inherit;font-size:1.3rem;cursor:pointer;min-width:58px;min-height:54px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;padding:4px 12px;color:var(--fg)}
+.slot{border:2px dashed #c3caee;background:#fff}
+.slot.filled{border:2px solid var(--accent);background:var(--t-lav)}
+.tiles{display:flex;flex-wrap:wrap;gap:10px}
+.tile{border:1.5px solid #d9d4ff;background:var(--t-lav)}
+.formula{border:1.5px solid var(--ink);border-radius:6px;background:#fff;box-shadow:7px 7px 0 var(--pink);padding:20px;display:grid;gap:6px;justify-items:center;text-align:center;max-width:460px;width:calc(100% - 7px);margin-inline:auto}
+.formula.locked{border:1.5px dashed #c3caee;box-shadow:none;color:var(--muted)}
+.formula .big{font-size:2rem;line-height:1.5}
+
+.prob .ansrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.prob .ansrow .lab{min-width:8.5em}
+.ans{font:inherit;width:7.5em;min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;background:#fff;color:var(--fg);font-variant-numeric:tabular-nums}
+.progress{font-size:.95rem;color:var(--muted)}
+.foot{font-size:.85rem;color:var(--muted)}
+</style>
+
+<main class="sheet">
+  <header class="top">
+    <span class="pill">[MYP 1] Unit 1. 도형과 측정(평면도형의 성질)</span>
+    <div class="titlerow">
+      <svg id="logo" width="64" height="46" viewBox="0 0 64 46" aria-hidden="true"></svg>
+      <h1>반지름과 호의 길이로 부채꼴의 넓이 구하기</h1>
+    </div>
+    <p class="lead">부채꼴을 잘게 잘라 번갈아 이어 붙이면 어떤 도형이 될까요? 반지름의 길이 <i class="v">r</i>과 호의 길이 <i class="v">l</i>만으로 부채꼴의 넓이를 구하는 방법을 직접 찾아봅시다.</p>
+  </header>
+
+  <section class="recall" aria-labelledby="recall-h">
+    <h2 id="recall-h">복습하기</h2>
+    <p class="note">지난 시간에 배운 부채꼴의 호의 길이와 넓이를 떠올려 봐요.</p>
+    <div class="known">
+      <div class="eqrow"><b>① 호의 길이</b><span><i class="v">l</i> = 2π<i class="v">r</i> × <span class="frac"><span><i class="v">a</i></span><span>360</span></span></span></div>
+      <div class="eqrow"><b>② 부채꼴의 넓이</b><span><i class="v">S</i> = π<i class="v">r</i><sup>2</sup> × <span class="frac"><span><i class="v">a</i></span><span>360</span></span></span></div>
+    </div>
+    <p class="note"><i class="v">r</i>은 반지름의 길이, <i class="v">a</i>는 중심각의 크기(°), <i class="v">l</i>은 호의 길이예요.</p>
+  </section>
+
+  <section class="act" aria-labelledby="a1-h">
+    <header>
+      <span class="pill">활동 1</span>
+      <h2 id="a1-h">부채꼴을 잘라서 펼쳐 보자</h2>
+    </header>
+    <ol class="steps">
+      <li><kbd>펼치기</kbd> 슬라이더를 오른쪽 끝까지 밀어, 조각을 위아래로 번갈아 놓아 보세요. 다 펼치면 그림에 길이가 나타나요.</li>
+      <li><kbd>쪼개기</kbd> 슬라이더로 조각 수를 늘리며 펼친 모양이 어떻게 달라지는지 살펴보세요.</li>
+      <li>중심각 <i class="v">a</i>를 바꿔 가며 다양한 부채꼴을 관찰해 보세요.</li>
+    </ol>
+
+    <div class="stage"><canvas id="cv" role="img" aria-label="부채꼴을 조각내어 펼치는 그림"></canvas></div>
+    <p class="caption" id="cap"></p>
+
+    <div class="controls">
+      <div class="ctl">
+        <div class="row"><label for="t">펼치기</label><output id="tOut" for="t">0%</output></div>
+        <input id="t" type="range" min="0" max="100" step="1" value="0">
+        <span class="sub">왼쪽은 부채꼴 그대로, 오른쪽 끝은 다 펼친 모양</span>
+      </div>
+      <div class="ctl">
+        <div class="row"><label for="n">쪼개기</label><output id="nOut" for="n">8조각</output></div>
+        <input id="n" type="range" min="2" max="60" step="2" value="8">
+        <span class="sub">조각이 많을수록 더 잘게 쪼개져요</span>
+      </div>
+    </div>
+
+    <div class="angles">
+      <p>중심각 <i class="v">a</i>를 바꿔 다양한 부채꼴을 관찰해 봅시다.</p>
+      <div class="group" role="group" aria-label="중심각 고르기" data-chips="a"></div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" type="button" id="play">자동으로 펼치기</button>
+      <button class="btn ghost" type="button" id="reset">처음으로</button>
+    </div>
+
+    <div class="q" id="q1" role="group" aria-labelledby="q1-t">
+      <p class="q-title" id="q1-t"><span class="qn">질문 1</span>조각 수를 아주 많이 늘리고 다 펼치면, 펼친 도형은 어떤 도형에 가까워지나요?</p>
+      <div class="opts row">
+        <label class="opt"><input type="radio" name="q1" id="q1-tri" value="tri"><span>삼각형</span></label>
+        <label class="opt"><input type="radio" name="q1" id="q1-rect" value="rect"><span>직사각형</span></label>
+        <label class="opt"><input type="radio" name="q1" id="q1-circle" value="circle"><span>원</span></label>
+        <label class="opt"><input type="radio" name="q1" id="q1-pent" value="pent"><span>오각형</span></label>
+      </div>
+      <div><button class="btn" type="button" id="chk1">확인</button></div>
+      <p class="fb" id="fb1" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="q" id="q2" role="group" aria-labelledby="q2-t">
+      <p class="q-title" id="q2-t"><span class="qn">질문 2</span>다 펼친 도형의 가로는 호의 길이 <i class="v">l</i>의 절반, 곧 <span class="frac"><span>1</span><span>2</span></span><i class="v">l</i>이에요. 그 까닭은 무엇일까요?</p>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q2" id="q2-a" value="half"><span>호가 위쪽 줄과 아래쪽 줄에 절반씩 나뉘어 놓이기 때문이다.</span></label>
+        <label class="opt"><input type="radio" name="q2" id="q2-b" value="cut"><span>조각을 모두 반으로 한 번 더 잘랐기 때문이다.</span></label>
+        <label class="opt"><input type="radio" name="q2" id="q2-c" value="r"><span>반지름 <i class="v">r</i>의 절반만큼 길이가 줄어들기 때문이다.</span></label>
+      </div>
+      <details>
+        <summary>힌트 보기</summary>
+        <p>펼친 그림에서 아래쪽 줄에는 호가 몇 개나 놓여 있는지, 위쪽 줄과 비교해 보세요.</p>
+      </details>
+      <div><button class="btn" type="button" id="chk2">확인</button></div>
+      <p class="fb" id="fb2" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="q" id="q3" role="group" aria-labelledby="q3-t">
+      <p class="q-title" id="q3-t"><span class="qn">질문 3</span>직사각형의 넓이는 (가로) × (세로)예요. 가로는 <span class="frac"><span>1</span><span>2</span></span><i class="v">l</i>, 세로는 <i class="v">r</i>이므로, 부채꼴의 넓이 <i class="v">S</i>를 나타내는 식을 완성해 보세요.</p>
+      <div class="eqbuild">
+        <i class="v">S</i><span>=</span>
+        <button type="button" class="slot" data-i="0"></button><span>×</span>
+        <button type="button" class="slot" data-i="1"></button><span>×</span>
+        <button type="button" class="slot" data-i="2"></button>
+      </div>
+      <p class="note">아래 값을 눌러 칸을 채워요. 채운 칸을 누르면 다시 비워져요.</p>
+      <div class="tiles" id="tiles" role="group" aria-label="식에 넣을 수 있는 값"></div>
+      <div><button class="btn" type="button" id="chk3">확인</button></div>
+      <p class="fb" id="fb3" role="status" aria-live="polite"></p>
+      <div class="formula locked" id="formula">
+        <p id="fhint">식을 완성하면 여기에 나타나요.</p>
+        <div id="fbody" hidden>
+          <p class="note">반지름의 길이가 <i class="v">r</i>이고 호의 길이가 <i class="v">l</i>인 부채꼴의 넓이</p>
+          <p class="big"><i class="v">S</i> = <span class="frac"><span>1</span><span>2</span></span><i class="v">r</i><i class="v">l</i></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="act" aria-labelledby="a2-h">
+    <header>
+      <span class="pill">활동 2</span>
+      <h2 id="a2-h">내가 찾은 식으로 문제를 풀어 보자</h2>
+      <p class="note">답은 π 앞의 수만 쓰면 돼요. 예) 12π이면 12라고 써요.</p>
+    </header>
+    <div id="probs" style="display:grid;gap:18px"></div>
+    <p class="progress" id="prog" role="status" aria-live="polite"></p>
+  </section>
+
+  <p class="foot">쓴 내용은 이 화면에만 남아요. 새로 고침하면 처음 상태로 돌아갑니다.</p>
+</main>
+
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+  var S = {n:8, t:0, a:120};
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var W=0, H=0, R=0, dpr=1, TOP=36, BOT=78;
+  var tIn=$('t'), nIn=$('n');
+
+  function clamp(x,lo,hi){return Math.max(lo,Math.min(hi,x))}
+  function ease(x){return x*x*(3-2*x)}
+  function cssv(name){return getComputedStyle(document.documentElement).getPropertyValue(name).trim()}
+  function setP(el){el.style.setProperty('--p', ((el.value-el.min)/(el.max-el.min)*100)+'%')}
+
+  /* 제목 옆 작은 부채 모양 */
+  (function(){
+    var svg=$('logo'), cx=32, cy=4, r=40, n=6, a0=Math.PI/2-Math.PI/3, d=(2*Math.PI/3)/n, out='';
+    for(var i=0;i<n;i++){
+      var p=a0+i*d, q=p+d;
+      out+='<path d="M'+cx+' '+cy+' L'+(cx+r*Math.cos(p)).toFixed(2)+' '+(cy+r*Math.sin(p)).toFixed(2)+' A'+r+' '+r+' 0 0 1 '+(cx+r*Math.cos(q)).toFixed(2)+' '+(cy+r*Math.sin(q)).toFixed(2)+' Z" fill="'+(i%2?'#b6dcff':'#ffb9cf')+'" stroke="#fff" stroke-width="1.5"/>';
+    }
+    svg.innerHTML=out;
+  })();
+
+  function resize(){
+    var w = cv.parentElement.clientWidth;
+    if(!w) return;
+    W = w; R = Math.min(w*0.32, 230); H = Math.round(TOP+R+BOT);
+    dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    cv.style.width = W+'px'; cv.style.height = H+'px';
+    draw();
+  }
+
+  function arrow(x,y,ang,sz){
+    ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-sz,-sz*.45); ctx.lineTo(-sz,sz*.45); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function dim(x1,y1,x2,y2,sz){
+    var ang = Math.atan2(y2-y1,x2-x1);
+    ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.setLineDash([]);
+    arrow(x1,y1,ang+Math.PI,sz); arrow(x2,y2,ang,sz);
+  }
+  /* 분수 1/2 와 이탤릭 l 을 교과서처럼 그린다 */
+  function halfL(xc,yc,fsz,fMath){
+    var fDigit='"Times New Roman",serif';
+    ctx.font=Math.round(fsz*0.95)+'px '+fDigit;
+    var fw=ctx.measureText('2').width+10;
+    ctx.font='italic '+Math.round(fsz*1.2)+'px '+fMath;
+    var lw=ctx.measureText('l').width, total=fw+6+lw, x=xc-total/2;
+    ctx.textBaseline='middle'; ctx.textAlign='center';
+    ctx.font=Math.round(fsz*0.95)+'px '+fDigit;
+    ctx.fillText('1',x+fw/2,yc-fsz*0.55); ctx.fillText('2',x+fw/2,yc+fsz*0.6);
+    ctx.beginPath(); ctx.moveTo(x,yc); ctx.lineTo(x+fw,yc); ctx.stroke();
+    ctx.textAlign='left'; ctx.font='italic '+Math.round(fsz*1.2)+'px '+fMath;
+    ctx.fillText('l',x+fw+6,yc);
+  }
+
+  function draw(){
+    if(!W) return;
+    var n=S.n, t=S.t, a=S.a*Math.PI/180, th=a/n;
+    var s=R*Math.sin(th/2), c=R*Math.cos(th/2);
+    var cx=W/2, y0=TOP;
+    var pink=cssv('--pink'), sky=cssv('--sky'), ink=cssv('--ink');
+    var fMath=cssv('--f-math')||'serif';
+    var fs=Math.max(15, Math.round(R*0.09));
+
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    ctx.lineJoin='round';
+
+    var X0 = cx-(n-1)*s/2, k=0.7;
+    ctx.lineWidth = n>40 ? 0.8 : 1.6;
+    ctx.strokeStyle = '#ffffff';
+    for(var i=0;i<n;i++){
+      var lt = ease(clamp(t*(1+k) - k*(i/(n-1)), 0, 1));
+      var odd = i%2===1;
+      var phi0 = Math.PI/2 + (a/2 - (i+0.5)*th);
+      var phi1 = odd ? -Math.PI/2 : Math.PI/2;
+      var ax1 = X0+i*s, ay1 = y0+(odd?c:0);
+      var ax = cx+(ax1-cx)*lt, ay = y0+(ay1-y0)*lt, phi = phi0+(phi1-phi0)*lt;
+      ctx.save(); ctx.translate(ax,ay); ctx.rotate(phi);
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,R,-th/2,th/2); ctx.closePath();
+      ctx.fillStyle = odd ? sky : pink; ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.strokeStyle=ink; ctx.fillStyle=ink; ctx.lineWidth=1.3;
+    var al = clamp(1-t*3,0,1);
+    if(al>0){
+      ctx.globalAlpha=al;
+      var RR=R+16, pa=Math.PI/2-a/2, pb=Math.PI/2+a/2;
+      ctx.setLineDash([5,4]); ctx.beginPath(); ctx.arc(cx,y0,RR,pa,pb); ctx.stroke(); ctx.setLineDash([]);
+      arrow(cx+RR*Math.cos(pa), y0+RR*Math.sin(pa), Math.atan2(-Math.cos(pa), Math.sin(pa)), 7);
+      arrow(cx+RR*Math.cos(pb), y0+RR*Math.sin(pb), Math.atan2(Math.cos(pb), -Math.sin(pb)), 7);
+      ctx.font='italic '+Math.round(fs*1.25)+'px '+fMath; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('l', cx, y0+RR+19);
+      var psi=pb+Math.PI/2, nx=Math.cos(psi), ny=Math.sin(psi), dx=Math.cos(pb), dy=Math.sin(pb);
+      dim(cx+12*nx, y0+12*ny, cx+R*dx+12*nx, y0+R*dy+12*ny, 7);
+      ctx.fillText('r', cx+R*dx/2+27*nx, y0+R*dy/2+27*ny);
+      /* 중심각 a */
+      var ra=R*0.2;
+      ctx.beginPath(); ctx.arc(cx,y0,ra,pa,pb); ctx.stroke();
+      ctx.fillText('a', cx, y0+ra+fs*0.95);
+      ctx.globalAlpha=1;
+    }
+    var af = clamp((t-0.85)/0.15,0,1);
+    if(af>0){
+      ctx.globalAlpha=af;
+      var yb=y0+R+24, xl=X0-s, xr=X0+(n-1)*s;
+      dim(xl,yb,xr,yb,7); halfL((xl+xr)/2, yb+24, fs, fMath);
+      var xb=X0+n*s+18; dim(xb,y0,xb,y0+R,7);
+      ctx.font='italic '+Math.round(fs*1.25)+'px '+fMath; ctx.textAlign='left'; ctx.textBaseline='middle';
+      ctx.fillText('r',xb+11,y0+R/2);
+      ctx.globalAlpha=1;
+    }
+    cv.setAttribute('aria-label','중심각 '+S.a+'도인 부채꼴을 '+n+'조각으로 쪼개어 '+Math.round(t*100)+'%만큼 펼친 그림');
+  }
+
+  function readouts(){
+    $('tOut').textContent = Math.round(S.t*100)+'%';
+    $('nOut').textContent = S.n+'조각';
+    $('cap').innerHTML = '중심각 <i class="v">a</i> = '+S.a+'° · 조각 '+S.n+'개';
+    setP(tIn); setP(nIn);
+  }
+  function setT(v){S.t=clamp(v,0,1); tIn.value=Math.round(S.t*100); readouts(); draw()}
+
+  var raf=null, playBtn=$('play');
+  function stopPlay(){ if(raf){cancelAnimationFrame(raf); raf=null;} playBtn.textContent='자동으로 펼치기'; }
+  playBtn.addEventListener('click', function(){
+    if(raf){stopPlay(); return;}
+    var from = S.t>=0.999 ? 0 : S.t, dur = 3200*(1-from), st = performance.now();
+    playBtn.textContent='멈추기';
+    (function step(now){
+      var kk = Math.min(1,(now-st)/dur);
+      setT(from+(1-from)*kk);
+      if(kk<1){raf=requestAnimationFrame(step)} else {raf=null; playBtn.textContent='자동으로 펼치기'}
+    })(st);
+  });
+  tIn.addEventListener('input', function(){stopPlay(); S.t=tIn.value/100; readouts(); draw()});
+  nIn.addEventListener('input', function(){S.n=parseInt(nIn.value,10); readouts(); draw()});
+  $('reset').addEventListener('click', function(){
+    stopPlay(); S.n=8; S.t=0; S.a=120; nIn.value=8; tIn.value=0;
+    readouts(); syncChips(); draw();
+  });
+
+  var A_OPT=[45,60,72,90,120,150,180];
+  function buildChips(){
+    var box=document.querySelector('[data-chips="a"]'); box.innerHTML='';
+    A_OPT.forEach(function(v){
+      var b=document.createElement('button'); b.type='button'; b.className='chip';
+      b.textContent=v+'°'; b.setAttribute('data-v',v);
+      b.addEventListener('click', function(){S.a=v; syncChips(); readouts(); draw()});
+      box.appendChild(b);
+    });
+  }
+  function syncChips(){
+    document.querySelectorAll('.chip').forEach(function(b){
+      b.setAttribute('aria-pressed', String(S.a===parseInt(b.getAttribute('data-v'),10)));
+    });
+  }
+
+  /* 질문 확인 */
+  function say(id,ok,msg){var el=$(id); el.className='fb '+(ok?'ok':'no'); el.innerHTML=msg}
+  $('chk1').addEventListener('click', function(){
+    var c=document.querySelector('input[name=q1]:checked');
+    if(!c) return say('fb1',false,'하나를 골라 주세요.');
+    if(c.value==='rect') say('fb1',true,'맞아요. 조각이 많아질수록 위아래의 울퉁불퉁한 부분이 줄어들어 직사각형에 가까워져요.');
+    else say('fb1',false,'펼치기를 끝까지 밀고 쪼개기를 오른쪽으로 옮겨서 모양을 다시 살펴봐요.');
+  });
+  $('chk2').addEventListener('click', function(){
+    var c=document.querySelector('input[name=q2]:checked');
+    if(!c) return say('fb2',false,'하나를 골라 주세요.');
+    if(c.value==='half') say('fb2',true,'맞아요. 호 전체의 길이 <i class="v">l</i> 가운데 절반은 아래쪽 줄, 나머지 절반은 위쪽 줄에 있어요. 세로는 조각의 곧은 변이니까 반지름 <i class="v">r</i>이에요.');
+    else if(c.value==='cut') say('fb2',false,'조각은 더 자르지 않았어요. 조각을 어떻게 놓았는지 다시 살펴봐요.');
+    else say('fb2',false,'반지름은 세로의 길이예요. 가로는 호들이 이어진 길이와 관계가 있어요.');
+  });
+
+  /* 질문 3: 값을 눌러 칸 채우기 */
+  var TILE={half:'<span class="frac"><span>1</span><span>2</span></span>', two:'2', pi:'π', r:'<i class="v">r</i>', l:'<i class="v">l</i>', a:'<i class="v">a</i>'};
+  var TNAME={half:'2분의 1', two:'2', pi:'파이', r:'r', l:'l', a:'a'};
+  var slots=[null,null,null];
+  function renderSlots(){
+    document.querySelectorAll('.slot').forEach(function(b,i){
+      var k=slots[i];
+      b.innerHTML = k ? TILE[k] : '';
+      b.className = 'slot'+(k?' filled':'');
+      b.setAttribute('aria-label','칸 '+(i+1)+': '+(k?TNAME[k]+' (누르면 비워요)':'비어 있음'));
+    });
+  }
+  (function(){
+    var box=$('tiles');
+    Object.keys(TILE).forEach(function(k){
+      var b=document.createElement('button'); b.type='button'; b.className='tile'; b.innerHTML=TILE[k];
+      b.setAttribute('aria-label',TNAME[k]+' 넣기');
+      b.addEventListener('click', function(){ var i=slots.indexOf(null); if(i>=0){slots[i]=k; renderSlots();} });
+      box.appendChild(b);
+    });
+    document.querySelectorAll('.slot').forEach(function(b){
+      b.addEventListener('click', function(){ slots[parseInt(b.getAttribute('data-i'),10)]=null; renderSlots(); });
+    });
+    renderSlots();
+  })();
+  $('chk3').addEventListener('click', function(){
+    if(slots.indexOf(null)>=0) return say('fb3',false,'세 칸을 모두 채워 주세요.');
+    if(slots.slice().sort().join()===['half','l','r'].sort().join()){
+      say('fb3',true,'완성했어요. (가로) × (세로)로 부채꼴의 넓이를 구했어요.');
+      $('formula').classList.remove('locked'); $('fhint').hidden=true; $('fbody').hidden=false;
+    } else say('fb3',false,'직사각형의 넓이는 (가로)×(세로)예요. 가로는 <span class="frac"><span>1</span><span>2</span></span><i class="v">l</i>, 세로는 <i class="v">r</i>이었어요.');
+  });
+
+  /* 활동 2: 문제 */
+  var V=function(x){return '<i class="v">'+x+'</i>'};
+  var HALF='<span class="frac"><span>1</span><span>2</span></span>';
+  var PROBS=[
+    {tag:'기본', text:'반지름의 길이가 6 cm이고 호의 길이가 4π cm인 부채꼴의 넓이를 구하세요.',
+     parts:[{lab:V('S')+' =', unit:'π cm<sup>2</sup>', ans:12}],
+     hint:'넓이 식 '+V('S')+' = '+HALF+V('r')+V('l')+'에 '+V('r')+' = 6, '+V('l')+' = 4π를 넣어 보세요.',
+     sol:V('S')+' = '+HALF+' × 6 × 4π = 12π (cm<sup>2</sup>)'},
+    {tag:'생활', text:'반지름이 12 cm이고 호의 길이가 5π cm인 부채꼴 모양의 피자 한 조각이 있어요. 이 피자 조각의 넓이를 구하세요.',
+     parts:[{lab:V('S')+' =', unit:'π cm<sup>2</sup>', ans:30}],
+     hint:'피자 조각의 모양이 부채꼴이에요. 반지름과 호의 길이를 식에 넣어 보세요.',
+     sol:V('S')+' = '+HALF+' × 12 × 5π = 30π (cm<sup>2</sup>)'},
+    {tag:'거꾸로', text:'반지름의 길이가 8 cm이고 넓이가 20π cm<sup>2</sup>인 부채꼴의 호의 길이를 구하세요.',
+     parts:[{lab:V('l')+' =', unit:'π cm', ans:5}],
+     hint:V('S')+' = '+HALF+V('r')+V('l')+'에서 '+V('S')+'와 '+V('r')+'을 알고 있어요. 모르는 것은 '+V('l')+'이에요.',
+     sol:'20π = '+HALF+' × 8 × '+V('l')+' 이므로 '+V('l')+' = 5π (cm)'},
+    {tag:'도전', text:'반지름의 길이가 9 cm, 중심각의 크기가 120°인 부채꼴이 있어요. 아래 세 가지를 차례로 구하세요.',
+     parts:[
+       {lab:'호의 길이 '+V('l')+' (식 ①) =', unit:'π cm', ans:6},
+       {lab:'넓이 '+V('S')+' ('+HALF+V('r')+V('l')+') =', unit:'π cm<sup>2</sup>', ans:27},
+       {lab:'넓이 '+V('S')+' (식 ②) =', unit:'π cm<sup>2</sup>', ans:27}],
+     hint:'먼저 식 ①로 '+V('l')+'을 구해요. 그다음 그 값을 '+HALF+V('r')+V('l')+'에 넣고, 마지막으로 식 ②로도 구해서 두 값을 비교해 보세요.',
+     sol:V('l')+' = 2π × 9 × '+'<span class="frac"><span>120</span><span>360</span></span>'+' = 6π,  '+V('S')+' = '+HALF+' × 9 × 6π = 27π,  식 ②: π × 9<sup>2</sup> × <span class="frac"><span>120</span><span>360</span></span> = 27π. 두 방법의 값이 같아요.'}
+  ];
+  function parseNum(s){
+    s=String(s).replace(/π|pi|cm2|cm²|cm/gi,'').replace(/\s/g,'').replace(',','.');
+    if(!s) return null;
+    if(s.indexOf('/')>0){var p=s.split('/'), x=parseFloat(p[0]), y=parseFloat(p[1]); return (isFinite(x)&&isFinite(y)&&y!==0)?x/y:NaN;}
+    var v=Number(s); return isNaN(v)?NaN:v;
+  }
+  var solved={};
+  function updProg(){
+    var c=Object.keys(solved).length;
+    $('prog').textContent = c===PROBS.length ? '모든 문제를 풀었어요. 수고했어요!' : PROBS.length+'문제 중 '+c+'문제를 풀었어요.';
+  }
+  (function(){
+    var box=$('probs'), h='';
+    PROBS.forEach(function(p,pi){
+      h+='<div class="q prob" id="p'+pi+'" role="group" aria-labelledby="p'+pi+'-t">';
+      h+='<p class="q-title" id="p'+pi+'-t"><span class="qn">문제 '+(pi+1)+'</span><span class="tag">'+p.tag+'</span></p>';
+      h+='<p>'+p.text+'</p>';
+      p.parts.forEach(function(q,qi){
+        h+='<div class="ansrow"><span class="lab">'+q.lab+'</span><input class="ans" id="p'+pi+'-'+qi+'" type="text" inputmode="decimal" autocomplete="off" aria-label="문제 '+(pi+1)+' 답 '+(qi+1)+'"><span>'+q.unit+'</span></div>';
+      });
+      h+='<details><summary>힌트 보기</summary><p>'+p.hint+'</p></details>';
+      h+='<div><button class="btn" type="button" data-p="'+pi+'">확인</button></div>';
+      h+='<p class="fb" id="p'+pi+'-fb" role="status" aria-live="polite"></p></div>';
+    });
+    box.innerHTML=h;
+    box.querySelectorAll('button[data-p]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var pi=parseInt(b.getAttribute('data-p'),10), p=PROBS[pi], bad=[], empty=false;
+        p.parts.forEach(function(q,qi){
+          var raw=$('p'+pi+'-'+qi).value, v=parseNum(raw);
+          if(v===null){empty=true; return;}
+          if(isNaN(v)||Math.abs(v-q.ans)>1e-6) bad.push(qi+1);
+        });
+        var fb='p'+pi+'-fb';
+        if(empty) return say(fb,false,'답을 모두 입력해 주세요.');
+        if(!bad.length){ solved[pi]=true; say(fb,true,'정답이에요. '+p.sol); updProg(); }
+        else say(fb,false,(p.parts.length>1?bad.join('번, ')+'번 답을 다시 확인해 봐요. ':'다시 계산해 봐요. ')+'π 앞의 수만 써요. 예) 12π이면 12');
+      });
+    });
+    updProg();
+  })();
+
+  buildChips(); syncChips(); readouts();
+  if(window.ResizeObserver){ new ResizeObserver(resize).observe(cv.parentElement) } else { window.addEventListener('resize',resize) }
+  resize();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+
+</body></html>

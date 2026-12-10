@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>무리수 탐구 활동</title>
+  <base target="_top">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+  <style>
+    :root{
+      --bg:#f4f6fb; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+      --green:#16a34a; --green-ink:#15803d; --green-soft:#ecfdf3;
+      --blue:#2563eb; --blue-ink:#1d4ed8; --blue-soft:#eff6ff;
+      --violet:#7c3aed; --amber:#f59e0b; --amber-soft:#fffbeb; --red:#dc2626;
+      --radius:16px; --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+    }
+    *{box-sizing:border-box}
+    /* 제목용: 고운돋움 / 본문용: 본고딕(Noto Sans KR) */
+    .brand,.login-card h1,h2.title,.tri-head,.quiz-head h3,.done h3,.tab,.reason label{font-family:'Gowun Dodum','Noto Sans KR','Malgun Gothic',sans-serif;font-weight:400!important;letter-spacing:-.01em!important}
+    input,textarea,select{font-family:inherit}
+    body{margin:0;font-family:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
+    button{font-family:inherit;cursor:pointer}
+    .hidden{display:none!important}
+
+    /* 상단 바 */
+    .topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 24px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:#2d3748;letter-spacing:-.02em}
+    .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--green),var(--blue));color:#fff;display:grid;place-items:center;font-size:19px;font-weight:700}
+    .badge{padding:6px 14px;border-radius:999px;background:var(--green-soft);color:var(--green-ink);font-weight:700;font-size:14px}
+
+    main{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+    /* 로그인 */
+    .login-card{max-width:440px;margin:5vh auto 0;padding:20px 20px 28px;text-align:center;border-radius:24px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 20px 50px rgba(37,99,235,.10)}
+    .hero-art svg{display:block;width:100%;height:auto}
+    .hero-arc{stroke-dashoffset:0;animation:arcIn 1.4s .3s ease-out both}
+    @keyframes arcIn{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+    .hero-point{transform-box:fill-box;transform-origin:center;animation:popIn .45s 1.6s cubic-bezier(.34,1.56,.64,1) both}
+    @keyframes popIn{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+    .eyebrow{display:inline-block;margin:22px 0 10px;padding:5px 12px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:13px;font-weight:700}
+    .login-card h1{font-size:27px;line-height:1.35;margin:0 0 8px;letter-spacing:-.03em;font-weight:800}
+    .grad{background:linear-gradient(120deg,var(--green),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .lead{color:var(--muted);margin:0 0 18px;font-size:15px}
+    .steps-mini{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+    .steps-mini span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;color:#374151;background:#fff}
+    .steps-mini b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;background:linear-gradient(135deg,var(--green),var(--blue))}
+    .login-form{text-align:left;padding:0 8px}
+    .lbl{display:block;font-size:13px;font-weight:700;color:#374151;margin:0 0 6px 2px}
+    .login-form .btn.primary{margin-top:6px;background:linear-gradient(120deg,var(--green),var(--blue));box-shadow:0 8px 18px rgba(37,99,235,.22)}
+    .login-form .btn.primary:hover{filter:brightness(1.05)}
+    .input{width:100%;padding:13px 14px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:12px;font-family:inherit;transition:border-color .2s,box-shadow .2s}
+    .input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(22,163,74,.12)}
+
+    /* 버튼 */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;font-size:15px;font-weight:700;border-radius:10px;border:1.5px solid transparent;transition:transform .08s,background .2s,opacity .2s}
+    .btn:active{transform:scale(.97)}
+    .btn.primary{background:var(--green);color:#fff;width:100%;padding:14px;font-size:17px}
+    .btn.primary:hover{background:#15803d}
+    .btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+    .btn.ghost:hover{background:#f9fafb}
+    .btn.solid-green{background:var(--green);color:#fff}
+    .btn.solid-blue{background:var(--blue);color:#fff}
+    .btn.amber{background:var(--amber-soft);border-color:#fcd34d;color:#92400e}
+    .btn.violet{background:#f5f3ff;border-color:#ddd6fe;color:var(--violet)}
+    .btn.violet.on{background:var(--violet);color:#fff}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+
+    /* 탭 */
+    .tabs{display:flex;gap:6px;padding:6px;background:#e9edf5;border-radius:14px;margin-bottom:20px}
+    .tab{flex:1;padding:12px 10px;border:none;border-radius:10px;background:transparent;font-size:17px;font-weight:700;color:var(--muted);transition:all .2s}
+    .tab.active{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(16,24,40,.08)}
+
+    .page{display:none}
+    .page.active{display:block;animation:fade .25s ease}
+    @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+    h2.title{font-size:32px;font-weight:800;color:#2d3748;margin:6px 0 10px;letter-spacing:-.03em}
+    .guide{list-style:none;counter-reset:g;margin:0 0 20px;padding:0}
+    .guide li{counter-increment:g;display:flex;align-items:center;gap:10px;margin:8px 0;font-size:15.5px;color:#374151}
+    .guide li::before{content:counter(g) '.';font-weight:800;color:#6d5bd0;min-width:16px}
+    .guide .tag{padding:3px 10px;border-radius:6px;background:#f1f0f7;color:#2d3748;font-weight:700;font-size:14px;white-space:nowrap}
+    /* 왼쪽 설정 + 오른쪽 수직선 */
+    .workspace{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+    .side{display:flex;flex-direction:column;gap:14px}
+    .side-p1,.side-p2{display:flex;flex-direction:column;gap:14px}
+    #app[data-page="1"] .side-p2,#app[data-page="2"] .side-p1{display:none}
+    @media (max-width:860px){ .workspace{grid-template-columns:1fr} }
+
+    /* 삼각형 컨트롤 */
+    .tri-card{padding:18px 20px;border-top:5px solid var(--green)}
+    .tri-card.blue{border-top-color:var(--blue)}
+    .tri-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;color:#2d3748;margin-bottom:12px}
+    .tri-head .dot{width:12px;height:12px;border-radius:4px;background:var(--green)}
+    .tri-card.blue .tri-head .dot{background:var(--blue)}
+    .field{display:flex;align-items:center;justify-content:space-between;margin:10px 0}
+    .field label{font-weight:700;color:#374151}
+    .stepper{display:inline-flex;align-items:center;gap:4px}
+    .stepper button{width:36px;height:36px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-size:18px;font-weight:700;color:#374151}
+    .stepper button:hover{background:#f3f4f6}
+    .stepper output{min-width:54px;text-align:center;font-size:20px;font-weight:800}
+    .root-row{display:flex;justify-content:flex-end;margin:-2px 0 4px}
+    .root-toggle{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 10px;border-radius:999px;border:1.5px solid #fcd34d;background:var(--amber-soft);color:#92400e;font-size:14px;font-weight:700;transition:all .2s}
+    .root-toggle:hover{background:#fef3c7}
+    .root-toggle.on{background:var(--amber);border-color:var(--amber);color:#fff;box-shadow:0 4px 10px rgba(245,158,11,.3)}
+    .root-toggle .ico{width:26px;height:18px;flex:none}
+    .actions{display:flex;gap:8px;margin-top:14px}
+    .actions .btn{flex:1}
+    .formula{margin-top:12px;padding:10px 12px;border-radius:10px;background:#f8fafc;font-size:14px;color:#374151}
+
+    /* 탐구 노트 */
+    .note-card{padding:18px 20px;border-top:5px solid var(--amber)}
+    .note-title{font-weight:800;font-size:17px;margin-bottom:8px}
+    .step{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px;flex-wrap:wrap}
+    .step:last-of-type{border-bottom:none}
+    .step .k{flex:0 0 120px;font-size:13px;font-weight:700;color:var(--muted)}
+    .step b{font-size:16px}
+    .muted{color:var(--muted)}
+    .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--green-soft);color:var(--green-ink);margin-left:4px}
+    .pt{font-weight:800;font-size:16px}
+    .pt.red{color:var(--red)} .pt.blue{color:var(--blue)} .pt.green{color:var(--green-ink)}
+    /* 근호: 글꼴의 √ 문자 대신 SVG로 그려서 윗선과 정확히 이어지게 */
+    .sq{position:relative;display:inline-block;padding-left:.62em;margin-top:.15em;white-space:nowrap}
+    .sq svg{position:absolute;left:0;top:0;width:.62em;height:100%;overflow:visible}
+    .sq .rad{display:inline-block;border-top:.075em solid currentColor;padding:.1em .12em 0 .04em;line-height:1.15}
+    .approx{margin-top:10px;padding:12px 14px;background:var(--amber-soft);border:1.5px dashed #fbbf24;border-radius:10px;font-size:15px}
+    .approx div{margin:2px 0}
+
+    /* 수직선 보드 */
+    .board{padding:14px}
+    .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+    .board .hint{margin-top:8px;font-size:13px;color:var(--muted);text-align:right}
+    canvas{display:block;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:grab;touch-action:pan-y}
+    canvas.grabbing{cursor:grabbing!important}
+    .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+    .legend .item{flex:1;min-width:260px;padding:10px 14px;border-radius:10px;font-size:14px}
+    .legend .item.green{background:var(--green-soft)} .legend .item.blue{background:var(--blue-soft)}
+
+    /* 퀴즈 */
+    .quiz{margin-top:20px;padding:24px}
+    .quiz-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+    .quiz-head h3{margin:0;font-size:23px;color:#2d3748}
+    .lvl{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;vertical-align:2px}
+    .qdots{display:flex;gap:6px;flex-wrap:wrap}
+    .qdot{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:var(--muted)}
+    .qdot.done{background:var(--green-soft);border-color:#86efac;color:var(--green-ink)}
+    .qdot.cur{border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 3px rgba(31,41,55,.12)}
+    .problem{display:flex;justify-content:center;align-items:center;gap:22px;font-size:30px;min-height:110px;margin:12px 0 4px;flex-wrap:wrap}
+    #q-left,#q-right{font-family:'Noto Sans KR',sans-serif;font-weight:500;color:#1f2937;white-space:nowrap}
+    .op{margin:0 .22em}
+    .expr-sm{white-space:nowrap}
+    .slot{width:72px;height:72px;border:2.5px dashed #9ca3af;border-radius:14px;display:grid;place-items:center;font-size:34px;font-weight:800;color:#9ca3af;transition:all .2s}
+    .slot.filled{border-style:solid;border-color:var(--green);background:var(--green-soft);color:var(--green-ink)}
+    .signs{display:flex;justify-content:center;gap:12px;margin-bottom:16px}
+    .sign{width:62px;height:54px;border-radius:12px;border:none;background:var(--blue);color:#fff;font-size:26px;font-weight:800;box-shadow:0 3px 0 #1e40af;transition:transform .08s}
+    .sign:active{transform:translateY(2px);box-shadow:0 1px 0 #1e40af}
+    .sign.sel{background:var(--green);box-shadow:0 3px 0 #166534}
+    .hintbox{max-width:720px;margin:0 auto 14px;padding:10px 14px;border-radius:10px;background:#f5f3ff;color:#4c1d95;font-size:14px}
+    .reason{max-width:720px;margin:0 auto}
+    .reason label{display:block;font-weight:700;margin-bottom:6px}
+    .reason textarea{width:100%;min-height:90px;padding:12px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:12px;resize:vertical;font-family:inherit}
+    .reason textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(22,163,74,.12)}
+    .reason .sub{font-size:13px;color:var(--muted);margin-top:4px}
+    .quiz-nav{max-width:720px;margin:14px auto 0;display:flex;justify-content:space-between;gap:10px}
+
+    .done{text-align:center;padding:20px 8px}
+    .done-icon{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;font-size:32px;display:grid;place-items:center;margin:0 auto 12px}
+    .score{font-size:18px;font-weight:800;margin:6px 0 16px}
+    table.result{width:100%;max-width:720px;margin:0 auto;border-collapse:collapse;font-size:15px}
+    table.result th,table.result td{padding:9px 8px;border-bottom:1px solid var(--line)}
+    table.result th{color:var(--muted);font-size:13px}
+    .ok{color:var(--green-ink);font-weight:800} .no{color:var(--red);font-weight:800}
+
+    .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:all .25s;z-index:50;max-width:90vw}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    @media (max-width:600px){
+      .topbar{padding:10px 14px}
+      .tab{font-size:14px}
+      .problem{font-size:22px;gap:12px}
+      .slot{width:56px;height:56px;font-size:28px}
+      .step .k{flex-basis:100%}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13 L5.5 11.5 L9.5 20 L14.5 4 H21.5"/></svg></span>무리수 탐구 활동</div>
+    <div id="student-badge" class="badge hidden"></div>
+  </header>
+
+  <main>
+    <!-- 로그인 -->
+    <section id="login" class="card login-card">
+      <!-- 수직선 위에 √5를 작도하는 그림 -->
+      <div class="hero-art">
+        <svg viewBox="0 0 360 176" role="img" aria-label="밑변 2, 높이 1인 직각삼각형으로 수직선 위에 루트 5를 나타내는 그림">
+          <defs>
+            <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ecfdf3"/><stop offset="1" stop-color="#eff6ff"/>
+            </linearGradient>
+            <pattern id="heroGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M20 0H0V20" fill="none" stroke="#1f2937" stroke-opacity=".05"/>
+            </pattern>
+          </defs>
+          <rect width="360" height="176" rx="18" fill="url(#heroBg)"/>
+          <rect width="360" height="176" rx="18" fill="url(#heroGrid)"/>
+
+          <!-- 수직선 -->
+          <line x1="22" y1="122" x2="336" y2="122" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <path d="M330 116 L338 122 L330 128" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g stroke="#334155" stroke-width="2">
+            <line x1="60" y1="115" x2="60" y2="129"/><line x1="120" y1="117" x2="120" y2="127"/>
+            <line x1="180" y1="117" x2="180" y2="127"/><line x1="240" y1="117" x2="240" y2="127"/>
+            <line x1="300" y1="117" x2="300" y2="127"/>
+          </g>
+          <g font-family="'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#475569" text-anchor="middle">
+            <text x="60" y="146">0</text><text x="120" y="146">1</text><text x="180" y="146">2</text>
+            <text x="240" y="146">3</text><text x="300" y="146">4</text>
+          </g>
+
+          <!-- 직각삼각형 (밑변 2, 높이 1) -->
+          <path d="M60 122 L180 122 L180 62 Z" fill="#16a34a" fill-opacity=".16" stroke="#16a34a" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M171 122 V113 H180" fill="none" stroke="#16a34a" stroke-width="1.6"/>
+          <g font-family="'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#15803d" text-anchor="middle">
+            <text x="120" y="116">2</text><text x="170" y="101" text-anchor="end">1</text>
+          </g>
+          <!-- 빗변 라벨 √5 -->
+          <g transform="translate(96 66)" stroke="#15803d" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M0 9 L3 7 L7 17 L12 0 L24 0"/>
+            <text x="14" y="15" stroke="none" fill="#15803d" font-family="'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800">5</text>
+          </g>
+
+          <!-- 호: 중심 0, 반지름 √5 -->
+          <circle cx="60" cy="122" r="4" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+          <path class="hero-arc" d="M180 62 A134.16 134.16 0 0 1 194.16 122" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5 4"/>
+          <g class="hero-point">
+            <circle cx="194.16" cy="122" r="6.5" fill="#2563eb" stroke="#fff" stroke-width="2.5"/>
+            <g transform="translate(200 154)" stroke="#2563eb" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M0 9 L3 7 L7 17 L12 0 L24 0"/>
+              <text x="14" y="15" stroke="none" fill="#2563eb" font-family="'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800">5</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <span class="eyebrow">제곱근과 실수 · 탐구 활동</span>
+      <h1>무리수를 <span class="grad">수직선 위에</span> 그려 볼까요?</h1>
+      <p class="lead">직각삼각형의 빗변과 원을 이용하면<br>무리수의 정확한 위치를 찾을 수 있어요.</p>
+
+      <div class="steps-mini">
+        <span><b>1</b>피타고라스 정리</span>
+        <span><b>2</b>호 그리기</span>
+        <span><b>3</b>대소 비교</span>
+      </div>
+
+      <div class="login-form">
+        <label class="lbl" for="studentId">학번</label>
+        <input class="input" type="text" id="studentId" placeholder="예: 30101" inputmode="numeric" autocomplete="off">
+        <label class="lbl" for="studentName">이름</label>
+        <input class="input" type="text" id="studentName" placeholder="예: 홍길동" autocomplete="off">
+        <button class="btn primary" onclick="startActivity()">탐구 시작하기 →</button>
+      </div>
+    </section>
+
+    <!-- 본 활동 -->
+    <section id="app" class="hidden">
+      <nav class="tabs">
+        <button class="tab active" data-page="1">① 수직선 위에 무리수 나타내기</button>
+        <button class="tab" data-page="2">② 무리수의 대소 비교</button>
+      </nav>
+
+      <!-- 1페이지 안내 -->
+      <div id="page1" class="page active">
+        <h2 class="title">수직선 위에 무리수 나타내기</h2>
+        <ol class="guide">
+          <li><span class="tag">설정</span>밑변과 높이를 정해 직각삼각형을 만들어요.</li>
+          <li><span class="tag">이동</span>삼각형을 끌어 원하는 정수 눈금에 놓아요.</li>
+          <li><span class="tag">호 그리기</span>빗변을 반지름으로 원을 그려 수직선 위의 두 점을 찾아요.</li>
+        </ol>
+      </div>
+
+      <!-- 2페이지 안내 -->
+      <div id="page2" class="page">
+        <h2 class="title">무리수의 대소 비교</h2>
+        <ol class="guide">
+          <li><span class="tag">나타내기</span>비교할 두 수를 각각 삼각형으로 수직선 위에 나타내요.</li>
+          <li><span class="tag">비교</span>더 오른쪽에 있는 수가 더 커요. 가까우면 확대·돋보기를 써요.</li>
+          <li><span class="tag">설명</span>아래 퀴즈에 답하고, 그렇게 생각한 이유를 식으로 적어요.</li>
+        </ol>
+      </div>
+
+      <!-- 왼쪽: 삼각형 설정 / 오른쪽: 수직선 -->
+      <div class="workspace">
+        <aside class="side">
+          <div class="side-p1"><div class="card tri-card" id="ctrl0"></div></div>
+          <div class="side-p2">
+            <div class="card tri-card" id="ctrl1"></div>
+            <div class="card tri-card blue" id="ctrl2"></div>
+          </div>
+        </aside>
+        <div class="card board">
+          <div class="toolbar">
+            <button class="btn ghost" onclick="zoomBy(1/1.5)">－ 축소</button>
+            <button class="btn ghost" onclick="zoomBy(1.5)">＋ 확대</button>
+            <button class="btn ghost" onclick="resetView(); draw();">⟲ 처음 화면</button>
+            <button class="btn violet" id="magBtn" onclick="toggleMagnifier()">🔍 돋보기</button>
+          </div>
+          <canvas id="board"></canvas>
+          <div class="hint">삼각형을 끌면 이동, 빈 곳을 끌면 수직선이 움직여요</div>
+          <div id="legend" class="legend hidden"></div>
+        </div>
+      </div>
+
+      <!-- 퀴즈 -->
+      <section id="quiz" class="card quiz hidden">
+        <div id="quiz-body">
+          <div class="quiz-head">
+            <h3>✏️ 대소 비교 퀴즈 <span class="muted" id="qcount" style="font-size:15px;font-weight:600"></span></h3>
+            <div class="qdots" id="qdots"></div>
+          </div>
+          <div class="problem">
+            <span id="q-left"></span>
+            <div class="slot" id="slot">?</div>
+            <span id="q-right"></span>
+          </div>
+          <div class="signs">
+            <button class="sign" data-sign="&lt;">&lt;</button>
+            <button class="sign" data-sign="=">=</button>
+            <button class="sign" data-sign="&gt;">&gt;</button>
+          </div>
+          <div style="text-align:center;margin-bottom:12px">
+            <button class="btn violet" id="hintBtn">🧭 수직선 힌트</button>
+          </div>
+          <div class="hintbox hidden" id="hintbox"></div>
+          <div class="reason">
+            <label for="reason">📝 이렇게 생각한 이유</label>
+            <textarea id="reason" placeholder="예) 두 수의 차 (√10) − (6 − √5) 의 부호를 조사하면…  /  두 수를 각각 제곱해서 비교하면…"></textarea>
+            <div class="sub">수직선에서 본 것 + 식으로 확인한 것을 함께 쓰면 더 좋아요.</div>
+          </div>
+          <div class="quiz-nav">
+            <button class="btn ghost" id="prevBtn">⬅ 이전</button>
+            <button class="btn solid-green" id="nextBtn">다음 ➡</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ================= 설정 ================= */
+    // 제출 후 학생에게 정답/채점 결과를 보여줄지 여부
+    const SHOW_FEEDBACK_AFTER_SUBMIT = true;
+
+    /* ================= 공통 유틸 ================= */
+    const $ = id => document.getElementById(id);
+    let toastTimer;
+    function toast(msg){
+      const t = $('toast'); t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+    // 'a + √n', '2√3' 같은 식을 근호가 그려진 HTML로 변환
+    function exprHTML(txt){
+      return escapeHTML(txt).replace(/√(\d+)/g, (_, n) => radHTML(n)).replace(/ ([+−]) /g, '<span class="op">$1</span>');
+    }
+    function escapeHTML(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    /* ================= 수학 도우미 ================= */
+    const hSq = t => t.root ? t.h : t.h * t.h;          // 높이²
+    const hLen = t => Math.sqrt(hSq(t));                 // 높이
+    const nOf = t => t.base * t.base + hSq(t);           // 빗변² = 밑변² + 높이²
+    const centerOf = t => t.logicX + (t.flipped ? -t.base : t.base); // 원의 중심(밑변의 끝점)
+    const isSq = n => Number.isInteger(Math.sqrt(n));
+    const neg = x => x < 0 ? '−' + (-x) : String(x);
+    function simplified(n){
+      let a = 1;
+      for (let k = 2; k * k <= n; k++) if (n % (k * k) === 0) a = k;
+      const m = n / (a * a);
+      return (a > 1 && m > 1) ? { a, m } : null;
+    }
+    function rootTxt(n){ return isSq(n) ? String(Math.sqrt(n)) : '√' + n; }
+    const ROOT_SVG = '<svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="M0.6 12.2 L2.6 10.8 L5.4 19.4 L9.4 0.55 L10.2 0.55" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+    // 버튼용 근호 아이콘 (√ 와 빈 칸)
+    const ROOT_ICON = '<svg class="ico" viewBox="0 0 26 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M1.5 10.5 L4 9 L7.5 16.5 L11.5 1.5 H24.5" stroke-width="2"/>' +
+      '<rect x="13.5" y="5" width="8" height="9.5" rx="1.5" stroke-width="1.6" stroke-dasharray="2.2 1.8"/></svg>';
+    // 완전제곱수여도 근호를 그대로 보여 줌 (높이 표시용)
+    function radHTML(n){ return `<span class="sq" aria-label="루트 ${n}">${ROOT_SVG}<span class="rad">${n}</span></span>`; }
+    function rootHTML(n){ return isSq(n) ? String(Math.sqrt(n)) : `<span class="sq" aria-label="루트 ${n}">${ROOT_SVG}<span class="rad">${n}</span></span>`; }
+    function pointText(c, n, s){
+      if (isSq(n)) return neg(c + s * Math.sqrt(n));
+      const r = '√' + n;
+      if (c === 0) return s > 0 ? r : '−' + r;
+      return `${neg(c)} ${s > 0 ? '+' : '−'} ${r}`;
+    }
+    function pointHTML(c, n, s){
+      if (isSq(n)) return neg(c + s * Math.sqrt(n));
+      const r = rootHTML(n);
+      if (c === 0) return s > 0 ? r : '−' + r;
+      return `${neg(c)} ${s > 0 ? '+' : '−'} ${r}`;
+    }
+
+    /* ================= 상태 ================= */
+    const PAL = {
+      green: { fill:'rgba(22,163,74,0.15)', stroke:'#16a34a', ink:'#15803d' },
+      blue:  { fill:'rgba(37,99,235,0.15)', stroke:'#2563eb', ink:'#1d4ed8' }
+    };
+    const tris = [
+      { logicX:-2, base:2, h:1, root:false, flipped:false, pal:'green', showArc:false, prog:0 }, // 1페이지
+      { logicX:-3, base:3, h:1, root:false, flipped:false, pal:'green', showArc:false, prog:0 }, // 2페이지 초록
+      { logicX: 8, base:2, h:1, root:false, flipped:true,  pal:'blue',  showArc:false, prog:0 }  // 2페이지 파랑
+    ];
+    const PAGE_TRIS = { 1:[0], 2:[1, 2] };
+    const TITLES = ['직각삼각형', '삼각형 1 (초록)', '삼각형 2 (파랑)'];
+    let page = 1, approxShown = false;
+    const view = { W:900, H:380, zoom:60, originX:450, groundY:258, dpr:1 };
+    let canvas, ctx, drag = null, pan = null, mouse = null, magOn = false, animId = null;
+    const X = lx => view.originX + lx * view.zoom;
+    const toLogic = px => (px - view.originX) / view.zoom;
+
+    /* ================= 시작 / 페이지 전환 ================= */
+    function startActivity(){
+      const id = $('studentId').value.trim(), name = $('studentName').value.trim();
+      if (!id || !name){ toast('학번과 이름을 모두 입력해 주세요.'); return; }
+      $('login').classList.add('hidden');
+      $('app').classList.remove('hidden');
+      $('student-badge').textContent = `${id} ${name}`;
+      $('student-badge').classList.remove('hidden');
+      buildControls();
+      setupCanvas();
+      setupQuiz();
+      switchPage(1);
+    }
+    ['studentId', 'studentName'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') startActivity(); }));
+
+    document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => switchPage(+b.dataset.page)));
+
+    function switchPage(p){
+      page = p;
+      $('app').dataset.page = p;
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', +b.dataset.page === p));
+      $('page1').classList.toggle('active', p === 1);
+      $('page2').classList.toggle('active', p === 2);
+      $('quiz').classList.toggle('hidden', p !== 2);
+      $('legend').classList.toggle('hidden', p !== 2);
+      magOn = false; updateMagBtn();
+      resizeCanvas(true);
+      resetView();
+      refreshPanels(); draw();
+      if (p === 2) renderQuiz();
+    }
+
+    /* ================= 삼각형 컨트롤 ================= */
+    function buildControls(){
+      [0, 1, 2].forEach(i => {
+        const el = $('ctrl' + i);
+        el.innerHTML = `
+          <div class="tri-head"><span class="dot"></span>${TITLES[i]}</div>
+          <div class="field"><label>밑변</label>
+            <div class="stepper">
+              <button data-act="base-" aria-label="밑변 줄이기">−</button>
+              <output id="base${i}"></output>
+              <button data-act="base+" aria-label="밑변 늘리기">+</button>
+            </div></div>
+          <div class="field"><label>높이</label>
+            <div class="stepper">
+              <button data-act="h-" aria-label="높이 줄이기">−</button>
+              <output id="h${i}"></output>
+              <button data-act="h+" aria-label="높이 늘리기">+</button>
+            </div></div>
+          <div class="root-row">
+            <button class="root-toggle" data-act="root" id="root${i}" aria-pressed="false"></button>
+          </div>
+          <div class="formula" id="formula${i}"></div>
+          <div class="actions">
+            <button class="btn ghost" data-act="flip">↔ 뒤집기</button>
+            <button class="btn ${i === 2 ? 'solid-blue' : 'solid-green'}" data-act="arc" id="arcBtn${i}">◠ 호 그리기</button>
+          </div>`;
+        el.addEventListener('click', e => {
+          const b = e.target.closest('[data-act]');
+          if (b) act(i, b.dataset.act);
+        });
+      });
+    }
+
+    function act(i, a){
+      const t = tris[i];
+      switch (a){
+        case 'base-': t.base = Math.max(1, t.base - 1); break;
+        case 'base+': t.base = Math.min(8, t.base + 1); break;
+        case 'h-': t.h = Math.max(1, t.h - 1); break;
+        case 'h+': t.h = Math.min(t.root ? 40 : 8, t.h + 1); break;
+        case 'root': t.root = !t.root; if (t.root && t.h === 1) t.h = 2; if (!t.root) t.h = Math.min(t.h, 8); break;
+        case 'flip': t.flipped = !t.flipped; break;
+        case 'arc':
+          t.showArc = !t.showArc; t.prog = 0;
+          if (t.showArc) startAnim();
+          break;
+      }
+      if (a !== 'arc' || !t.showArc) approxShown = false;
+      refreshPanels(); draw();
+    }
+
+    function syncControls(){
+      [0, 1, 2].forEach(i => {
+        const t = tris[i], n = nOf(t);
+        $('base' + i).textContent = t.base;
+        $('h' + i).innerHTML = t.root ? radHTML(t.h) : t.h;
+        const rb = $('root' + i);
+        rb.classList.toggle('on', t.root);
+        rb.setAttribute('aria-pressed', t.root);
+        rb.innerHTML = ROOT_ICON + (t.root ? '루트 벗기기' : '높이에 루트 씌우기');
+        $('arcBtn' + i).textContent = t.showArc ? '✕ 호 지우기' : '◠ 호 그리기';
+        const hPart = t.root ? `(${radHTML(t.h)})²` : `${t.h}²`;
+        $('formula' + i).innerHTML = `빗변² = ${t.base}² + ${hPart} = ${n} &nbsp;→&nbsp; 빗변 = <b>${rootHTML(n)}</b>`;
+      });
+    }
+
+    function refreshPanels(){
+      syncControls();
+      renderLegend();
+    }
+
+    /* ---------- 2페이지 범례 ---------- */
+    function renderLegend(){
+      const html = [1, 2].map(i => {
+        const t = tris[i], n = nOf(t), c = Math.round(centerOf(t));
+        const done = t.showArc && t.prog >= 1 && !(drag && drag.i === i);
+        const cls = t.pal;
+        return `<div class="item ${cls}">
+          <b>${TITLES[i]}</b> · 빗변 ${rootHTML(n)} · 원의 중심 ${neg(c)}<br>
+          ${done
+            ? `표시된 점: <span class="pt ${cls}">${pointHTML(c, n, -1)}</span> , <span class="pt ${cls}">${pointHTML(c, n, 1)}</span>`
+            : '<span class="muted">호를 그리면 점이 표시돼요</span>'}
+        </div>`;
+      }).join('');
+      $('legend').innerHTML = html;
+    }
+
+    /* ================= 캔버스 ================= */
+    function setupCanvas(){
+      if (canvas) return;
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw());
+      canvas = $('board'); ctx = canvas.getContext('2d');
+      window.addEventListener('resize', () => resizeCanvas(false));
+      canvas.addEventListener('pointerdown', onDown);
+      canvas.addEventListener('pointermove', onMove);
+      canvas.addEventListener('pointerup', onUp);
+      canvas.addEventListener('pointercancel', onUp);
+      canvas.addEventListener('pointerleave', onLeave);
+    }
+
+    function resizeCanvas(keepNothing){
+      const centerLogic = toLogic(view.W / 2);
+      view.W = canvas.clientWidth || 900;
+      view.H = view.W < 600 ? 300 : 400;
+      view.groundY = Math.round(view.H * 0.62);
+      view.dpr = window.devicePixelRatio || 1;
+      canvas.style.height = view.H + 'px';
+      canvas.width = Math.round(view.W * view.dpr);
+      canvas.height = Math.round(view.H * view.dpr);
+      if (!keepNothing) view.originX = view.W / 2 - centerLogic * view.zoom;
+      draw();
+    }
+
+    function resetView(){
+      const target = page === 1 ? 60 : 50;
+      view.zoom = Math.max(24, Math.min(target, Math.floor(view.W / (page === 1 ? 12 : 14))));
+      const centerLogic = page === 1 ? 0 : 3;
+      view.originX = view.W / 2 - centerLogic * view.zoom;
+    }
+
+    function zoomBy(f){
+      const cx = view.W / 2, lc = toLogic(cx);
+      view.zoom = Math.max(15, Math.min(800, view.zoom * f));
+      view.originX = cx - lc * view.zoom;
+      draw();
+    }
+
+    function toggleMagnifier(){ magOn = !magOn; updateMagBtn(); draw(); }
+    function updateMagBtn(){
+      const b = $('magBtn');
+      b.classList.toggle('on', magOn);
+      b.textContent = magOn ? '🔍 돋보기 끄기' : '🔍 돋보기';
+      if (canvas) canvas.style.cursor = magOn ? 'crosshair' : 'grab';
+    }
+
+    function startAnim(){ if (!animId) animId = requestAnimationFrame(animate); }
+    function animate(){
+      let more = false;
+      for (const t of tris) if (t.showArc && t.prog < 1){ t.prog = Math.min(1, t.prog + 0.035); more = true; }
+      draw();
+      if (more) animId = requestAnimationFrame(animate);
+      else { animId = null; refreshPanels(); }
+    }
+
+    function draw(){
+      if (!ctx) return;
+      ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+      ctx.clearRect(0, 0, view.W, view.H);
+      drawScene(1);
+      if (magOn && mouse){
+        const R = Math.min(90, view.H * 0.26), S = 4;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(mouse.x, mouse.y, R, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = '#fff'; ctx.fillRect(mouse.x - R, mouse.y - R, 2 * R, 2 * R);
+        ctx.translate(mouse.x, mouse.y); ctx.scale(S, S); ctx.translate(-mouse.x, -mouse.y);
+        drawScene(S);
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(mouse.x, mouse.y, R, 0, Math.PI * 2);
+        ctx.lineWidth = 4; ctx.strokeStyle = '#7c3aed'; ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(mouse.x - 12, mouse.y); ctx.lineTo(mouse.x + 12, mouse.y);
+        ctx.moveTo(mouse.x, mouse.y - 12); ctx.lineTo(mouse.x, mouse.y + 12);
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.stroke();
+      }
+    }
+
+    function drawScene(k){
+      drawNumberLine(k);
+      PAGE_TRIS[page].forEach((i, j) => drawTriangle(tris[i], k, j));
+    }
+
+    // 캔버스 라벨: 'a + √n' 같은 문자열에서 √n 부분은 근호를 선으로 직접 그림
+    function label(txt, x, y, color, k, size = 13, weight = 700, align = 'center'){
+      const fs = size / k;
+      ctx.font = `${weight} ${fs}px 'Noto Sans KR', 'Malgun Gothic', sans-serif`;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+      // 1) 조각 나누기
+      const parts = []; const re = /√(\d+)/g; let last = 0, m;
+      while ((m = re.exec(txt))){
+        if (m.index > last) parts.push({ t:'txt', s:txt.slice(last, m.index) });
+        parts.push({ t:'rad', s:m[1] }); last = re.lastIndex;
+      }
+      if (last < txt.length) parts.push({ t:'txt', s:txt.slice(last) });
+
+      // 2) 폭 계산
+      const signW = fs * 0.58, padR = fs * 0.08;
+      parts.forEach(p => { p.w = p.t === 'txt' ? ctx.measureText(p.s).width : signW + ctx.measureText(p.s).width + padR; });
+      const W = parts.reduce((a, p) => a + p.w, 0);
+      let x0 = align === 'center' ? x - W / 2 : align === 'right' ? x - W : x;
+
+      // 3) 근호 경로 (숫자 높이에 맞춤)
+      const top = y - fs * 0.62, bot = y + fs * 0.5;
+      const radPath = (px, p) => {
+        const nx = px + signW;
+        ctx.beginPath();
+        ctx.moveTo(px + signW * 0.02, y + fs * 0.06);
+        ctx.lineTo(px + signW * 0.24, y - fs * 0.04);
+        ctx.lineTo(px + signW * 0.52, bot);
+        ctx.lineTo(px + signW * 0.92, top);
+        ctx.lineTo(nx + p.w - signW, top);
+      };
+
+      // 4) 흰 테두리(배경과 분리) → 본 색 순서로 그리기
+      for (const pass of ['halo', 'ink']){
+        let px = x0;
+        for (const p of parts){
+          if (p.t === 'txt'){
+            if (pass === 'halo'){ ctx.lineWidth = 4 / k; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.strokeText(p.s, px, y); }
+            else { ctx.fillStyle = color; ctx.fillText(p.s, px, y); }
+          } else {
+            radPath(px, p);
+            if (pass === 'halo'){ ctx.lineWidth = fs * 0.09 + 4 / k; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.stroke();
+                                  ctx.lineWidth = 4 / k; ctx.strokeText(p.s, px + signW, y + fs * 0.04); }
+            else { ctx.lineWidth = Math.max(fs * 0.09, 1.2 / k); ctx.strokeStyle = color; ctx.stroke();
+                   ctx.fillStyle = color; ctx.fillText(p.s, px + signW, y + fs * 0.04); }
+          }
+          px += p.w;
+        }
+      }
+    }
+
+    function drawNumberLine(k){
+      const z = view.zoom, gy = view.groundY, eff = z * k;
+      const lo = Math.floor(toLogic(0)) - 1, hi = Math.ceil(toLogic(view.W)) + 1;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6 / k;
+      ctx.beginPath(); ctx.moveTo(X(lo), gy); ctx.lineTo(X(hi), gy); ctx.stroke();
+
+      // 작은 눈금 (확대 정도에 따라 0.1 또는 0.5 단위)
+      ctx.lineWidth = 1 / k; ctx.strokeStyle = '#94a3b8';
+      if (eff >= 120){
+        for (let i = lo * 10; i <= hi * 10; i++){
+          if (i % 10 === 0) continue;
+          const len = (i % 5 === 0 ? 6 : 3.5) / k, x = X(i / 10);
+          ctx.beginPath(); ctx.moveTo(x, gy - len); ctx.lineTo(x, gy + len); ctx.stroke();
+        }
+        if (eff >= 300){
+          for (let i = lo * 10; i <= hi * 10; i++){
+            if (i % 10 === 0) continue;
+            label((i / 10).toFixed(1), X(i / 10), gy + 14 / k, '#94a3b8', k, 9, 500);
+          }
+        }
+      } else if (eff >= 50){
+        for (let i = lo; i <= hi; i++){
+          const x = X(i + 0.5);
+          ctx.beginPath(); ctx.moveTo(x, gy - 3.5 / k); ctx.lineTo(x, gy + 3.5 / k); ctx.stroke();
+        }
+      }
+
+      // 정수 눈금
+      const step = eff >= 32 ? 1 : eff >= 16 ? 2 : 5;
+      // 눈금을 먼저 모두 그린 뒤 숫자를 씀 (숫자 테두리의 흰색이 눈금에 번지지 않도록)
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6 / k;
+      ctx.beginPath();
+      for (let i = lo; i <= hi; i++){
+        const x = X(i), len = (i === 0 ? 11 : 8) / k;
+        ctx.moveTo(x, gy - len); ctx.lineTo(x, gy + len);
+      }
+      ctx.stroke();
+      for (let i = lo; i <= hi; i++){
+        if (i % step === 0) label(neg(i), X(i), gy + 24 / k, i === 0 ? '#111827' : '#334155', k, 14, i === 0 ? 800 : 600);
+      }
+
+      // 삼각형을 끄는 중이면, 놓았을 때 맞춰질 정수 눈금을 미리 표시
+      if (drag){
+        const tx = Math.round(tris[drag.i].logicX), x = X(tx);
+        ctx.fillStyle = 'rgba(245,158,11,.18)';
+        ctx.beginPath(); ctx.arc(x, gy, 14 / k, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.4 / k;
+        ctx.beginPath(); ctx.moveTo(x, gy - 12 / k); ctx.lineTo(x, gy + 12 / k); ctx.stroke();
+        label(neg(tx), x, gy + 24 / k, '#b45309', k, 15, 800);
+      }
+    }
+
+    function drawTriangle(t, k, row){
+      const P = PAL[t.pal], z = view.zoom, gy = view.groundY, dir = t.flipped ? -1 : 1;
+      const ax = X(t.logicX), bx = ax + dir * t.base * z, topY = gy - hLen(t) * z;
+      const n = nOf(t);
+
+      // 삼각형
+      ctx.beginPath(); ctx.moveTo(ax, gy); ctx.lineTo(bx, gy); ctx.lineTo(ax, topY); ctx.closePath();
+      ctx.fillStyle = P.fill; ctx.fill();
+      ctx.strokeStyle = P.stroke; ctx.lineWidth = 2.2 / k; ctx.lineJoin = 'round'; ctx.stroke();
+
+      // 직각 표시
+      const s = Math.min(10 / k, t.base * z * 0.3, hLen(t) * z * 0.3);
+      ctx.beginPath(); ctx.moveTo(ax + dir * s, gy); ctx.lineTo(ax + dir * s, gy - s); ctx.lineTo(ax, gy - s);
+      ctx.lineWidth = 1.3 / k; ctx.stroke();
+
+      // 변의 길이 라벨
+      if (hLen(t) * z > 14 / k)
+        label(t.root ? '√' + t.h : String(t.h), ax - dir * 10 / k, (gy + topY) / 2, P.ink, k, 13, 700, dir > 0 ? 'right' : 'left');
+      if (t.base * z > 24 / k && hLen(t) * z > 26 / k)
+        label(String(t.base), (ax + bx) / 2 + dir * s * 0.5, gy - 9 / k, P.ink, k, 13, 700);
+      const mx = (ax + bx) / 2, my = (gy + topY) / 2;
+      let vx = mx - ax, vy = my - gy; const vl = Math.hypot(vx, vy) || 1; vx /= vl; vy /= vl;
+      label(rootTxt(n), mx + vx * 22 / k, my + vy * 22 / k, P.ink, k, 14, 800);
+
+      if (!t.showArc) return;
+
+      // 호
+      const r = Math.sqrt(n) * z;
+      let top = Math.atan2(topY - gy, ax - bx);
+      if (top < 0) top += 2 * Math.PI;
+      const L = top - (top - Math.PI) * t.prog, R = top + (2 * Math.PI - top) * t.prog;
+      ctx.setLineDash([6 / k, 5 / k]); ctx.lineWidth = 1.7 / k; ctx.strokeStyle = P.stroke;
+      ctx.beginPath(); ctx.arc(bx, gy, r, top, L, true); ctx.stroke();
+      ctx.beginPath(); ctx.arc(bx, gy, r, top, R, false); ctx.stroke();
+      ctx.setLineDash([]);
+      if (t.prog < 1){
+        ctx.lineWidth = 1.2 / k;
+        ctx.beginPath(); ctx.moveTo(bx, gy); ctx.lineTo(bx + r * Math.cos(L), gy + r * Math.sin(L)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx, gy); ctx.lineTo(bx + r * Math.cos(R), gy + r * Math.sin(R)); ctx.stroke();
+      }
+
+      // 원의 중심
+      ctx.beginPath(); ctx.arc(bx, gy, 3.8 / k, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.8 / k; ctx.strokeStyle = P.stroke; ctx.stroke();
+
+      if (t.prog < 1) return;
+
+      // 수직선과 만나는 두 점 + 정확한 값 라벨
+      const c = Math.round(centerOf(t));
+      const ly = gy + (row === 0 ? 50 : 72) / k;
+      [-1, 1].forEach(sg => {
+        const px = bx + sg * r;
+        const col = page === 1 ? (sg < 0 ? '#dc2626' : '#2563eb') : P.ink;
+        ctx.setLineDash([2 / k, 3 / k]); ctx.lineWidth = 1 / k; ctx.strokeStyle = col;
+        ctx.beginPath(); ctx.moveTo(px, gy + 8 / k); ctx.lineTo(px, ly - 9 / k); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(px, gy, 5.5 / k, 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2 / k; ctx.strokeStyle = '#fff'; ctx.stroke();
+        label(pointText(c, n, sg), px, ly, col, k, 14, 800);
+      });
+    }
+
+    /* ---------- 포인터(마우스·터치) ---------- */
+    function pos(e){
+      const r = canvas.getBoundingClientRect();
+      return { x:(e.clientX - r.left) * (view.W / r.width), y:(e.clientY - r.top) * (view.H / r.height) };
+    }
+    function hit(t, p){
+      const ax = X(t.logicX), bx = ax + (t.flipped ? -1 : 1) * t.base * view.zoom, top = view.groundY - hLen(t) * view.zoom;
+      return p.x >= Math.min(ax, bx) - 4 && p.x <= Math.max(ax, bx) + 4 && p.y >= top - 4 && p.y <= view.groundY + 6;
+    }
+    function onDown(e){
+      const p = pos(e); mouse = p;
+      const ids = PAGE_TRIS[page];
+      for (let j = ids.length - 1; j >= 0; j--){
+        const i = ids[j], t = tris[i];
+        if (hit(t, p)){
+          drag = { i, off: toLogic(p.x) - t.logicX };
+          t.showArc = false; t.prog = 0; approxShown = false;
+          canvas.setPointerCapture(e.pointerId); canvas.classList.add('grabbing');
+          refreshPanels(); draw(); return;
+        }
+      }
+      pan = { x:p.x, o:view.originX };
+      canvas.setPointerCapture(e.pointerId); canvas.classList.add('grabbing');
+    }
+    function onMove(e){
+      const p = pos(e); mouse = p;
+      if (drag){ tris[drag.i].logicX = toLogic(p.x) - drag.off; draw(); }
+      else if (pan){ view.originX = pan.o + (p.x - pan.x); draw(); }
+      else {
+        if (magOn) draw();
+        else canvas.style.cursor = PAGE_TRIS[page].some(i => hit(tris[i], p)) ? 'move' : 'grab';
+      }
+    }
+    function onUp(){
+      if (drag){
+        const t = tris[drag.i];
+        drag = null;
+        snapTo(t, Math.round(t.logicX));   // 직각인 꼭짓점을 가장 가까운 정수 눈금에 맞춤
+      }
+      pan = null; canvas.classList.remove('grabbing');
+    }
+    // 정수 눈금으로 부드럽게 미끄러지며 맞춰짐
+    function snapTo(t, target){
+      const from = t.logicX, t0 = performance.now(), dur = 160;
+      (function step(now){
+        const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        t.logicX = from + (target - from) * e;
+        if (p < 1){ draw(); requestAnimationFrame(step); }
+        else { t.logicX = target; refreshPanels(); draw(); }
+      })(t0);
+    }
+    function onLeave(){ if (!drag && !pan){ mouse = null; if (magOn) draw(); } }
+
+    /* ================= 퀴즈 ================= */
+    const r2 = Math.SQRT2, r = Math.sqrt;
+    // 난이도 순 (lv: 1 기초 · 2 중급 · 3 심화) — 모든 문제가 양쪽 모두 무리수라 수직선 작도가 의미 있게 쓰임
+    const ROOT_TIP = ' (‘높이에 루트 씌우기’ 사용)';
+    const QUIZ = [
+      // ── 기초: 한쪽은 원점이 중심, 두 점이 충분히 떨어져 있음
+      { lvl:1, l:'\\sqrt{10}',     r:'6-\\sqrt{5}',   lt:'√10',      rt:'6 − √5',   lv:r(10),        rv:6 - r(5),
+        hint:'√10 : 밑변 3, 높이 1 · 중심 0　｜　6 − √5 : 밑변 2, 높이 1 · 중심 6' },
+      { lvl:1, l:'1+\\sqrt{2}',    r:'\\sqrt{5}',     lt:'1 + √2',   rt:'√5',       lv:1 + r2,       rv:r(5),
+        hint:'1 + √2 : 밑변 1, 높이 1 · 중심 1　｜　√5 : 밑변 2, 높이 1 · 중심 0' },
+      { lvl:1, l:'3-\\sqrt{2}',    r:'\\sqrt{2}',     lt:'3 − √2',   rt:'√2',       lv:3 - r2,       rv:r2,
+        hint:'3 − √2 : 밑변 1, 높이 1 · 중심 3　｜　√2 : 밑변 1, 높이 1 · 중심 0' },
+      // ── 중급: 두 수 모두 정수 + 무리수 꼴, 정수 부분이 같아 어림만으로는 헷갈림
+      { lvl:2, l:'3+\\sqrt{2}',    r:'2+\\sqrt{5}',   lt:'3 + √2',   rt:'2 + √5',   lv:3 + r2,       rv:2 + r(5),
+        hint:'3 + √2 : 밑변 1, 높이 1 · 중심 3　｜　2 + √5 : 밑변 2, 높이 1 · 중심 2' },
+      { lvl:2, l:'5-\\sqrt{5}',    r:'1+\\sqrt{2}',   lt:'5 − √5',   rt:'1 + √2',   lv:5 - r(5),     rv:1 + r2,
+        hint:'5 − √5 : 밑변 2, 높이 1 · 중심 5　｜　1 + √2 : 밑변 1, 높이 1 · 중심 1' },
+      { lvl:2, l:'\\sqrt{10}-1',   r:'1+\\sqrt{2}',   lt:'√10 − 1',  rt:'1 + √2',   lv:r(10) - 1,    rv:1 + r2,
+        hint:'√10 − 1 : 밑변 3, 높이 1 · 중심 −1　｜　1 + √2 : 밑변 1, 높이 1 · 중심 1' },
+      { lvl:2, l:'-\\sqrt{5}',     r:'1-\\sqrt{10}',  lt:'−√5',      rt:'1 − √10',  lv:-r(5),        rv:1 - r(10),
+        hint:'−√5 : 밑변 2, 높이 1 · 중심 0 (왼쪽 점)　｜　1 − √10 : 밑변 3, 높이 1 · 중심 1 (왼쪽 점)<br>⚠️ 음수예요. 수직선의 왼쪽을 잘 보세요!' },
+      // ── 심화: 근호 변형이 필요하거나 두 점이 매우 가까움
+      { lvl:3, l:'2\\sqrt{3}',     r:'\\sqrt{5}+1',   lt:'2√3',      rt:'√5 + 1',   lv:2 * r(3),     rv:r(5) + 1,
+        hint:'2√3 = √12 : 밑변 3, 높이 √3' + ROOT_TIP + ' · 중심 0　｜　√5 + 1 : 밑변 2, 높이 1 · 중심 1' },
+      { lvl:3, l:'4-\\sqrt{13}',   r:'\\sqrt{2}-1',   lt:'4 − √13',  rt:'√2 − 1',   lv:4 - r(13),    rv:r2 - 1,
+        hint:'4 − √13 : 밑변 3, 높이 2 · 중심 4　｜　√2 − 1 : 밑변 1, 높이 1 · 중심 −1<br>⚠️ 두 점이 아주 가까워요. 확대하거나 돋보기로 보세요!' },
+      { lvl:3, l:'-1+\\sqrt{10}',  r:'5-2\\sqrt{2}',  lt:'−1 + √10', rt:'5 − 2√2',  lv:-1 + r(10),   rv:5 - 2 * r2,
+        hint:'−1 + √10 : 밑변 3, 높이 1 · 중심 −1　｜　5 − 2√2 = 5 − √8 : 밑변 2, 높이 2 · 중심 5<br>⚠️ 두 점의 차이가 0.01 정도예요. 최대한 확대해 보세요!' }
+    ];
+    const LEVEL = { 1:['기초', '#16a34a', '#ecfdf3'], 2:['중급', '#2563eb', '#eff6ff'], 3:['심화', '#7c3aed', '#f5f3ff'] };
+    const HINT_FOOT = '<div style="margin-top:6px;font-size:13px;opacity:.85">※ 중심 = 밑변의 끝점. 직각인 꼭짓점을 (중심 − 밑변)에 두면 되고, 뒤집으면 (중심 + 밑변)에 두면 돼요.</div>';
+    const correctSign = q => Math.abs(q.lv - q.rv) < 1e-9 ? '=' : (q.lv < q.rv ? '<' : '>');
+    const answers = QUIZ.map(() => ({ sign:'', reason:'' }));
+    let qi = 0, submitted = false, quizReady = false;
+    const isDone = i => answers[i].sign && answers[i].reason.trim();
+
+    function setupQuiz(){
+      if (quizReady) return; quizReady = true;
+      document.querySelectorAll('.sign').forEach(b => b.addEventListener('click', () => {
+        answers[qi].sign = b.dataset.sign; renderQuiz(false);
+      }));
+      $('reason').addEventListener('input', e => { answers[qi].reason = e.target.value; renderDots(); });
+      $('hintBtn').addEventListener('click', () => $('hintbox').classList.toggle('hidden'));
+      $('prevBtn').addEventListener('click', () => { if (qi > 0){ qi--; renderQuiz(); } });
+      $('nextBtn').addEventListener('click', () => {
+        if (!answers[qi].sign){ toast('부등호를 골라 주세요.'); return; }
+        if (!answers[qi].reason.trim()){ toast('이유를 간단히 적어 주세요.'); return; }
+        if (qi < QUIZ.length - 1){ qi++; renderQuiz(); } else submitQuiz();
+      });
+      $('qdots').addEventListener('click', e => {
+        const b = e.target.closest('[data-q]'); if (b){ qi = +b.dataset.q; renderQuiz(); }
+      });
+    }
+
+    function renderDots(){
+      $('qdots').innerHTML = QUIZ.map((_, i) =>
+        `<button class="qdot ${i === qi ? 'cur' : ''} ${isDone(i) ? 'done' : ''}" data-q="${i}">${i + 1}</button>`).join('');
+      const L = LEVEL[QUIZ[qi].lvl];
+      $('qcount').innerHTML = `${qi + 1} / ${QUIZ.length} <span class="lvl" style="color:${L[1]};background:${L[2]}">${'★'.repeat(QUIZ[qi].lvl)} ${L[0]}</span>`;
+    }
+
+    function renderQuiz(full = true){
+      if (submitted) return;
+      const q = QUIZ[qi], a = answers[qi];
+      renderDots();
+      const slot = $('slot');
+      slot.textContent = a.sign || '?';
+      slot.classList.toggle('filled', !!a.sign);
+      document.querySelectorAll('.sign').forEach(b => b.classList.toggle('sel', b.dataset.sign === a.sign));
+      if (full){
+        $('q-left').innerHTML = exprHTML(q.lt);
+        $('q-right').innerHTML = exprHTML(q.rt);
+        $('reason').value = a.reason;
+        $('hintbox').innerHTML = q.hint + HINT_FOOT;
+        $('hintbox').classList.add('hidden');
+        $('prevBtn').disabled = qi === 0;
+        $('nextBtn').textContent = qi === QUIZ.length - 1 ? '제출하기 ✔' : '다음 ➡';
+      }
+    }
+
+    function submitQuiz(){
+      const missing = QUIZ.map((_, i) => i).filter(i => !isDone(i));
+      if (missing.length){
+        toast(`아직 완성하지 않은 문제: ${missing.map(i => i + 1).join(', ')}번`);
+        qi = missing[0]; renderQuiz(); return;
+      }
+      if (!confirm('제출하면 답을 고칠 수 없어요. 제출할까요?')) return;
+
+      const btn = $('nextBtn');
+      btn.disabled = true; btn.textContent = '제출 중…';
+      const studentId = $('studentId').value.trim(), studentName = $('studentName').value.trim();
+      const payload = QUIZ.map((q, i) => ({
+        problem: i + 1,
+        expression: `${q.lt} □ ${q.rt}`,
+        sign: answers[i].sign,
+        reason: answers[i].reason.trim(),
+        correct: answers[i].sign === correctSign(q)
+      }));
+
+      if (window.google && google.script && google.script.run){
+        google.script.run
+          .withSuccessHandler(() => showDone(payload, false))
+          .withFailureHandler(err => {
+            alert('제출 중 오류가 발생했습니다. 선생님께 문의해 주세요.\n(에러: ' + (err && err.message ? err.message : err) + ')');
+            btn.disabled = false; btn.textContent = '다시 제출하기';
+          })
+          .saveQuizResults(studentId, studentName, payload);
+      } else {
+        // Apps Script 밖(미리보기)에서 열었을 때
+        setTimeout(() => showDone(payload, true), 400);
+      }
+    }
+
+    function showDone(payload, preview){
+      submitted = true;
+      const name = escapeHTML($('studentName').value.trim());
+      let html = `<div class="done"><div class="done-icon">✔</div>
+        <h3 style="font-size:22px;margin:0 0 4px">제출 완료!</h3>
+        <p class="muted" style="margin:0 0 6px">수고했어요, ${name} 학생.</p>
+        ${preview ? '<p class="muted" style="font-size:13px">(미리보기 모드: 서버로 전송되지 않았어요)</p>' : ''}`;
+      if (SHOW_FEEDBACK_AFTER_SUBMIT){
+        const score = payload.filter(p => p.correct).length;
+        html += `<div class="score">${QUIZ.length}문제 중 ${score}문제 정답</div>
+          <table class="result"><thead><tr><th>번호</th><th>정답</th><th>내 답</th><th>결과</th></tr></thead><tbody>` +
+          QUIZ.map((q, i) => {
+            const cs = correctSign(q), sym = cs === '<' ? '<' : cs === '>' ? '>' : '=';
+            return `<tr><td>${i + 1}</td><td class="expr-sm">${exprHTML(q.lt)}<span class="op">${sym === '<' ? '&lt;' : sym === '>' ? '&gt;' : '='}</span>${exprHTML(q.rt)}</td>
+              <td>${escapeHTML(payload[i].sign)}</td>
+              <td class="${payload[i].correct ? 'ok' : 'no'}">${payload[i].correct ? '○' : '✕'}</td></tr>`;
+          }).join('') + '</tbody></table>' +
+          '<p class="muted" style="font-size:14px;margin-top:14px">틀린 문제는 수직선 위에 다시 나타내서 위치를 확인해 보세요.</p>';
+      }
+      html += '</div>';
+      $('quiz-body').innerHTML = html;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <base target="_top">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <style>
+ 
+
+:root{
+  --ink:        #17303f;
+  --ink-soft:   #5b7382;
+  --paper:      #fbfaf6;
+  --rule:       #d7e3ea;
+  --rule-bold:  #bcd0dc;
+  --plane:      #63bce8;
+  --plane-2:    #2f93cb;
+  --plane-3:    #d9eefa;
+  --crease:     #2b6d92;
+  --pick:       #f2a93b;
+  --wrong:      #e05252;
+  --right:      #2f9e6b;
+  --image:      #c0562e;
+  --shadow:     0 1px 0 rgba(23,48,63,.06), 0 10px 26px -18px rgba(23,48,63,.5);
+  --r-lg: 18px;
+  --r-md: 12px;
+  --r-sm: 8px;
+}
+
+*{ box-sizing:border-box; }
+
+html,body{ height:100%; }
+body{
+  margin:0;
+  background:
+    linear-gradient(180deg,#eef4f8 0%, #e7eff5 100%);
+  color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:16px;
+  line-height:1.6;
+  -webkit-text-size-adjust:100%;
+}
+
+ 
+.topbar{
+  display:flex; align-items:center; gap:20px;
+  padding:12px 22px;
+  background:#fff;
+  border-bottom:1px solid var(--rule);
+}
+.topbar__id{ flex:0 0 auto; }
+.chapter{ display:block; font-size:12.5px; color:var(--ink-soft); letter-spacing:-.01em; }
+.apptitle{
+  margin:0; font-size:21px; font-weight:800; letter-spacing:-.03em;
+  line-height:1.2;
+}
+
+.steps{ display:flex; gap:6px; flex:1 1 auto; flex-wrap:wrap; }
+.steps__item{
+  display:inline-flex; align-items:center; gap:7px;
+  border:1px solid var(--rule); background:#fff; color:var(--ink-soft);
+  border-radius:999px; padding:6px 14px 6px 6px;
+  font:inherit; font-size:13.5px; font-weight:600; cursor:pointer;
+  transition:background .15s, color .15s, border-color .15s;
+}
+.steps__item i{
+  font-style:normal; width:22px; height:22px; border-radius:50%;
+  background:var(--rule); color:#fff; font-size:12px; font-weight:700;
+  display:grid; place-items:center;
+}
+.steps__item:disabled{ opacity:.45; cursor:not-allowed; }
+.steps__item.is-done{ color:var(--right); border-color:#bfe4d2; }
+.steps__item.is-done i{ background:var(--right); }
+.steps__item.is-current{ background:var(--ink); color:#fff; border-color:var(--ink); }
+.steps__item.is-current i{ background:var(--pick); }
+
+.soundbtn{
+  flex:0 0 auto; width:38px; height:38px; border-radius:50%;
+  border:1px solid var(--rule); background:#fff; cursor:pointer; font-size:17px;
+}
+.soundbtn[aria-pressed="false"]{ opacity:.4; }
+
+.screen-root{ padding:20px 22px 40px; }
+
+ 
+.layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 372px;
+  gap:22px;
+  align-items:start;
+  max-width:1180px; margin:0 auto;
+}
+
+.board{
+  position:relative;
+  background:var(--paper);
+  border:1px solid var(--rule-bold);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.board svg{ display:block; width:100%; height:auto; touch-action:none; }
+
+.board__tag{
+  position:absolute; left:14px; top:12px;
+  font-size:12.5px; font-weight:700; color:var(--ink-soft);
+  background:rgba(255,255,255,.85); border-radius:999px; padding:3px 11px;
+  z-index:2;
+}
+
+ 
+.note{
+  background:#fff;
+  border:1px solid var(--rule);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow);
+  padding:22px 22px 20px;
+}
+.note h2{
+  margin:0 0 8px; font-size:19px; font-weight:800; letter-spacing:-.03em; line-height:1.35;
+}
+.note p{ margin:0 0 14px; font-size:15px; color:var(--ink-soft); }
+.note p strong{ color:var(--ink); font-weight:700; }
+.note .hint{ font-size:13.5px; }
+
+.stepnav{
+  display:flex; gap:8px; margin-top:18px; padding-top:14px;
+  border-top:1px solid var(--rule);
+}
+.stepnav button{
+  font:inherit; font-size:13.5px; font-weight:600; color:var(--ink-soft);
+  background:#fff; border:1px solid var(--rule-bold); border-radius:var(--r-sm);
+  padding:8px 14px; cursor:pointer;
+}
+.stepnav button:hover{ border-color:var(--crease); color:var(--crease); }
+.stepnav .grow{ margin-left:auto; }
+
+.reviewtag{
+  display:inline-block; font-size:12px; font-weight:700; color:#8a5a10;
+  background:#fff6e6; border:1px solid #f2ddb4; border-radius:999px;
+  padding:3px 11px; margin:0 0 12px;
+}
+
+ 
+.btn{
+  appearance:none; border:1px solid var(--ink); background:var(--ink); color:#fff;
+  font:inherit; font-size:15px; font-weight:700; letter-spacing:-.02em;
+  padding:11px 18px; border-radius:var(--r-md); cursor:pointer;
+  transition:transform .08s, opacity .15s;
+}
+.btn:active{ transform:translateY(1px); }
+.btn:disabled{ opacity:.4; cursor:not-allowed; }
+.btn--ghost{ background:#fff; color:var(--ink); border-color:var(--rule-bold); }
+.btn--go{ background:var(--crease); border-color:var(--crease); width:100%; }
+.btn-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+.btn-row .btn{ flex:1 1 130px; }
+
+:where(button,input,[tabindex]):focus-visible{
+  outline:3px solid var(--pick); outline-offset:2px;
+}
+
+ 
+.fb{
+  border-radius:var(--r-md); padding:12px 14px; font-size:14.5px;
+  margin:0 0 14px; line-height:1.55;
+}
+.fb--bad{ background:#fdeeee; color:#9c2b2b; border:1px solid #f4cccc; }
+.fb--warn{ background:#fff6e6; color:#8a5a10; border:1px solid #f2ddb4; }
+.fb--good{ background:#e8f6ef; color:#1d6b48; border:1px solid #bfe4d2; }
+
+.concept{
+  border:1px solid var(--crease);
+  border-radius:var(--r-md);
+  background:#f2f9fd;
+  padding:16px 16px 14px;
+  margin:0 0 16px;
+}
+.concept h3{ margin:0 0 6px; font-size:15.5px; font-weight:800; color:var(--crease); }
+.concept p{ margin:0 0 10px; font-size:14.5px; color:#2a4c60; }
+.concept svg{ display:block; width:100%; height:auto; }
+
+ 
+.veil{
+  position:fixed; inset:0; background:rgba(23,48,63,.55);
+  display:grid; place-items:center; z-index:50; padding:20px;
+}
+.veil[hidden]{ display:none; }
+.veil__card{
+  background:#fff; border-radius:var(--r-lg); padding:28px 26px;
+  width:min(380px,100%); box-shadow:0 24px 60px -20px rgba(0,0,0,.5);
+}
+.veil__card h2{ margin:0 0 6px; font-size:20px; font-weight:800; letter-spacing:-.03em; }
+.veil__sub{ margin:0 0 16px; font-size:14px; color:var(--ink-soft); }
+.veil__card input{
+  width:100%; font:inherit; font-size:16px; padding:12px 14px; margin-bottom:12px;
+  border:2px solid var(--rule-bold); border-radius:var(--r-md); background:var(--paper);
+}
+.veil__err{ margin:10px 0 0; font-size:13.5px; color:var(--wrong); }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.001s !important; transition-duration:.001s !important; }
+}
+
+ 
+.blanks{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:4px 0 14px; }
+.blanks input{
+  width:64px; height:52px; text-align:center;
+  font:inherit; font-size:22px; font-weight:800; color:var(--ink);
+  border:2px solid var(--rule-bold); border-bottom-width:3px;
+  border-radius:var(--r-md); background:var(--paper);
+}
+.blanks input:focus{ border-color:var(--crease); outline:none; background:#fff; }
+.blanks.shake{ animation:shake .35s; }
+.blanks span.op{ font-size:20px; font-weight:800; color:var(--ink-soft); }
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-7px)} 40%{transform:translateX(7px)}
+  60%{transform:translateX(-4px)} 80%{transform:translateX(4px)}
+}
+
+.handle{ cursor:grab; }
+.handle:active{ cursor:grabbing; }
+
+ 
+.plane-tag-x{ font:700 13px "Pretendard Variable",Pretendard,sans-serif; fill:var(--ink-soft); }
+.plane-tag-y{ font:700 13px "Pretendard Variable",Pretendard,sans-serif; fill:var(--ink-soft); }
+.plane-pt-label{ font:800 15px "Pretendard Variable",Pretendard,sans-serif; }
+
+ 
+.sliderbox{
+  background:#fff; border:1px solid var(--rule); border-radius:var(--r-md);
+  padding:14px 16px; margin:0 0 12px;
+}
+.sliderbox + .sliderbox{ margin-top:-4px; }
+.sliderbox__head{
+  display:flex; align-items:baseline; justify-content:space-between; margin:0 0 6px;
+}
+.sliderbox__head b{ font-size:15px; font-weight:800; }
+.sliderbox__head .val{
+  font-size:17px; font-weight:800; font-variant-numeric:tabular-nums;
+}
+.sliderbox input[type="range"]{
+  width:100%; accent-color:var(--crease); height:22px; cursor:pointer;
+}
+.val.va{ color:#b57415; }
+.val.vb{ color:var(--crease); }
+
+ 
+.togglegrp{ display:flex; gap:7px; flex-wrap:wrap; margin:0 0 14px; }
+.togglegrp button{
+  flex:1 1 auto; font:inherit; font-size:13.5px; font-weight:700; color:var(--ink-soft);
+  background:#fff; border:1px solid var(--rule-bold); border-radius:var(--r-sm);
+  padding:10px 10px; cursor:pointer; text-align:center;
+}
+.togglegrp button.on{ background:var(--crease); border-color:var(--crease); color:#fff; }
+.togglegrp button:hover:not(.on){ border-color:var(--crease); color:var(--crease); }
+
+ 
+.ruletable{ width:100%; border-collapse:collapse; margin:0 0 14px; font-size:14px; }
+.ruletable th, .ruletable td{
+  border:1px solid var(--rule); padding:8px 10px; text-align:center;
+}
+.ruletable th{ background:#f2f7fa; font-weight:700; color:var(--ink-soft); }
+.ruletable td b{ font-weight:800; }
+.ruletable input{
+  width:64px; font:inherit; font-size:15px; font-weight:800; text-align:center;
+  border:2px solid var(--rule-bold); border-radius:var(--r-sm); padding:5px 2px;
+  background:var(--paper);
+}
+.ruletable input.ok{ border-color:var(--right); background:#e8f6ef; }
+.ruletable input.no{ border-color:var(--wrong); background:#fdeeee; }
+
+ 
+.progress{
+  display:flex; gap:6px; margin:0 0 14px;
+}
+.progress i{
+  flex:1 1 auto; height:6px; border-radius:99px; background:var(--rule);
+  display:block;
+}
+.progress i.done{ background:var(--right); }
+.progress i.now{ background:var(--pick); }
+
+.readout{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  margin:0 0 14px; padding:11px 14px;
+  background:#f2f7fa; border:1px solid var(--rule); border-radius:var(--r-md);
+  font-size:14.5px;
+}
+.readout b{ font-weight:800; font-variant-numeric:tabular-nums; }
+.readout .pcolor{ color:#b57415; }
+.readout .icolor{ color:var(--image); }
+
+ 
+.missionbar{ display:flex; gap:7px; margin:0 0 14px; flex-wrap:wrap; }
+.missionbar span{
+  flex:1 1 auto; text-align:center; padding:8px 4px; border-radius:999px;
+  border:1px solid var(--rule-bold); font-size:12.5px; font-weight:700; color:var(--ink-soft);
+}
+.missionbar span.now{ background:var(--ink); color:#fff; border-color:var(--ink); }
+.missionbar span.clear{ background:#e8f6ef; color:var(--right); border-color:#bfe4d2; }
+
+.matchtag{
+  position:absolute; right:14px; top:12px; z-index:2;
+  font-size:13px; font-weight:800; padding:5px 14px; border-radius:999px;
+  background:rgba(255,255,255,.9); color:var(--ink-soft); border:1px solid var(--rule-bold);
+}
+.matchtag.hit{ background:#e8f6ef; color:var(--right); border-color:#bfe4d2; }
+
+.actionrow{ display:flex; gap:8px; margin:0 0 12px; flex-wrap:wrap; }
+.actionrow button{
+  flex:1 1 auto; font:inherit; font-size:13.5px; font-weight:700;
+  border:1px solid var(--rule-bold); background:#fff; color:var(--ink);
+  border-radius:var(--r-sm); padding:9px 8px; cursor:pointer;
+}
+.actionrow button:hover{ border-color:var(--crease); color:var(--crease); }
+.actionrow button.used{ opacity:.5; }
+
+.movelog{
+  list-style:none; margin:0 0 14px; padding:0; font-size:13px; color:var(--ink-soft);
+}
+.movelog li{
+  padding:6px 10px; border-left:3px solid var(--crease); background:#f2f7fa;
+  margin:0 0 5px; border-radius:0 var(--r-sm) var(--r-sm) 0;
+}
+
+ 
+.s6title{
+  max-width:1180px; margin:0 auto 18px; text-align:center;
+  font-size:24px; font-weight:800; letter-spacing:-.035em;
+}
+.s6wrap{ max-width:900px; margin:0 auto; }
+.tbox{
+  background:#fff; border:1px solid var(--rule); border-radius:var(--r-lg);
+  box-shadow:var(--shadow); padding:20px 22px; margin:0 0 16px;
+}
+.tbox h3{ margin:0 0 10px; font-size:17px; font-weight:800; color:var(--ink); letter-spacing:-.02em; }
+.tbox p{ margin:0 0 10px; font-size:14.5px; color:var(--ink-soft); }
+.tbox textarea{
+  width:100%; min-height:74px; font:inherit; font-size:14.5px; padding:12px 14px;
+  border:2px solid var(--rule-bold); border-radius:var(--r-md); background:var(--paper);
+  resize:vertical;
+}
+.tbox textarea:focus{ border-color:var(--crease); outline:none; background:#fff; }
+.summary-fb{
+  margin-top:26px; text-align:center; font-size:15.5px; color:var(--ink-soft);
+}
+
+@media (max-width: 940px){
+  .layout{ grid-template-columns:minmax(0,1fr); }
+  .topbar{ flex-wrap:wrap; gap:10px 16px; padding:10px 14px; }
+  .apptitle{ font-size:18px; }
+  .screen-root{ padding:14px; }
+  .note{ padding:18px 16px; }
+}
+</style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar__id">
+      <span class="chapter">III. 도형의 방정식 · 도형의 이동</span>
+      <h1 class="apptitle">평행이동과 대칭이동</h1>
+    </div>
+
+    <nav class="steps" id="screenNav" aria-label="화면 이동">
+      <button class="steps__item is-current" data-screen="1"><i>1</i>점의 평행이동</button>
+      <button class="steps__item" data-screen="2" disabled><i>2</i>그래프의 평행이동</button>
+      <button class="steps__item" data-screen="3" disabled><i>3</i>점의 대칭이동</button>
+      <button class="steps__item" data-screen="4" disabled><i>4</i>y=x 대칭이동</button>
+      <button class="steps__item" data-screen="5" disabled><i>5</i>종합 미션</button>
+      <button class="steps__item" data-screen="6" disabled><i>6</i>정리</button>
+    </nav>
+
+    <button class="soundbtn" id="soundBtn" aria-pressed="true" title="소리 켜기/끄기">
+      <span id="soundIcon">🔊</span>
+    </button>
+  </header>
+
+  <main id="screenRoot" class="screen-root"></main>
+
+  <div class="veil" id="nameVeil" hidden>
+    <div class="veil__card">
+      <h2>이름을 입력해 주세요</h2>
+      <p class="veil__sub">활동 기록을 선생님께 전달하는 데 사용합니다.</p>
+      <input type="text" id="nameInput" placeholder="예) 1반 12번 김민서" autocomplete="off">
+      <button class="btn btn--go" id="nameOk">활동 시작하기</button>
+      <p class="veil__err" id="nameErr" hidden>이름을 입력해야 시작할 수 있어요.</p>
+    </div>
+  </div>
+
+  
+  <script>
+
+
+
+var Screens = {};
+
+
+
+var App = (function () {
+
+  var state = {
+    email: '',
+    name: '',
+    screen: 1,
+    sound: true,
+    unlocked: 1
+  };
+
+  var rootEl, navEl, current = null;
+
+  function boot() {
+    rootEl = document.getElementById('screenRoot');
+    navEl = document.getElementById('screenNav');
+
+    navEl.addEventListener('click', function (e) {
+      var b = e.target.closest('.steps__item');
+      if (b && !b.disabled) go(Number(b.dataset.screen));
+    });
+
+    var sb = document.getElementById('soundBtn');
+    sb.addEventListener('click', function () {
+      state.sound = !state.sound;
+      sb.setAttribute('aria-pressed', String(state.sound));
+      document.getElementById('soundIcon').textContent = state.sound ? '🔊' : '🔇';
+    });
+
+    identify(function () { go(1); });
+  }
+
+   
+  function identify(done) {
+    if (!hasServer()) { state.name = '(미리보기)'; done(); return; }
+
+    google.script.run
+      .withSuccessHandler(function (r) {
+        state.email = r.email || '';
+        if (r.needName) askName(done); else done();
+      })
+      .withFailureHandler(function () { askName(done); })
+      .getStudent();
+  }
+
+  function askName(done) {
+    var veil = document.getElementById('nameVeil');
+    var input = document.getElementById('nameInput');
+    var err = document.getElementById('nameErr');
+    veil.hidden = false;
+    input.focus();
+
+    function submit() {
+      var v = input.value.trim();
+      if (!v) { err.hidden = false; input.focus(); return; }
+      state.name = v;
+      veil.hidden = true;
+      done();
+    }
+    document.getElementById('nameOk').addEventListener('click', submit);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+  }
+
+  function go(n) {
+    if (!Screens[n]) { alert('화면 ' + n + '은(는) 아직 준비 중입니다.'); return; }
+    if (current && current.unmount) current.unmount();
+    rootEl.innerHTML = '';
+    state.screen = n;
+    current = Screens[n];
+    current.mount(rootEl);
+    paintNav();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function unlock(n) {
+    state.unlocked = Math.max(state.unlocked, n);
+    paintNav();
+  }
+
+  function paintNav() {
+    [].forEach.call(navEl.children, function (b) {
+      var n = Number(b.dataset.screen);
+      b.disabled = n > state.unlocked;
+      b.classList.toggle('is-current', n === state.screen);
+      b.classList.toggle('is-done', n < state.screen);
+    });
+  }
+
+  function hasServer() {
+    return typeof google !== 'undefined' && google.script && google.script.run;
+  }
+
+   
+  function log(payload) {
+    payload.name = payload.name || state.name;
+    if (!hasServer()) { console.log('[기록]', payload); return; }
+    google.script.run
+      .withFailureHandler(function (e) { console.warn('기록 실패', e); })
+      .logEvent(payload);
+  }
+
+   
+  var actx = null;
+  function tone(freq, ms, type) {
+    if (!state.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'square';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.13, actx.currentTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + ms / 1000);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + ms / 1000 + 0.02);
+    } catch (e) {}
+  }
+  function beepBad() { tone(200, 380, 'square'); }
+  function beepGood() { tone(660, 110, 'triangle'); setTimeout(function () { tone(990, 160, 'triangle'); }, 110); }
+
+  return {
+    boot: boot, go: go, unlock: unlock, log: log,
+    beepBad: beepBad, beepGood: beepGood,
+    state: state
+  };
+})();
+
+
+
+
+var UI = (function () {
+
+  function shake(el) {
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+  }
+
+   
+  function flash(el, ok) {
+    el.classList.remove('ok', 'no');
+    el.classList.add(ok ? 'ok' : 'no');
+  }
+
+   
+  function progressDots(host, total) {
+    var box = document.createElement('div');
+    box.className = 'progress';
+    var items = [];
+    for (var i = 0; i < total; i++) {
+      var d = document.createElement('i');
+      box.appendChild(d);
+      items.push(d);
+    }
+    host.appendChild(box);
+    return {
+      el: box,
+      paint: function (doneCount, nowIndex) {
+        items.forEach(function (d, i) {
+          d.classList.toggle('done', i < doneCount);
+          d.classList.toggle('now', i === nowIndex);
+        });
+      }
+    };
+  }
+
+  return { shake: shake, flash: flash, progressDots: progressDots };
+})();
+
+
+
+
+var Plane = (function () {
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) {
+      if (k === 'text') n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+   
+  function toSvgXY(svg, evt) {
+    var r = svg.getBoundingClientRect();
+    var vb = svg.viewBox.baseVal;
+    var x = evt.clientX !== undefined ? evt.clientX : evt.touches[0].clientX;
+    var y = evt.clientY !== undefined ? evt.clientY : evt.touches[0].clientY;
+    return [(x - r.left) / r.width * vb.width + vb.x,
+            (y - r.top) / r.height * vb.height + vb.y];
+  }
+
+  function fmt(n) {
+    n = Math.round(n * 100) / 100;
+    if (Math.abs(n - Math.round(n)) < 1e-6) return String(Math.round(n));
+    return String(n);
+  }
+
+  
+
+  function make(svg, opts) {
+    opts = opts || {};
+    var vb = svg.viewBox.baseVal;
+    var size = vb.width || 520;
+    var range = opts.range || 7;
+    var cx = size / 2, cy = size / 2;
+    var scale = (size / 2 - 26) / range;
+
+    function toPix(pt) { return [cx + pt[0] * scale, cy - pt[1] * scale]; }
+    function toData(evt) {
+      var p = toSvgXY(svg, evt);
+      return [(p[0] - cx) / scale, (cy - p[1]) / scale];
+    }
+
+    var defs = el('defs', {}, svg);
+    var arrowId = 'arrow-' + Math.random().toString(36).slice(2, 8);
+    var marker = el('marker', {
+      id: arrowId, viewBox: '0 0 10 10', refX: 8, refY: 5,
+      markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse'
+    }, defs);
+    el('path', { d: 'M0,0 L10,5 L0,10 Z', fill: 'currentColor' }, marker);
+
+    var gridLayer = el('g', { class: 'plane-grid' }, svg);
+    var staticLayer = el('g', { class: 'plane-static' }, svg);
+    var dynLayer = el('g', { class: 'plane-dyn' }, svg);
+
+     
+    function drawGrid() {
+      gridLayer.innerHTML = '';
+      var lo = -Math.ceil(range), hi = Math.ceil(range);
+      for (var i = lo; i <= hi; i++) {
+        if (i === 0) continue;
+        var px = toPix([i, 0])[0], py = toPix([0, i])[1];
+        el('line', { x1: px, y1: toPix([0, lo])[1], x2: px, y2: toPix([0, hi])[1],
+          stroke: 'var(--rule)', 'stroke-width': 1 }, gridLayer);
+        el('line', { x1: toPix([lo, 0])[0], y1: py, x2: toPix([hi, 0])[0], y2: py,
+          stroke: 'var(--rule)', 'stroke-width': 1 }, gridLayer);
+      }
+       
+      el('line', {
+        x1: toPix([lo, 0])[0], y1: cy, x2: toPix([hi, 0])[0], y2: cy,
+        stroke: 'var(--ink-soft)', 'stroke-width': 1.6,
+        'marker-end': 'url(#' + arrowId + ')', style: 'color:var(--ink-soft)'
+      }, gridLayer);
+      el('line', {
+        x1: cx, y1: toPix([0, lo])[1], x2: cx, y2: toPix([0, hi])[1],
+        stroke: 'var(--ink-soft)', 'stroke-width': 1.6,
+        'marker-end': 'url(#' + arrowId + ')', style: 'color:var(--ink-soft)'
+      }, gridLayer);
+      el('text', { x: toPix([hi, 0])[0] - 6, y: cy - 8, class: 'plane-tag-x', 'text-anchor': 'end', text: 'x' }, gridLayer);
+      el('text', { x: cx + 9, y: toPix([0, hi])[1] + 12, class: 'plane-tag-y', text: 'y' }, gridLayer);
+      el('text', { x: cx - 10, y: cy + 16, class: 'plane-tag-x', 'text-anchor': 'end', text: 'O' }, gridLayer);
+       
+      for (var t = lo; t <= hi; t++) {
+        if (t === 0) continue;
+        if (t % 2 !== 0) continue;
+        var pxp = toPix([t, 0]);
+        el('text', { x: pxp[0], y: cy + 15, class: 'plane-tag-x', 'text-anchor': 'middle', text: fmt(t) }, gridLayer);
+        var pyp = toPix([0, t]);
+        el('text', { x: cx - 8, y: pyp[1] + 4, class: 'plane-tag-y', 'text-anchor': 'end', text: fmt(t) }, gridLayer);
+      }
+    }
+
+    function clearDyn() { dynLayer.innerHTML = ''; }
+
+    function segment(a, b, o) {
+      o = o || {};
+      var pa = toPix(a), pb = toPix(b);
+      return el('line', {
+        x1: pa[0], y1: pa[1], x2: pb[0], y2: pb[1],
+        stroke: o.color || 'var(--ink-soft)', 'stroke-width': o.width || 1.8,
+        'stroke-dasharray': o.dash ? '6 5' : 'none',
+        opacity: o.opacity !== undefined ? o.opacity : 1
+      }, o.parent || dynLayer);
+    }
+
+    function arrow(a, b, o) {
+      o = o || {};
+      var pa = toPix(a), pb = toPix(b);
+      return el('line', {
+        x1: pa[0], y1: pa[1], x2: pb[0], y2: pb[1],
+        stroke: o.color || 'var(--crease)', 'stroke-width': o.width || 2.2,
+        'stroke-dasharray': o.dash ? '6 5' : 'none',
+        style: 'color:' + (o.color || 'var(--crease)'),
+        'marker-end': 'url(#' + arrowId + ')'
+      }, o.parent || dynLayer);
+    }
+
+    function curve(fn, o) {
+      o = o || {};
+      var lo = o.domain ? o.domain[0] : -range, hi = o.domain ? o.domain[1] : range;
+      var n = 140, d = '';
+      for (var i = 0; i <= n; i++) {
+        var x = lo + (hi - lo) * i / n;
+        var y = fn(x);
+        if (y === null || !isFinite(y) || Math.abs(y) > range * 1.6) { d += ''; continue; }
+        var p = toPix([x, y]);
+        d += (d === '' || d.slice(-1) === ' M ' ? 'M' : (i === 0 ? 'M' : 'L')) + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' ';
+      }
+      return el('path', {
+        d: d.trim(), fill: 'none',
+        stroke: o.color || 'var(--plane-2)', 'stroke-width': o.width || 2.6,
+        'stroke-dasharray': o.dash ? '8 6' : 'none', opacity: o.opacity !== undefined ? o.opacity : 1
+      }, o.parent || dynLayer);
+    }
+
+    function polygon(points, o) {
+      o = o || {};
+      var d = points.map(function (p, i) {
+        var pp = toPix(p);
+        return (i === 0 ? 'M' : 'L') + pp[0].toFixed(1) + ' ' + pp[1].toFixed(1);
+      }).join(' ') + ' Z';
+      return el('path', {
+        d: d, fill: o.fill || 'none', stroke: o.color || 'var(--ink)',
+        'stroke-width': o.width || 2, opacity: o.opacity !== undefined ? o.opacity : 1,
+        'fill-opacity': o.fillOpacity !== undefined ? o.fillOpacity : 0.18
+      }, o.parent || dynLayer);
+    }
+
+    function point(coord, o) {
+      o = o || {};
+      var g = el('g', {}, o.parent || dynLayer);
+      var p = toPix(coord);
+      var c = el('circle', {
+        cx: p[0], cy: p[1], r: o.r || 7,
+        fill: o.color || 'var(--pick)', stroke: '#fff', 'stroke-width': 2
+      }, g);
+      var t = null;
+      if (o.label) {
+        t = el('text', {
+          x: p[0] + (o.dx !== undefined ? o.dx : 10),
+          y: p[1] + (o.dy !== undefined ? o.dy : -10),
+          class: 'plane-pt-label', fill: o.color || 'var(--pick)',
+          text: o.label
+        }, g);
+      }
+      if (o.draggable) g.classList.add('handle');
+      return {
+        g: g, coord: coord.slice(),
+        setCoord: function (nc) {
+          this.coord = nc.slice();
+          var np = toPix(nc);
+          c.setAttribute('cx', np[0]); c.setAttribute('cy', np[1]);
+          if (t) { t.setAttribute('x', np[0] + (o.dx !== undefined ? o.dx : 10)); t.setAttribute('y', np[1] + (o.dy !== undefined ? o.dy : -10)); }
+        },
+        setLabel: function (s) { if (t) t.textContent = s; }
+      };
+    }
+
+     
+    function draggable(pointObj, onChange, constrain) {
+      var dragging = false;
+      function move(evt) {
+        if (!dragging) return;
+        evt.preventDefault();
+        var d = toData(evt);
+        if (constrain) d = constrain(d);
+        pointObj.setCoord(d);
+        if (onChange) onChange(d);
+      }
+      function up() {
+        dragging = false;
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+      }
+      pointObj.g.addEventListener('pointerdown', function (evt) {
+        dragging = true;
+        evt.preventDefault();
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        move(evt);
+      });
+    }
+
+    function clampInt(lo2, hi2) {
+      return function (d) {
+        return [Math.max(lo2, Math.min(hi2, Math.round(d[0]))),
+                Math.max(lo2, Math.min(hi2, Math.round(d[1])))];
+      };
+    }
+
+    return {
+      cx: cx, cy: cy, scale: scale, range: range, size: size,
+      toPix: toPix, toData: toData, fmt: fmt,
+      drawGrid: drawGrid, clearDyn: clearDyn,
+      segment: segment, arrow: arrow, curve: curve, polygon: polygon, point: point,
+      draggable: draggable, clampInt: clampInt,
+      dynLayer: dynLayer, staticLayer: staticLayer, el: el
+    };
+  }
+
+  return { make: make, fmt: fmt, el: el };
+})();
+</script>
+  <script>
+
+
+Screens[1] = (function () {
+
+  var ROUNDS = 4;
+  var plane, P, arrowEl, imgPointEl;
+  var stage = 'explore';    
+  var round = 0, attempts = 0, correctCount = 0;
+  var quizData = [];
+  var noteEl, boardTagEl, dots;
+  var slider = { a: 3, b: -2 };
+
+  function randInt(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+
+  function makeRound() {
+    var px = randInt(-4, 4), py = randInt(-4, 4);
+    var a, b;
+    do { a = randInt(-4, 4); } while (a === 0);
+    do { b = randInt(-4, 4); } while (b === 0);
+    return { p: [px, py], a: a, b: b };
+  }
+
+  function mount(root) {
+    stage = 'explore'; round = 0; attempts = 0; correctCount = 0;
+    quizData = [makeRound(), makeRound(), makeRound(), makeRound()];
+    slider = { a: 3, b: -2 };
+
+    root.innerHTML =
+      '<div class="layout">' +
+      '  <div class="board" id="p1board">' +
+      '    <span class="board__tag" id="p1tag">탐구 1 · 점의 평행이동</span>' +
+      '    <svg viewBox="0 0 520 520" id="p1svg"></svg>' +
+      '  </div>' +
+      '  <div class="note" id="p1note"></div>' +
+      '</div>';
+
+    boardTagEl = document.getElementById('p1tag');
+    var svg = document.getElementById('p1svg');
+    plane = Plane.make(svg, { range: 6 });
+    plane.drawGrid();
+
+    P = plane.point([-4, -3], { color: 'var(--plane-2)', label: 'P', draggable: true, r: 8 });
+    plane.draggable(P, function () { redraw(); }, plane.clampInt(-6, 6));
+
+    noteEl = document.getElementById('p1note');
+    redraw();
+    renderExplore();
+  }
+
+  function redraw() {
+    plane.clearDyn();
+    var Pp = P.coord;
+    var a = slider.a, b = slider.b;
+    var Ip = [Pp[0] + a, Pp[1] + b];
+
+    
+    plane.segment(Pp, [Pp[0] + a, Pp[1]], { color: 'var(--pick)', dash: true, width: 2 });
+    plane.segment([Pp[0] + a, Pp[1]], Ip, { color: 'var(--pick)', dash: true, width: 2 });
+    if (stage !== 'quiz' || quizData[round] && quizData[round].revealed) {
+      plane.arrow(Pp, Ip, { color: 'var(--crease)' });
+      plane.point(Ip, { color: 'var(--image)', label: "P'", dx: 10, dy: 18, r: 7 });
+    }
+    
+    P = plane.point(Pp, { color: 'var(--plane-2)', label: 'P', draggable: true, r: 8 });
+    plane.draggable(P, function () { redraw(); }, plane.clampInt(-6, 6));
+
+    var rd = document.getElementById('p1readout');
+    if (rd) {
+      rd.innerHTML = 'P(' + Pp[0] + ', ' + Pp[1] + ')  →  <b class="icolor">P\'(' +
+        (stage === 'quiz' && !(quizData[round] && quizData[round].revealed) ? '?, ?' : (Pp[0] + a) + ', ' + (Pp[1] + b)) +
+        ')</b>';
+    }
+  }
+
+  function renderExplore() {
+    stage = 'explore';
+    boardTagEl.textContent = '탐구 1 · 점을 자유롭게 움직여 보세요';
+    noteEl.innerHTML =
+      '<h2>점 P를 옮기면 어떻게 될까?</h2>' +
+      '<p>점 <b>P</b>를 손가락(마우스)으로 끌어 보고, 슬라이더로 <b>x축 방향 이동량 a</b>와 <b>y축 방향 이동량 b</b>를 바꿔 보세요. P가 P\'으로 움직이는 경로가 점선으로 나타납니다.</p>' +
+      '<div class="sliderbox">' +
+      '  <div class="sliderbox__head"><b>x축 방향 이동량</b><span class="val va" id="p1avalTxt">a = ' + slider.a + '</span></div>' +
+      '  <input type="range" id="p1aSlider" min="-6" max="6" step="1" value="' + slider.a + '">' +
+      '</div>' +
+      '<div class="sliderbox">' +
+      '  <div class="sliderbox__head"><b>y축 방향 이동량</b><span class="val vb" id="p1bvalTxt">b = ' + slider.b + '</span></div>' +
+      '  <input type="range" id="p1bSlider" min="-6" max="6" step="1" value="' + slider.b + '">' +
+      '</div>' +
+      '<div class="readout" id="p1readout"></div>' +
+      '<p class="hint">P(x, y)를 x축 방향으로 a, y축 방향으로 b만큼 <b>평행이동</b>하면 P\'은 어떤 좌표가 될지 관찰해 보세요.</p>' +
+      '<div class="btn-row"><button class="btn btn--go" id="p1toQuiz">규칙 확인 문제 풀기 →</button></div>';
+
+    document.getElementById('p1aSlider').addEventListener('input', function (e) {
+      slider.a = Number(e.target.value);
+      document.getElementById('p1avalTxt').textContent = 'a = ' + slider.a;
+      redraw();
+    });
+    document.getElementById('p1bSlider').addEventListener('input', function (e) {
+      slider.b = Number(e.target.value);
+      document.getElementById('p1bvalTxt').textContent = 'b = ' + slider.b;
+      redraw();
+    });
+    document.getElementById('p1toQuiz').addEventListener('click', function () {
+      round = 0; attempts = 0; correctCount = 0;
+      renderQuizRound();
+    });
+    redraw();
+  }
+
+  function renderQuizRound() {
+    stage = 'quiz';
+    attempts = 0;
+    var q = quizData[round];
+    q.revealed = false;
+    slider = { a: q.a, b: q.b };
+    P.setCoord(q.p); P.coord = q.p.slice();
+    boardTagEl.textContent = '문제 ' + (round + 1) + ' / ' + ROUNDS;
+
+    noteEl.innerHTML =
+      '<h2>P\'의 좌표를 맞혀 보세요</h2>' +
+      '<div id="p1dots"></div>' +
+      '<p>점 P(' + q.p[0] + ', ' + q.p[1] + ')를 <b class="va">x축 방향으로 ' + q.a + '</b>, <b class="vb">y축 방향으로 ' + q.b + '</b>만큼 평행이동했습니다. 이동한 점 P\'의 좌표는?</p>' +
+      '<div class="readout" id="p1readout"></div>' +
+      '<div class="blanks">P\'( <input type="number" id="p1ansX" style="width:72px"> , <input type="number" id="p1ansY" style="width:72px"> )' +
+      '<button class="btn" id="p1check" style="margin-left:8px">확인</button></div>' +
+      '<div id="p1fb"></div>';
+
+    dots = UI.progressDots(document.getElementById('p1dots'), ROUNDS);
+    dots.paint(correctCount, round);
+    redraw();
+
+    document.getElementById('p1check').addEventListener('click', checkQuiz);
+    document.getElementById('p1ansY').addEventListener('keydown', function (e) { if (e.key === 'Enter') checkQuiz(); });
+  }
+
+  function checkQuiz() {
+    var q = quizData[round];
+    var xEl = document.getElementById('p1ansX'), yEl = document.getElementById('p1ansY');
+    var x = Number(xEl.value), y = Number(yEl.value);
+    var okX = x === q.p[0] + q.a, okY = y === q.p[1] + q.b;
+    var ok = okX && okY && xEl.value !== '' && yEl.value !== '';
+    attempts++;
+    var fb = document.getElementById('p1fb');
+
+    App.log({
+      screen: '화면1-점의평행이동', item: 'P(' + q.p + ') a=' + q.a + ' b=' + q.b,
+      answer: xEl.value + ',' + yEl.value, correct: ok, attempt: attempts
+    });
+
+    if (ok) {
+      App.beepGood();
+      correctCount++;
+      q.revealed = true;
+      redraw();
+      fb.innerHTML = '<div class="fb fb--good">정답이에요! P\'(' + (q.p[0] + q.a) + ', ' + (q.p[1] + q.b) + ') — x좌표는 a만큼, y좌표는 b만큼 바뀌었어요.</div>' +
+        '<div class="btn-row"><button class="btn btn--go" id="p1next">' + (round < ROUNDS - 1 ? '다음 문제 →' : '규칙 정리하러 가기 →') + '</button></div>';
+      document.getElementById('p1next').addEventListener('click', function () {
+        round++;
+        if (round < ROUNDS) renderQuizRound(); else renderGeneralize();
+      });
+    } else {
+      App.beepBad();
+      UI.shake(xEl.closest('.blanks'));
+      if (attempts >= 2) {
+        q.revealed = true;
+        redraw();
+        fb.innerHTML = '<div class="fb fb--warn">정답은 P\'(' + (q.p[0] + q.a) + ', ' + (q.p[1] + q.b) + ') 이에요. x좌표에는 a, y좌표에는 b를 더해 준 것이죠.</div>' +
+          '<div class="btn-row"><button class="btn btn--go" id="p1next">' + (round < ROUNDS - 1 ? '다음 문제 →' : '규칙 정리하러 가기 →') + '</button></div>';
+        document.getElementById('p1next').addEventListener('click', function () {
+          round++;
+          if (round < ROUNDS) renderQuizRound(); else renderGeneralize();
+        });
+      } else {
+        fb.innerHTML = '<div class="fb fb--bad">다시 한번 생각해 보세요. x좌표와 y좌표가 각각 얼마나 바뀌어야 할까요?</div>';
+      }
+    }
+  }
+
+  function renderGeneralize() {
+    stage = 'rule';
+    boardTagEl.textContent = '규칙 정리';
+    noteEl.innerHTML =
+      '<h2>평행이동의 규칙을 정리해 볼까요?</h2>' +
+      '<p>지금까지 발견한 것을 일반적인 식으로 정리해 보세요.</p>' +
+      '<div class="concept">' +
+      '  <h3>점의 평행이동</h3>' +
+      '  <p style="font-size:17px;font-weight:700;color:var(--ink)">점 P(x, y)를 x축 방향으로 a, y축 방향으로 b만큼<br>평행이동한 점 P\'의 좌표는</p>' +
+      '  <div class="blanks" style="font-size:20px;justify-content:center">' +
+      '    P\'( x + <input type="text" id="p1genA" style="width:56px">, &nbsp; y + <input type="text" id="p1genB" style="width:56px"> )' +
+      '  </div>' +
+      '</div>' +
+      '<div id="p1genFb"></div>';
+
+    document.getElementById('p1genA').addEventListener('keydown', function (e) { if (e.key === 'Enter') checkGeneralize(); });
+    document.getElementById('p1genB').addEventListener('keydown', function (e) { if (e.key === 'Enter') checkGeneralize(); });
+
+    var fb = document.getElementById('p1genFb');
+    fb.innerHTML = '<div class="btn-row"><button class="btn btn--go" id="p1genCheck">확인</button></div>';
+    document.getElementById('p1genCheck').addEventListener('click', checkGeneralize);
+  }
+
+  function checkGeneralize() {
+    var a = document.getElementById('p1genA').value.trim().toLowerCase();
+    var b = document.getElementById('p1genB').value.trim().toLowerCase();
+    var ok = a === 'a' && b === 'b';
+    App.log({ screen: '화면1-규칙정리', item: '평행이동 일반식', answer: 'x+' + a + ', y+' + b, correct: ok, attempt: 1 });
+    var fb = document.getElementById('p1genFb');
+    if (ok) {
+      App.beepGood();
+      fb.innerHTML = '<div class="fb fb--good"><b>P(x, y) → P\'(x+a, y+b)</b> — 정확해요! x좌표에는 a를, y좌표에는 b를 더하면 평행이동한 점이 됩니다.</div>' +
+        '<div class="btn-row"><button class="btn btn--go" id="p1done">다음 화면으로 →</button></div>';
+      document.getElementById('p1done').addEventListener('click', function () {
+        App.unlock(2);
+        App.go(2);
+      });
+    } else {
+      App.beepBad();
+      fb.innerHTML = '<div class="fb fb--bad">힌트: 앞의 빈칸에는 x축 이동량, 뒤의 빈칸에는 y축 이동량의 문자를 넣어 보세요.</div>' +
+        '<div class="btn-row"><button class="btn btn--go" id="p1genCheck2">다시 확인</button></div>';
+      document.getElementById('p1genCheck2').addEventListener('click', checkGeneralize);
+    }
+  }
+
+  function unmount() {}
+
+  return { mount: mount, unmount: unmount };
+})();
+</script>
+  <script>
+
+
+Screens[2] = (function () {
+
+  var ROUNDS = 4;
+  var plane, marker, boardTagEl, noteEl, dots;
+  var stage = 'explore';
+  var round = 0, attempts = 0, correctCount = 0;
+  var quizData = [];
+  var slider = { a: 2, b: 2 };
+  var presets = {
+    quad: { fn: function (x) { return 0.22 * x * x - 3; }, label: 'y = 0.22x² − 3' },
+    line: { fn: function (x) { return 0.6 * x - 1; }, label: 'y = 0.6x − 1' }
+  };
+  var presetKey = 'quad';
+  var markerX = -3.2;
+  var QUIZ_F = function (x) { return x * x; };
+
+  function randInt(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+  function makeRound() {
+    var a, b;
+    do { a = randInt(-3, 3); } while (a === 0);
+    do { b = randInt(-3, 3); } while (b === 0);
+    return { a: a, b: b };
+  }
+
+  function mount(root) {
+    stage = 'explore'; round = 0; attempts = 0; correctCount = 0;
+    quizData = [makeRound(), makeRound(), makeRound(), makeRound()];
+    slider = { a: 2, b: 2 };
+    presetKey = 'quad';
+    markerX = -3.2;
+
+    root.innerHTML =
+      '<div class="layout">' +
+      '  <div class="board" id="p2board">' +
+      '    <span class="board__tag" id="p2tag">탐구 2 · 그래프의 평행이동</span>' +
+      '    <svg viewBox="0 0 520 520" id="p2svg"></svg>' +
+      '  </div>' +
+      '  <div class="note" id="p2note"></div>' +
+      '</div>';
+
+    boardTagEl = document.getElementById('p2tag');
+    var svg = document.getElementById('p2svg');
+    plane = Plane.make(svg, { range: 6 });
+    plane.drawGrid();
+
+    noteEl = document.getElementById('p2note');
+    renderExplore();
+  }
+
+  function fn() { return presets[presetKey].fn; }
+
+  function redrawExplore() {
+    plane.clearDyn();
+    var f = fn(), a = slider.a, b = slider.b;
+    plane.curve(f, { color: 'var(--plane)', dash: true, width: 2, opacity: .8 });
+    plane.curve(function (x) { return f(x - a) + b; }, { color: 'var(--plane-2)', width: 3 });
+
+    var y0 = f(markerX);
+    var img = [markerX + a, y0 + b];
+    plane.segment([markerX, y0], [markerX + a, y0], { color: 'var(--pick)', dash: true });
+    plane.segment([markerX + a, y0], img, { color: 'var(--pick)', dash: true });
+    plane.arrow([markerX, y0], img, { color: 'var(--crease)' });
+
+    marker = plane.point([markerX, y0], { color: 'var(--plane-2)', label: 'P', draggable: true, r: 7 });
+    plane.draggable(marker, function (d) {
+      markerX = Math.max(-6, Math.min(6, d[0]));
+      redrawExplore();
+    }, function (d) { return [Math.max(-6, Math.min(6, d[0])), f(d[0])]; });
+    plane.point(img, { color: 'var(--image)', label: "P'", dx: 10, dy: 18, r: 7 });
+
+    var rd = document.getElementById('p2readout');
+    if (rd) {
+      rd.innerHTML = '원래 그래프 <b>' + presets[presetKey].label + '</b> &nbsp;→&nbsp; 이동한 그래프 ' +
+        '<b class="icolor">y = f(x − ' + a + ') + ' + b + '</b>' +
+        '<br>P(' + Plane.fmt(markerX) + ', ' + Plane.fmt(y0) + ')  →  P\'(' + Plane.fmt(img[0]) + ', ' + Plane.fmt(img[1]) + ')';
+    }
+  }
+
+  function renderExplore() {
+    stage = 'explore';
+    boardTagEl.textContent = '탐구 2 · 그래프를 밀어서 옮겨 보세요';
+    noteEl.innerHTML =
+      '<h2>그래프를 옮기면 식은 어떻게 바뀔까?</h2>' +
+      '<p>슬라이더로 그래프를 <b>x축 방향 a</b>, <b>y축 방향 b</b>만큼 옮겨 보세요. 곡선 위의 점 <b>P</b>를 끌면 대응하는 점 P\'도 함께 움직입니다.</p>' +
+      '<div class="togglegrp">' +
+      '  <button data-k="quad" class="on">이차함수</button>' +
+      '  <button data-k="line">일차함수</button>' +
+      '</div>' +
+      '<div class="sliderbox">' +
+      '  <div class="sliderbox__head"><b>x축 방향 이동량</b><span class="val va" id="p2avalTxt">a = ' + slider.a + '</span></div>' +
+      '  <input type="range" id="p2aSlider" min="-4" max="4" step="1" value="' + slider.a + '">' +
+      '</div>' +
+      '<div class="sliderbox">' +
+      '  <div class="sliderbox__head"><b>y축 방향 이동량</b><span class="val vb" id="p2bvalTxt">b = ' + slider.b + '</span></div>' +
+      '  <input type="range" id="p2bSlider" min="-4" max="4" step="1" value="' + slider.b + '">' +
+      '</div>' +
+      '<div class="readout" id="p2readout"></div>' +
+      '<p class="hint">그래프 위의 모든 점이 P처럼 x축으로 a, y축으로 b만큼 이동하기 때문에, 식은 x 대신 (x−a)를 넣고 전체에 b를 더한 모양이 됩니다.</p>' +
+      '<div class="btn-row"><button class="btn btn--go" id="p2toQuiz">규칙 확인 문제 풀기 →</button></div>';
+
+    document.querySelectorAll('#p2note .togglegrp button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        presetKey = b.dataset.k;
+        document.querySelectorAll('#p2note .togglegrp button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        redrawExplore();
+      });
+    });
+    document.getElementById('p2aSlider').addEventListener('input', function (e) {
+      slider.a = Number(e.target.value);
+      document.getElementById('p2avalTxt').textContent = 'a = ' + slider.a;
+      redrawExplore();
+    });
+    document.getElementById('p2bSlider').addEventListener('input', function (e) {
+      slider.b = Number(e.target.value);
+      document.getElementById('p2bvalTxt').textContent = 'b = ' + slider.b;
+      redrawExplore();
+    });
+    document.getElementById('p2toQuiz').addEventListener('click', function () {
+      round = 0; attempts = 0; correctCount = 0;
+      renderQuizRound();
+    });
+    redrawExplore();
+  }
+
+  function redrawQuiz() {
+    plane.clearDyn();
+    var q = quizData[round];
+    plane.curve(QUIZ_F, { color: 'var(--plane)', dash: true, width: 2, opacity: .7 });
+    plane.curve(function (x) { return QUIZ_F(x - q.a) + q.b; }, { color: 'var(--plane-2)', width: 3 });
+    plane.point([0, 0], { color: 'var(--plane)', label: '(0,0)', dx: -34, dy: 18, r: 5 });
+    plane.point([q.a, q.b], { color: 'var(--image)', label: q.revealed ? ('(' + q.a + ', ' + q.b + ')') : '?', dx: 10, dy: -12, r: 7 });
+  }
+
+  function renderQuizRound() {
+    stage = 'quiz';
+    attempts = 0;
+    var q = quizData[round];
+    q.revealed = false;
+    boardTagEl.textContent = '문제 ' + (round + 1) + ' / ' + ROUNDS;
+
+    noteEl.innerHTML =
+      '<h2>이동한 그래프의 꼭짓점은?</h2>' +
+      '<div id="p2dots"></div>' +
+      '<p>점선은 원래 그래프 <b>y = x²</b> 이고, 실선은 이 그래프를 평행이동한 것입니다. 꼭짓점이 이동한 좌표 (a, b)를 구해 정답을 입력하세요.</p>' +
+      '<div class="blanks">이동한 꼭짓점 ( <input type="number" id="p2ansA" style="width:72px"> , <input type="number" id="p2ansB" style="width:72px"> )' +
+      '<button class="btn" id="p2check" style="margin-left:8px">확인</button></div>' +
+      '<div id="p2fb"></div>';
+
+    dots = UI.progressDots(document.getElementById('p2dots'), ROUNDS);
+    dots.paint(correctCount, round);
+    redrawQuiz();
+
+    document.getElementById('p2check').addEventListener('click', checkQuiz);
+    document.getElementById('p2ansB').addEventListener('keydown', function (e) { if (e.key === 'Enter') checkQuiz(); });
+  }
+
+  function checkQuiz() {
+    var q = quizData[round];
+    var aEl = document.getElementById('p2ansA'), bEl = document.getElementById('p2ansB');
+    var a = Number(aEl.value), b = Number(bEl.value);
+    var ok = a === q.a && b === q.b && aEl.value !== '' && bEl.value !== '';
+    attempts++;
+    App.log({
+      screen: '화면2-그래프의평행이동', item: 'y=x² a=' + q.a + ' b=' + q.b,
+      answer: aEl.value + ',' + bEl.value, correct: ok, attempt: attempts
+    });
+    var fb = document.getElementById('p2fb');
+
+    if (ok) {
+      App.beepGood();
+      correctCount++;
+      q.revealed = true;
+      redrawQuiz();
+      fb.innerHTML = '<div class="fb fb--good">정답이에요! y = x² 그래프를 x축으로 ' + q.a + ', y축으로 ' + q.b +
+        '만큼 옮기면 꼭짓점도 함께 (' + q.a + ', ' + q.b + ')로 옮겨집니다.</div>' +
+        '<div class="btn-row"><button class="btn btn--go" id="p2next">' + (round < ROUNDS - 1 ? '다음 문제 →' : '규칙 정리하러 가기 →') + '</button></div>';
+      document.getElementById('p2next').addEventListener('click', function () {
+        round++;
+        if (round < ROUNDS) renderQuizRound(); else renderGeneralize();
+      });
+    } else {
+      App.beepBad();
+      UI.shake(aEl.closest('.blanks'));
+      if (attempts >= 2) {
+        q.revealed = true;
+        redrawQuiz();
+        fb.innerHTML = '<div class="fb fb--warn">정답은 (' + q.a + ', ' + q.b + ') 이에요. 그래프 전체가 점 하나하나와 함께 옮겨 간다는 걸 기억하세요.</div>' +
+          '<div class="btn-row"><button class="btn btn--go" id="p2next">' + (round < ROUNDS - 1 ? '다음 문제 →' : '규칙 정리하러 가기 →') + '</button></div>';
+        document.getElementById('p2next').addEventListener('click', function () {
+          round++;
+          if (round < ROUNDS) renderQuizRound(); else renderGeneralize();
+        });
+      } else {
+        fb.innerHTML = '<div class="fb fb--bad">힌트: 원래 꼭짓점 (0,0)이 어디로 이동했는지 그래프에서 눈으로 확인해 보세요.</div>';
+      }
+    }
+  }
+
+  function renderGeneralize() {
+    stage = 'rule';
+    plane.clearDyn();
+    boardTagEl.textContent = '규칙 정리';
+    plane.curve(QUIZ_F, { color: 'var(--plane)', dash: true, width: 2, opacity: .7 });
+    plane.curve(function (x) { return QUIZ_F(x - 2) + 2; }, { color: 'var(--plane-2)', width: 3 });
+
+    noteEl.innerHTML =
+      '<h2>그래프의 평행이동 규칙을 정리해 볼까요?</h2>' +
+      '<div class="concept">' +
+      '  <h3>함수 그래프의 평행이동</h3>' +
+      '  <p style="font-size:16px;font-weight:700;color:var(--ink)">함수 y = f(x)의 그래프를 x축 방향으로 a, y축 방향으로 b만큼<br>평행이동한 그래프의 식은</p>' +
+      '  <div class="blanks" style="font-size:19px;justify-content:center">' +
+      '    y = f(x − <input type="text" id="p2genA" style="width:56px">) + <input type="text" id="p2genB" style="width:56px">' +
+      '  </div>' +
+      '</div>' +
+      '<div id="p2genFb"><div class="btn-row"><button class="btn btn--go" id="p2genCheck">확인</button></div></div>';
+
+    document.getElementById('p2genCheck').addEventListener('click', checkGeneralize);
+    document.getElementById('p2genB').addEventListener('keydown', function (e) { if (e.key === 'Enter') checkGeneralize(); });
+  }
+
+  function checkGeneralize() {
+    var a = document.getElementById('p2genA').value.trim().toLowerCase();
+    var b = document.getElementById('p2genB').value.trim().toLowerCase();
+    var ok = a === 'a' && b === 'b';
+    App.log({ screen: '화면2-규칙정리', item: '그래프 평행이동 일반식', answer: 'f(x-' + a + ')+' + b, correct: ok, attempt: 1 });
+    var fb = document.getElementById('p2genFb');
+    if (ok) {
+      App.beepGood();
+      fb.innerHTML = '<div class="fb fb--good"><b>y = f(x−a) + b</b> — 정확해요! 점의 평행이동 규칙 (x+a, y+b)이 그래프 전체에도 그대로 적용된 것입니다.</div>' +
+        '<div class="btn-row"><button class="btn btn--go" id="p2done">다음 화면으로 →</button></div>';
+      document.getElementById('p2done').addEventListener('click', function () { App.unlock(3); App.go(3); });
+    } else {
+      App.beepBad();
+      fb.innerHTML = '<div class="fb fb--bad">힌트: x 자리에는 무엇을 빼 주었나요? 전체 식 끝에는 무엇을 더했나요?</div>' +
+        '<div class="btn-row"><button class="btn btn--go" id="p2genCheck2">다시 확인</button></div>';
+      document.getElementById('p2genCheck2').addEventListener('click', checkGeneralize);
+    }
+  }
+
+  function unmount() {}
+
+  return { mount: mount, unmount: unmount };
+})();
+</script>
+  <script>
+
+
+Screens[3] = (function () {
+
+  var ROUNDS = 4;
+  var TYPES = ['x', 'y', 'o'];
+  var TYPE_LABEL = { x: 'x축 대칭', y: 'y축 대칭', o: '원점 대칭' };
+  var plane, P, boardTagEl, noteEl, dots;
+  var stage = 'explore';
+  var curType = 'x';
+  var seen = {};
+  var round = 0, attempts = 0, correctCount = 0;
+  var quizData = [];
+
+  function reflect(pt, type) {
+    if (type === 'x') return [pt[0], -pt[1]];
+    if (type === 'y') return [-pt[0], pt[1]];
+    return [-pt[0], -pt[1]];
+  }
+
+  function randInt(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+  function makeRound() {
+    var x, y;
+    do { x = randInt(-5, 5); } while (x === 0);
+    do { y = randInt(-5, 5); } while (y === 0);
+    var t = TYPES[randInt(0, 2)];
+    return { p: [x, y], type: t };
+  }
+
+  function mount(root) {
+    stage = 'explore'; curType = 'x'; seen = {}; round = 0; attempts = 0; correctCount = 0;
+    quizData = [makeRound(), makeRound(), makeRound(), makeRound()];
+
+    root.innerHTML =
+      '<div class="layout">' +
+      '  <div class="board" id="p3board">' +
+      '    <span class="board__tag" id="p3tag">탐구 3 · 점의 대칭이동</span>' +
+      '    <svg viewBox="0 0 520 520" id="p3svg"></svg>' +
+      '  </div>' +
+      '  <div class="note" id="p3note"></div>' +
+      '</div>';
+
+    boardTagEl = document.getElementById('p3tag');
+    var svg = document.getElementById('p3svg');
+    plane = Plane.make(svg, { range: 6 });
+    plane.drawGrid();
+
+    P = plane.point([4, 3], { color: 'var(--plane-2)', label: 'P', draggable: true, r: 8 });
+    plane.draggable(P, function () { redraw(); }, plane.clampInt(-6, 6));
+
+    noteEl = document.getElementById('p3note');
+    renderExplore();
+  }
+
+  function redraw() {
+    plane.clearDyn();
+    var Pp = P.coord;
+    var Ip = reflect(Pp, curType);
+
+    if (curType === 'x') {
+      plane.segment(Pp, Ip, { color: 'var(--pick)', dash: true });
+    } else if (curType === 'y') {
+      plane.segment(Pp, Ip, { color: 'var(--pick)', dash: true });
+    } else {
+      plane.segment(Pp, Ip, { color: 'var(--pick)', dash: true });
+    }
+    plane.point(Ip, { color: 'var(--image)', label: "P'", dx: 10, dy: 18, r: 7 });
+    P = plane.point(Pp, { color: 'var(--plane-2)', label: 'P', draggable: true, r: 8 });
+    plane.draggable(P, function () { redraw(); }, plane.clampInt(-6, 6));
+
+    var rd = document.getElementById('p3readout');
+    if (rd) {
+      rd.innerHTML = TYPE_LABEL[curType] + ' &nbsp; P(' + Pp[0] + ', ' + Pp[1] + ')  →  <b class="icolor">P\'(' + Ip[0] + ', ' + Ip[1] + ')</b>';
+    }
+    paintRuleTable();
+  }
+
+  function paintRuleTable() {
+    var t = document.getElementById('p3ruletable');
+    if (!t) return;
+    ['x', 'y', 'o'].forEach(function (k) {
+      var cell = document.getElementById('p3rt_' + k);
+      if (cell) cell.textContent = seen[k] ? '✓ 확인함' : '아직';
+    });
+  }
+
+  function renderExplore() {
+    stage = 'explore';
+    boardTagEl.textContent = '탐구 3 · 대칭 종류를 눌러 점을 뒤집어 보세요';
+    noteEl.innerHTML =
+      '<h2>점을 축에 대해 뒤집으면?</h2>' +
+      '<p>점 <b>P</b>를 끌어서 움직이고, 아래 버튼으로 대칭 종류를 바꿔가며 P\'이 어디로 가는지 관찰하세요.</p>' +
+      '<div class="togglegrp" id="p3toggle">' +
+      '  <button data-t="x" class="on">x축 대칭</button>' +
+      '  <button data-t="y">y축 대칭</button>' +
+      '  <button data-t="o">원점 대칭</button>' +
+      '</div>' +
+      '<div class="readout" id="p3readout"></div>' +
+      '<table class="ruletable" id="p3ruletable">' +
+      '  <tr><th>대칭 종류</th><th>확인 여부</th></tr>' +
+      '  <tr><td>x축 대칭</td><td id="p3rt_x">아직</td></tr>' +
+      '  <tr><td>y축 대칭</td><td id="p3rt_y">아직</td></tr>' +
+      '  <tr><td>원점 대칭</td><td id="p3rt_o">아직</td></tr>' +
+      '</table>' +
+      '<p class="hint">세 가지를 모두 확인하면 문제 풀기 버튼이 활성화됩니다.</p>' +
+      '<div class="btn-row"><button class="btn btn--go" id="p3toQuiz" disabled>규칙 확인 문제 풀기 →</button></div>';
+
+    seen[curType] = true;
+    document.querySelectorAll('#p3toggle button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        curType = b.dataset.t;
+        seen[curType] = true;
+        document.querySelectorAll('#p3toggle button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        redraw();
+        checkUnlockQuiz();
+      });
+    });
+    document.getElementById('p3toQuiz').addEventListener('click', function () {
+      round = 0; attempts = 0; correctCount = 0;
+      renderQuizRound();
+    });
+    redraw();
+    checkUnlockQuiz();
+  }
+
+  function checkUnlockQuiz() {
+    var btn = document.getElementById('p3toQuiz');
+    if (!btn) return;
+    var all = seen.x && seen.y && seen.o;
+    btn.disabled = !all;
+  }
+
+  function renderQuizRound() {
+    stage = 'quiz';
+    attempts = 0;
+    var q = quizData[round];
+    q.revealed = false;
+    curType = q.type;
+    P.setCoord(q.p); P.coord = q.p.slice();
+    boardTagEl.textContent = '문제 ' + (round + 1) + ' / ' + ROUNDS;
+
+    noteEl.innerHTML =
+      '<h2>P\'의 좌표를 맞혀 보세요</h2>' +
+      '<div id="p3dots"></div>' +
+      '<p>점 P(' + q.p[0] + ', ' + q.p[1] + ')를 <b>' + TYPE_LABEL[q.type] + '</b>으로 이동한 점 P\'의 좌표는?</p>' +
+      '<div class="blanks">P\'( <input type="number" id="p3ansX" style="width:72px"> , <input type="number" id="p3ansY" style="width:72px"> )' +
+      '<button class="btn" id="p3check" style="margin-left:8px">확인</button></div>' +
+      '<div id="p3fb"></div>';
+
+    dots = UI.progressDots(document.getElementById('p3dots'), ROUNDS);
+    dots.paint(correctCount, round);
+    redrawQuizBoard();
+
+    document.getElementById('p3check').addEventListener('click', checkQuiz);
+    document.getElementById('p3ansY').addEventListener('keydown', function (e) { if (e.key === 'Enter') checkQuiz(); });
+  }
+
+  function redrawQuizBoard() {
+    plane.clearDyn();
+    var q = quizData[round];
+    P = plane.point(q.p, { color: 'var(--plane-2)', label: 'P', draggable: false, r: 8 });
+    if (q.revealed) {
+      var Ip = reflect(q.p, q.type);
+      plane.segment(q.p, Ip, { color: 'var(--pick)', dash: true });
+      plane.point(Ip, { color: 'var(--image)', label: "P'", dx: 10, dy: 18, r: 7 });
+    }
+  }
+
+  function checkQuiz() {
+    var q = quizData[round];
+    var xEl = document.getElementById('p3ansX'), yEl = document.getElementById('p3ansY');
+    var x = Number(xEl.value), y = Number(yEl.value);
+    var ans = reflect(q.p, q.type);
+    var ok = x === ans[0] && y === ans[1] && xEl.value !== '' && yEl.value !== '';
+    attempts++;
+    App.log({
+      screen: '화면3-점의대칭이동', item: TYPE_LABEL[q.type] + ' P(' + q.p + ')',
+      answer: xEl.value + ',' + yEl.value, correct: ok, attempt: attempts
+    });
+    var fb = document.getElementById('p3fb');
+
+    if (ok) {
+      App.beepGood();
+      correctCount++;
+      q.revealed = true;
+      redrawQuizBoard();
+      fb.innerHTML = '<div class="fb fb--good">정답이에요! ' + TYPE_LABEL[q.type] + ' → P\'(' + ans[0] + ', ' + ans[1] + ')</div>' +
+        '<div class="btn-row"><button class="btn btn--go" id="p3next">' + (round < ROUNDS - 1 ? '다음 문제 →' : '규칙 정리하러 가기 →') + '</button></div>';
+      document.getElementById('p3next').addEventListener('click', function () {
+        round++;
+        if (round < ROUNDS) renderQuizRound(); else renderGeneralize();
+      });
+    } else {
+      App.beepBad();
+      UI.shake(xEl.closest('.blanks'));
+      if (attempts >= 2) {
+        q.revealed = true;
+        redrawQuizBoard();
+        fb.innerHTML = '<div class="fb fb--warn">정답은 P\'(' + ans[0] + ', ' + ans[1] + ') 이에요.</div>' +
+          '<div class="btn-row"><button class="btn btn--go" id="p3next">' + (round < ROUNDS - 1 ? '다음 문제 →' : '규칙 정리하러 가기 →') + '</button></div>';
+        document.getElementById('p3next').addEventListener('click', function () {
+          round++;
+          if (round < ROUNDS) renderQuizRound(); else renderGeneralize();
+        });
+      } else {
+        fb.innerHTML = '<div class="fb fb--bad">힌트: ' + TYPE_LABEL[q.type] + '은 어느 좌표의 부호를 바꿀까요?</div>';
+      }
+    }
+  }
+
+  function renderGeneralize() {
+    stage = 'rule';
+    plane.clearDyn();
+    boardTagEl.textContent = '규칙 정리';
+    noteEl.innerHTML =
+      '<h2>대칭이동의 규칙을 정리해 볼까요?</h2>' +
+      '<p>점 P(x, y)를 각각의 축에 대해 대칭이동했을 때의 좌표를 빈칸에 채워 보세요. (부호가 바뀌지 않으면 그대로, 바뀌면 앞에 −을 붙이세요. 예: -x)</p>' +
+      '<table class="ruletable">' +
+      '  <tr><th>대칭 종류</th><th>x좌표</th><th>y좌표</th></tr>' +
+      '  <tr><td>x축 대칭</td><td><input type="text" id="p3gx1" style="width:52px"></td><td><input type="text" id="p3gy1" style="width:52px"></td></tr>' +
+      '  <tr><td>y축 대칭</td><td><input type="text" id="p3gx2" style="width:52px"></td><td><input type="text" id="p3gy2" style="width:52px"></td></tr>' +
+      '  <tr><td>원점 대칭</td><td><input type="text" id="p3gx3" style="width:52px"></td><td><input type="text" id="p3gy3" style="width:52px"></td></tr>' +
+      '</table>' +
+      '<div id="p3genFb"><div class="btn-row"><button class="btn btn--go" id="p3genCheck">확인</button></div></div>';
+
+    document.getElementById('p3genCheck').addEventListener('click', checkGeneralize);
+  }
+
+  function norm(v) { return v.trim().toLowerCase().replace(/\s+/g, ''); }
+
+  function checkGeneralize() {
+    var vals = {
+      x1: norm(document.getElementById('p3gx1').value), y1: norm(document.getElementById('p3gy1').value),
+      x2: norm(document.getElementById('p3gx2').value), y2: norm(document.getElementById('p3gy2').value),
+      x3: norm(document.getElementById('p3gx3').value), y3: norm(document.getElementById('p3gy3').value)
+    };
+    var ok = vals.x1 === 'x' && vals.y1 === '-y' &&
+             vals.x2 === '-x' && vals.y2 === 'y' &&
+             vals.x3 === '-x' && vals.y3 === '-y';
+    App.log({ screen: '화면3-규칙정리', item: '대칭이동 규칙표', answer: JSON.stringify(vals), correct: ok, attempt: 1 });
+    var fb = document.getElementById('p3genFb');
+    if (ok) {
+      App.beepGood();
+      fb.innerHTML = '<div class="fb fb--good">정확해요! x축 대칭은 y의 부호만, y축 대칭은 x의 부호만, 원점 대칭은 둘 다 바뀝니다.</div>' +
+        '<div class="btn-row"><button class="btn btn--go" id="p3done">다음 화면으로 →</button></div>';
+      document.getElementById('p3done').addEventListener('click', function () { App.unlock(4); App.go(4); });
+    } else {
+      App.beepBad();
+      fb.innerHTML = '<div class="fb fb--bad">아직 틀린 칸이 있어요. x축 대칭은 위·아래로, y축 대칭은 좌·우로, 원점 대칭은 정반대쪽으로 뒤집힌다는 걸 떠올려 보세요.</div>' +
+        '<div class="btn-row"><button class="btn btn--go" id="p3genCheck2">다시 확인</button></div>';
+      document.getElementById('p3genCheck2').addEventListener('click', checkGeneralize);
+    }
+  }
+
+  function unmount() {}
+
+  return { mount: mount, unmount: unmount };
+})();
+</script>
+  <script>
+
+
+Screens[4] = (function () {
+
+  var ROUNDS = 4;
+  var GROUNDS = 2;
+  var plane, P, boardTagEl, noteEl, dots;
+  var stage = 'explore';
+  var round = 0, attempts = 0, correctCount = 0;
+  var quizData = [];
+  var gRound = 0, gCorrect = 0;
+  var gData = [];
+
+  function reflectYX(pt) { return [pt[1], pt[0]]; }
+
+  function randInt(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+  function makeRound() {
+    var x, y;
+    do { x = randInt(-5, 5); } while (x === 0);
+    do { y = randInt(-5, 5); } while (y === 0 || y === x);
+    return { p: [x, y] };
+  }
+
+  function mount(root) {
+    stage = 'explore'; round = 0; attempts = 0; correctCount = 0; gRound = 0; gCorrect = 0;
+    quizData = [makeRound(), makeRound(), makeRound(), makeRound()];
+    gData = [
+      { m: 0.5, c: 1, shown: [2, 1], ok: true },     
+      { m: 2, c: -1, shown: [1, 1.5], ok: false }    
+    ];
+
+    root.innerHTML =
+      '<div class="layout">' +
+      '  <div class="board" id="p4board">' +
+      '    <span class="board__tag" id="p4tag">탐구 4 · y=x 대칭이동</span>' +
+      '    <svg viewBox="0 0 520 520" id="p4svg"></svg>' +
+      '  </div>' +
+      '  <div class="note" id="p4note"></div>' +
+      '</div>';
+
+    boardTagEl = document.getElementById('p4tag');
+    var svg = document.getElementById('p4svg');
+    plane = Plane.make(svg, { range: 6 });
+    plane.drawGrid();
+
+    P = plane.point([4, 1], { color: 'var(--plane-2)', label: 'P', draggable: true, r: 8 });
+    plane.draggable(P, function () { redraw(); }, plane.clampInt(-6, 6));
+
+    noteEl = document.getElementById('p4note');
+    renderExplore();
+  }
+
+  function drawDiag() {
+    plane.segment([-6, -6], [6, 6], { color: 'var(--ink-soft)', dash: true, width: 1.6, parent: plane.staticLayer });
+    plane.el('text', { x: plane.toPix([5.6, 5.6])[0] + 8, y: plane.toPix([5.6, 5.6])[1], class: 'plane-tag-x', text: 'y = x' }, plane.staticLayer);
+  }
+
+  function redraw() {
+    plane.clearDyn();
+    var Pp = P.coord;
+    var Ip = reflectYX(Pp);
+    var mid = [(Pp[0] + Ip[0]) / 2, (Pp[1] + Ip[1]) / 2];
+    plane.segment(Pp, Ip, { color: 'var(--pick)', dash: true });
+    plane.point(Ip, { color: 'var(--image)', label: "P'", dx: 10, dy: 18, r: 7 });
+    P = plane.point(Pp, { color: 'var(--plane-2)', label: 'P', draggable: true, r: 8 });
+    plane.draggable(P, function () { redraw(); }, plane.clampInt(-6, 6));
+
+    var rd = document.getElementById('p4readout');
+    if (rd) rd.innerHTML = 'P(' + Pp[0] + ', ' + Pp[1] + ')  →  <b class="icolor">P\'(' + Ip[0] + ', ' + Ip[1] + ')</b> — 좌표가 서로 바뀌었어요.';
+  }
+
+  function renderExplore() {
+    stage = 'explore';
+    plane.staticLayer.innerHTML = '';
+    drawDiag();
+    boardTagEl.textContent = '탐구 4 · 점을 직선 y=x에 대해 뒤집어 보세요';
+    noteEl.innerHTML =
+      '<h2>직선 y=x에 대칭이동하면?</h2>' +
+      '<p>점 <b>P</b>를 움직이며 직선 <b>y=x</b>에 대칭인 점 P\'이 어디로 가는지 살펴보세요.</p>' +
+      '<div class="readout" id="p4readout"></div>' +
+      '<p class="hint">P와 P\'을 잇는 선분은 항상 직선 y=x와 수직으로 만나고, 그 점에서 정확히 반으로 나뉩니다.</p>' +
+      '<div class="btn-row"><button class="btn btn--go" id="p4toQuiz">규칙 확인 문제 풀기 →</button></div>';
+    document.getElementById('p4toQuiz').addEventListener('click', function () {
+      round = 0; attempts = 0; correctCount = 0;
+      renderQuizRound();
+    });
+    redraw();
+  }
+
+  function renderQuizRound() {
+    stage = 'quiz';
+    attempts = 0;
+    var q = quizData[round];
+    q.revealed = false;
+    P.setCoord(q.p); P.coord = q.p.slice();
+    boardTagEl.textContent = '문제 ' + (round + 1) + ' / ' + ROUNDS;
+
+    noteEl.innerHTML =
+      '<h2>P\'의 좌표를 맞혀 보세요</h2>' +
+      '<div id="p4dots"></div>' +
+      '<p>점 P(' + q.p[0] + ', ' + q.p[1] + ')를 직선 <b>y = x</b>에 대하여 대칭이동한 점 P\'의 좌표는?</p>' +
+      '<div class="blanks">P\'( <input type="number" id="p4ansX" style="width:72px"> , <input type="number" id="p4ansY" style="width:72px"> )' +
+      '<button class="btn" id="p4check" style="margin-left:8px">확인</button></div>' +
+      '<div id="p4fb"></div>';
+
+    dots = UI.progressDots(document.getElementById('p4dots'), ROUNDS);
+    dots.paint(correctCount, round);
+    plane.clearDyn();
+    P = plane.point(q.p, { color: 'var(--plane-2)', label: 'P', draggable: false, r: 8 });
+
+    document.getElementById('p4check').addEventListener('click', checkQuiz);
+    document.getElementById('p4ansY').addEventListener('keydown', function (e) { if (e.key === 'Enter') checkQuiz(); });
+  }
+
+  function checkQuiz() {
+    var q = quizData[round];
+    var xEl = document.getElementById('p4ansX'), yEl = document.getElementById('p4ansY');
+    var x = Number(xEl.value), y = Number(yEl.value);
+    var ans = reflectYX(q.p);
+    var ok = x === ans[0] && y === ans[1] && xEl.value !== '' && yEl.value !== '';
+    attempts++;
+    App.log({ screen: '화면4-yx대칭이동', item: 'P(' + q.p + ')', answer: xEl.value + ',' + yEl.value, correct: ok, attempt: attempts });
+    var fb = document.getElementById('p4fb');
+
+    function afterReveal() {
+      plane.clearDyn();
+      P = plane.point(q.p, { color: 'var(--plane-2)', label: 'P', draggable: false, r: 8 });
+      plane.segment(q.p, ans, { color: 'var(--pick)', dash: true });
+      plane.point(ans, { color: 'var(--image)', label: "P'", dx: 10, dy: 18, r: 7 });
+    }
+
+    if (ok) {
+      App.beepGood();
+      correctCount++;
+      afterReveal();
+      fb.innerHTML = '<div class="fb fb--good">정답이에요! P\'(' + ans[0] + ', ' + ans[1] + ') — x좌표와 y좌표가 서로 바뀌었어요.</div>' +
+        '<div class="btn-row"><button class="btn btn--go" id="p4next">' + (round < ROUNDS - 1 ? '다음 문제 →' : '함수 그래프로 확장하기 →') + '</button></div>';
+      document.getElementById('p4next').addEventListener('click', function () {
+        round++;
+        if (round < ROUNDS) renderQuizRound(); else renderGraphLink();
+      });
+    } else {
+      App.beepBad();
+      UI.shake(xEl.closest('.blanks'));
+      if (attempts >= 2) {
+        afterReveal();
+        fb.innerHTML = '<div class="fb fb--warn">정답은 P\'(' + ans[0] + ', ' + ans[1] + ') 이에요. y=x 대칭은 두 좌표를 맞바꾸는 것과 같아요.</div>' +
+          '<div class="btn-row"><button class="btn btn--go" id="p4next">' + (round < ROUNDS - 1 ? '다음 문제 →' : '함수 그래프로 확장하기 →') + '</button></div>';
+        document.getElementById('p4next').addEventListener('click', function () {
+          round++;
+          if (round < ROUNDS) renderQuizRound(); else renderGraphLink();
+        });
+      } else {
+        fb.innerHTML = '<div class="fb fb--bad">힌트: 두 좌표를 어떻게 바꾸면 될까요?</div>';
+      }
+    }
+  }
+
+  function renderGraphLink() {
+    stage = 'graph';
+    gRound = 0; gCorrect = 0;
+    renderGraphRound();
+  }
+
+  function renderGraphRound() {
+    var g = gData[gRound];
+    plane.clearDyn();
+    var f = function (x) { return g.m * x + g.c; };
+    var refl = function (x) { return (x - g.c) / g.m; };  
+    plane.curve(f, { color: 'var(--plane-2)', width: 3 });
+
+    boardTagEl.textContent = '그래프 반사 확인 ' + (gRound + 1) + ' / ' + GROUNDS;
+
+    noteEl.innerHTML =
+      '<h2>이 반사 그래프, 맞을까요?</h2>' +
+      '<p>실선은 함수의 그래프입니다. 아래 점선이 이 그래프를 <b>직선 y=x</b>에 대칭이동한 그래프로 <b>정확한지</b> O/X로 판단해 보세요.</p>' +
+      '<div class="btn-row">' +
+      '  <button class="btn btn--ghost" id="p4ox_o" style="flex:1">O 맞다</button>' +
+      '  <button class="btn btn--ghost" id="p4ox_x" style="flex:1">X 틀리다</button>' +
+      '</div>' +
+      '<div id="p4gfb" style="margin-top:14px"></div>' +
+      '<p class="hint">힌트: 정답 그래프 위의 점들은 원래 그래프의 점 (x, y)를 (y, x)로 바꾼 점들이어야 해요.</p>';
+
+    
+    var candFn;
+    if (g.ok) {
+      candFn = refl;
+    } else {
+      candFn = function (x) { return g.m * x - g.c; }; 
+    }
+    plane.curve(candFn, { color: 'var(--image)', dash: true, width: 2.6 });
+
+    document.getElementById('p4ox_o').addEventListener('click', function () { answerGraph(true); });
+    document.getElementById('p4ox_x').addEventListener('click', function () { answerGraph(false); });
+  }
+
+  function answerGraph(userSaysOk) {
+    var g = gData[gRound];
+    var ok = userSaysOk === g.ok;
+    App.log({ screen: '화면4-그래프반사확인', item: '문제' + (gRound + 1), answer: userSaysOk ? 'O' : 'X', correct: ok, attempt: 1 });
+    var fb = document.getElementById('p4gfb');
+    if (ok) { App.beepGood(); gCorrect++; } else { App.beepBad(); }
+    fb.innerHTML = '<div class="fb ' + (ok ? 'fb--good' : 'fb--bad') + '">' +
+      (g.ok
+        ? '점선은 실제로 원래 그래프를 y=x에 대칭이동한 정확한 그래프예요. (정답: O)'
+        : '점선은 부호가 잘못되어 진짜 반사 그래프가 아니에요. (정답: X)') +
+      '</div><div class="btn-row"><button class="btn btn--go" id="p4gnext">' +
+      (gRound < GROUNDS - 1 ? '다음 →' : '규칙 정리하러 가기 →') + '</button></div>';
+    document.getElementById('p4gnext').addEventListener('click', function () {
+      gRound++;
+      if (gRound < GROUNDS) renderGraphRound(); else renderGeneralize();
+    });
+  }
+
+  function renderGeneralize() {
+    stage = 'rule';
+    plane.clearDyn();
+    boardTagEl.textContent = '규칙 정리';
+    noteEl.innerHTML =
+      '<h2>y=x 대칭이동의 규칙을 정리해 볼까요?</h2>' +
+      '<div class="concept">' +
+      '  <h3>직선 y=x에 대한 대칭이동</h3>' +
+      '  <p style="font-size:17px;font-weight:700;color:var(--ink)">점 P(x, y)를 직선 y=x에 대하여 대칭이동한 점 P\'의 좌표는</p>' +
+      '  <div class="blanks" style="font-size:20px;justify-content:center">' +
+      '    P\'( <input type="text" id="p4genA" style="width:56px">, &nbsp; <input type="text" id="p4genB" style="width:56px"> )' +
+      '  </div>' +
+      '</div>' +
+      '<p class="hint">함수와 그 역함수의 그래프가 항상 직선 y=x에 대칭인 이유도 바로 이 성질 때문입니다.</p>' +
+      '<div id="p4genFb"><div class="btn-row"><button class="btn btn--go" id="p4genCheck">확인</button></div></div>';
+
+    document.getElementById('p4genCheck').addEventListener('click', checkGeneralize);
+  }
+
+  function checkGeneralize() {
+    var a = document.getElementById('p4genA').value.trim().toLowerCase();
+    var b = document.getElementById('p4genB').value.trim().toLowerCase();
+    var ok = a === 'y' && b === 'x';
+    App.log({ screen: '화면4-규칙정리', item: 'y=x 대칭 일반식', answer: a + ',' + b, correct: ok, attempt: 1 });
+    var fb = document.getElementById('p4genFb');
+    if (ok) {
+      App.beepGood();
+      fb.innerHTML = '<div class="fb fb--good"><b>P(x, y) → P\'(y, x)</b> — 정확해요! 두 좌표의 자리를 서로 맞바꾸면 됩니다.</div>' +
+        '<div class="btn-row"><button class="btn btn--go" id="p4done">다음 화면으로 →</button></div>';
+      document.getElementById('p4done').addEventListener('click', function () { App.unlock(5); App.go(5); });
+    } else {
+      App.beepBad();
+      fb.innerHTML = '<div class="fb fb--bad">힌트: x였던 자리에는 무엇이 들어가고, y였던 자리에는 무엇이 들어갈까요?</div>' +
+        '<div class="btn-row"><button class="btn btn--go" id="p4genCheck2">다시 확인</button></div>';
+      document.getElementById('p4genCheck2').addEventListener('click', checkGeneralize);
+    }
+  }
+
+  function unmount() {}
+
+  return { mount: mount, unmount: unmount };
+})();
+</script>
+  <script>
+
+
+Screens[5] = (function () {
+
+  var LEVELS = [
+    { base: [[-5, -5], [-2, -5], [-5, -2]], solve: [{ t: 'move', dx: 4, dy: 3 }],
+      desc: '평행이동만으로 도형을 목표 위치에 맞춰 보세요.' },
+    { base: [[1, 1], [4, 1], [1, 4]], solve: [{ t: 'ry' }],
+      desc: '대칭이동 한 번으로 도형을 목표 자리에 맞춰 보세요.' },
+    { base: [[-5, 1], [-2, 1], [-5, 4]], solve: [{ t: 'rx' }, { t: 'move', dx: 3, dy: -1 }],
+      desc: '대칭이동과 평행이동을 순서에 맞게 조합해야 목표에 맞아요. 순서를 바꾸면 결과가 달라질 수 있어요!' }
+  ];
+
+  var plane, boardTagEl, noteEl;
+  var level = 0, cur = [], target = [], history = [];
+  var cleared = false;
+
+  function clone(v) { return v.map(function (p) { return p.slice(); }); }
+  function move(v, dx, dy) { return v.map(function (p) { return [p[0] + dx, p[1] + dy]; }); }
+  function rx(v) { return v.map(function (p) { return [p[0], -p[1]]; }); }
+  function ry(v) { return v.map(function (p) { return [-p[0], p[1]]; }); }
+  function ro(v) { return v.map(function (p) { return [-p[0], -p[1]]; }); }
+  function ryx(v) { return v.map(function (p) { return [p[1], p[0]]; }); }
+
+  function applySolve(base, steps) {
+    var v = clone(base);
+    steps.forEach(function (s) {
+      if (s.t === 'move') v = move(v, s.dx, s.dy);
+      else if (s.t === 'rx') v = rx(v);
+      else if (s.t === 'ry') v = ry(v);
+      else if (s.t === 'ro') v = ro(v);
+      else if (s.t === 'ryx') v = ryx(v);
+    });
+    return v;
+  }
+
+  function matches(a, b) {
+    for (var i = 0; i < a.length; i++) {
+      if (Math.abs(a[i][0] - b[i][0]) > 0.01 || Math.abs(a[i][1] - b[i][1]) > 0.01) return false;
+    }
+    return true;
+  }
+
+  function mount(root) {
+    level = 0;
+    root.innerHTML =
+      '<div class="layout">' +
+      '  <div class="board" id="p5board" style="position:relative">' +
+      '    <span class="board__tag" id="p5tag">종합 미션</span>' +
+      '    <span class="matchtag" id="p5match">불일치</span>' +
+      '    <svg viewBox="0 0 520 520" id="p5svg"></svg>' +
+      '  </div>' +
+      '  <div class="note" id="p5note"></div>' +
+      '</div>';
+
+    boardTagEl = document.getElementById('p5tag');
+    var svg = document.getElementById('p5svg');
+    plane = Plane.make(svg, { range: 6 });
+    plane.drawGrid();
+    noteEl = document.getElementById('p5note');
+
+    startLevel();
+  }
+
+  function startLevel() {
+    var L = LEVELS[level];
+    cur = clone(L.base);
+    target = applySolve(L.base, L.solve);
+    history = [];
+    cleared = false;
+    boardTagEl.textContent = '미션 ' + (level + 1) + ' / ' + LEVELS.length;
+    renderNote();
+    redraw();
+  }
+
+  function renderNote() {
+    var L = LEVELS[level];
+    noteEl.innerHTML =
+      '<h2>도형을 목표 자리에 맞춰 보세요</h2>' +
+      '<div class="missionbar">' +
+      LEVELS.map(function (_, i) {
+        return '<span class="' + (i === level ? 'now' : (i < level ? 'clear' : '')) + '">미션 ' + (i + 1) + '</span>';
+      }).join('') +
+      '</div>' +
+      '<p>' + L.desc + ' 파란 도형(내 도형)을 움직이고 뒤집어서, 점선 도형(목표)과 완전히 겹치게 만드세요.</p>' +
+      '<div class="actionrow">' +
+      '  <button data-a="u">▲ 위로</button><button data-a="d">▼ 아래로</button>' +
+      '  <button data-a="l">◀ 왼쪽</button><button data-a="r">▶ 오른쪽</button>' +
+      '</div>' +
+      '<div class="actionrow">' +
+      '  <button data-a="rx">x축 대칭</button><button data-a="ry">y축 대칭</button>' +
+      '</div>' +
+      '<div class="actionrow">' +
+      '  <button data-a="ro">원점 대칭</button><button data-a="ryx">y=x 대칭</button>' +
+      '</div>' +
+      '<div class="actionrow">' +
+      '  <button data-a="undo">↩ 실행취소</button><button data-a="reset">처음으로</button>' +
+      '</div>' +
+      '<ul class="movelog" id="p5log"></ul>' +
+      '<div id="p5clearBox"></div>';
+
+    document.querySelectorAll('#p5note .actionrow button').forEach(function (b) {
+      b.addEventListener('click', function () { doAction(b.dataset.a); });
+    });
+    paintLog();
+  }
+
+  function doAction(a) {
+    if (cleared) return;
+    if (a === 'undo') {
+      if (history.length) { history.pop(); cur = replay(); }
+    } else if (a === 'reset') {
+      cur = clone(LEVELS[level].base); history = [];
+    } else {
+      if (a === 'u') cur = move(cur, 0, 1);
+      else if (a === 'd') cur = move(cur, 0, -1);
+      else if (a === 'l') cur = move(cur, -1, 0);
+      else if (a === 'r') cur = move(cur, 1, 0);
+      else if (a === 'rx') cur = rx(cur);
+      else if (a === 'ry') cur = ry(cur);
+      else if (a === 'ro') cur = ro(cur);
+      else if (a === 'ryx') cur = ryx(cur);
+      history.push(a);
+    }
+    paintLog();
+    redraw();
+    checkMatch();
+  }
+
+  function replay() {
+    var v = clone(LEVELS[level].base);
+    history.forEach(function (a) {
+      if (a === 'u') v = move(v, 0, 1);
+      else if (a === 'd') v = move(v, 0, -1);
+      else if (a === 'l') v = move(v, -1, 0);
+      else if (a === 'r') v = move(v, 1, 0);
+      else if (a === 'rx') v = rx(v);
+      else if (a === 'ry') v = ry(v);
+      else if (a === 'ro') v = ro(v);
+      else if (a === 'ryx') v = ryx(v);
+    });
+    return v;
+  }
+
+  var ACTION_LABEL = { u: '위로 1칸 이동', d: '아래로 1칸 이동', l: '왼쪽으로 1칸 이동', r: '오른쪽으로 1칸 이동',
+    rx: 'x축 대칭이동', ry: 'y축 대칭이동', ro: '원점 대칭이동', ryx: 'y=x 대칭이동' };
+
+  function paintLog() {
+    var ul = document.getElementById('p5log');
+    if (!ul) return;
+    ul.innerHTML = history.length
+      ? history.map(function (a, i) { return '<li>' + (i + 1) + '. ' + ACTION_LABEL[a] + '</li>'; }).join('')
+      : '<li style="border-left-color:var(--rule);background:transparent;color:var(--ink-soft)">아직 실행한 동작이 없어요.</li>';
+  }
+
+  function redraw() {
+    plane.clearDyn();
+    plane.polygon(target, { color: 'var(--ink-soft)', dash: true, fillOpacity: 0, width: 2 });
+    plane.polygon(cur, { color: 'var(--plane-2)', fill: 'var(--plane-2)', fillOpacity: .28, width: 2.4 });
+  }
+
+  function checkMatch() {
+    var tag = document.getElementById('p5match');
+    var ok = matches(cur, target);
+    tag.textContent = ok ? '일치!' : '불일치';
+    tag.classList.toggle('hit', ok);
+    if (ok && !cleared) {
+      cleared = true;
+      App.beepGood();
+      App.log({
+        screen: '화면5-종합미션', item: '미션' + (level + 1), answer: history.join('>'),
+        correct: true, attempt: history.length
+      });
+      var box = document.getElementById('p5clearBox');
+      box.innerHTML = '<div class="fb fb--good">성공! ' + history.length + '번의 동작으로 목표 도형과 겹쳤어요.</div>' +
+        '<div class="btn-row"><button class="btn btn--go" id="p5next">' +
+        (level < LEVELS.length - 1 ? '다음 미션 →' : '정리 화면으로 →') + '</button></div>';
+      document.getElementById('p5next').addEventListener('click', function () {
+        level++;
+        if (level < LEVELS.length) startLevel();
+        else { App.unlock(6); App.go(6); }
+      });
+    }
+  }
+
+  function unmount() {}
+
+  return { mount: mount, unmount: unmount };
+})();
+</script>
+  <script>
+
+
+Screens[6] = (function () {
+
+  function mount(root) {
+    root.innerHTML =
+      '<h2 class="s6title">오늘 탐구한 내용을 정리해 볼까요?</h2>' +
+      '<div class="s6wrap">' +
+      '  <div class="tbox">' +
+      '    <h3>1. 평행이동</h3>' +
+      '    <p>점 P(x, y)를 x축 방향으로 a, y축 방향으로 b만큼 평행이동하면 점과 그래프가 어떻게 바뀌는지, 내 말로 설명해 보세요.</p>' +
+      '    <textarea id="s6a" placeholder="예) 점의 x좌표에 a를, y좌표에 b를 더하면 이동한 점이 된다. 그래프는 통째로 같은 방향과 거리만큼 밀려서..."></textarea>' +
+      '  </div>' +
+      '  <div class="tbox">' +
+      '    <h3>2. 대칭이동</h3>' +
+      '    <p>x축, y축, 원점, 직선 y=x에 대한 대칭이동에서 좌표가 각각 어떻게 바뀌는지 정리해 보세요.</p>' +
+      '    <textarea id="s6b" placeholder="예) x축 대칭은 y의 부호만 바뀌고, y축 대칭은 x의 부호만 바뀌고..."></textarea>' +
+      '  </div>' +
+      '  <div class="tbox">' +
+      '    <h3>3. 종합 미션에서 깨달은 점</h3>' +
+      '    <p>평행이동과 대칭이동을 함께 사용할 때, 순서를 바꾸면 결과가 달라질 수 있다는 것을 어떤 상황에서 확인했나요?</p>' +
+      '    <textarea id="s6c" placeholder="예) 대칭이동을 먼저 하고 평행이동을 하는 것과, 순서를 반대로 하는 것이 다른 결과를 만드는 걸 미션 3에서 확인했다..."></textarea>' +
+      '  </div>' +
+      '  <div class="btn-row"><button class="btn btn--go" id="s6submit" style="max-width:260px;margin:0 auto">제출하기</button></div>' +
+      '  <div class="summary-fb" id="s6fb"></div>' +
+      '</div>';
+
+    document.getElementById('s6submit').addEventListener('click', submit);
+  }
+
+  function submit() {
+    var a = document.getElementById('s6a').value.trim();
+    var b = document.getElementById('s6b').value.trim();
+    var c = document.getElementById('s6c').value.trim();
+
+    if (!a || !b || !c) {
+      UI.shake(document.querySelector('.s6wrap'));
+      document.getElementById('s6fb').innerHTML = '<div class="fb fb--bad" style="text-align:left">세 칸을 모두 채워 주세요.</div>';
+      return;
+    }
+
+    App.log({ screen: '화면6-정리', item: '평행이동 정리', answer: a, correct: true, attempt: 1 });
+    App.log({ screen: '화면6-정리', item: '대칭이동 정리', answer: b, correct: true, attempt: 1 });
+    App.log({ screen: '화면6-정리', item: '종합 미션 깨달은 점', answer: c, correct: true, attempt: 1 });
+
+    App.beepGood();
+    ['s6a', 's6b', 's6c'].forEach(function (id) { document.getElementById(id).disabled = true; });
+    document.getElementById('s6submit').disabled = true;
+    document.getElementById('s6fb').innerHTML =
+      '<div class="fb fb--good" style="text-align:left">제출 완료! 오늘의 탐구가 모두 기록되었습니다. 수고했어요. 👏</div>';
+  }
+
+  function unmount() {}
+
+  return { mount: mount, unmount: unmount };
+})();
+</script>
+  <script>
+ 
+App.boot();
+</script>
+
+</body>
+</html>
