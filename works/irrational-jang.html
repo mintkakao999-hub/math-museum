@@ -982,7 +982,8 @@
     }
   </script>
 <script id="kick-launcher">
-/* 전시용 실행 스크립트: 주소 끝이 #kick 일 때만 동작한다. (그 외에는 아무 일도 하지 않음) */
+/* 전시용 실행 스크립트: 주소 끝이 #kick 일 때만 동작한다. (그 외에는 아무 일도 하지 않음)
+   #kick = 실습 화면(집중 모드): 안내 한 줄 + 수직선 보드(돋보기) + ＋/− 확대만 남긴다. 나머지는 CSS로만 숨긴다. */
 (function(){
   if (location.hash !== "#kick") return;
   try {
@@ -996,21 +997,58 @@
     Object.assign(tris[2], { logicX:0, base:1, h:1, root:false, flipped:true,  showArc:true, prog:1 }); // 중심 −1, 빗변 √2
     qi = 8; renderQuiz();
     const target = ((4 - Math.sqrt(13)) + (Math.SQRT2 - 1)) / 2;
-    let km = null;
+    let km = null, foot = null;
     const lens = () => { km = mouse = { x: view.W / 2, y: view.groundY + 5 }; };
+    /* ---- 집중 모드 공통: 안내 한 줄 + 맨 아래 "전체 활동지 보기" ---- */
+    function kickFrame(s1,s2,css){
+      var d=document, st=d.createElement('style'); st.id='kick-focus-style'; st.textContent=css;
+      (d.head||d.documentElement).appendChild(st);
+      d.documentElement.classList.add('kick-focus');
+      var bar=d.createElement('p'); bar.id='kick-bar';
+      [s1,s2].forEach(function(t,i){ var sp=d.createElement('span'); sp.textContent=t; if(i) bar.appendChild(d.createTextNode(' ')); bar.appendChild(sp); });
+      d.body.insertBefore(bar,d.body.firstChild);
+      var foot=d.createElement('div'); foot.id='kick-foot';
+      var a=d.createElement('a'); a.textContent='전체 활동지 보기'; a.href=location.href.split('#')[0];
+      a.addEventListener('click',function(e){
+        /* 해시만 떼면 새로 읽지 않으므로, 주소를 바꾼 뒤 실제로 다시 불러온다 */
+        e.preventDefault();
+        var u=location.href.split('#')[0];
+        try{ history.replaceState(null,'',u); location.reload(); }
+        catch(err){ try{ location.replace(u+(u.indexOf('?')<0?'?':'&')+'full=1'); }catch(e2){} }
+      });
+      foot.appendChild(a); d.body.appendChild(foot);
+      return foot;
+    }
+    try {
+      foot = kickFrame('＋ 확대를 눌러 보세요.', '어느 수가 더 큰가요?', "html.kick-focus,html.kick-focus body{height:100%;overflow:hidden!important;overscroll-behavior:none} html.kick-focus{padding:0!important} html.kick-focus body{margin:0!important;padding:0!important} #kick-bar{margin:0;padding:10px 12px 8px;text-align:center;font-weight:700;font-size:clamp(19px,2.5vw,30px);line-height:1.3;letter-spacing:-.01em} #kick-bar span{display:inline-block} #kick-foot{position:fixed;left:0;right:0;bottom:0;height:26px;line-height:26px;text-align:center;font-size:12px;z-index:5} #kick-foot a{color:inherit;opacity:.7;text-decoration:underline;padding:4px 10px}  html.kick-focus body>*:not(main):not(#kick-bar):not(#kick-foot), html.kick-focus main>*:not(#app), html.kick-focus #app>*:not(.workspace), html.kick-focus .workspace>*:not(.board), html.kick-focus .board>*:not(.toolbar):not(#board), html.kick-focus .toolbar>*:not(.kick-keep){display:none!important} html.kick-focus main{max-width:none;margin:0;padding:0 8px} html.kick-focus #app{display:block!important} html.kick-focus .workspace{display:block} html.kick-focus .board{padding:0;border:0;box-shadow:none;background:transparent;border-radius:0} html.kick-focus .toolbar{justify-content:center;gap:14px;margin:0 0 8px} html.kick-focus .toolbar .kick-keep{font-size:22px;font-weight:700;padding:12px 26px;min-width:132px;min-height:56px;justify-content:center;border-radius:14px;touch-action:manipulation} html.kick-focus .toolbar .kick-plus{background:#7c3aed;border-color:#7c3aed;color:#fff;min-width:180px;box-shadow:0 4px 14px rgba(124,58,237,.35)} /* 집중 모드에서는 수직선 보드를 고정한다: 조작은 ＋/− 확대뿐 (돋보기는 두 점 위에 올려 둔 채) */ html.kick-focus #board{pointer-events:none;cursor:default!important} #kick-bar{color:var(--ink,#111827)} #kick-foot{color:var(--muted,#6b7280)} @media (max-width:480px){ html.kick-focus .toolbar .kick-keep{min-width:120px} html.kick-focus .toolbar .kick-plus{min-width:170px} }");
+      document.querySelectorAll('.board .toolbar button').forEach(b => {
+        const t = b.textContent;
+        if (t.indexOf('확대') >= 0) b.classList.add('kick-keep', 'kick-plus');
+        else if (t.indexOf('축소') >= 0) b.classList.add('kick-keep');
+      });
+    } catch (e) { if (window.console) console.warn('kick-focus', e); }
+    /* 보드를 남은 화면 높이에 꽉 차게 맞춘다 (스크롤 없음). 폭은 페이지의 resizeCanvas 가 맞춘다 */
+    const fit = () => {
+      try {
+        if (!foot) return;
+        resizeCanvas(false);
+        const top = canvas.getBoundingClientRect().top + (window.pageYOffset || 0);
+        const H = Math.max(180, Math.floor(window.innerHeight - top - foot.offsetHeight - 8));
+        view.H = H; view.groundY = Math.round(H * 0.62);
+        canvas.style.height = H + 'px'; canvas.height = Math.round(H * view.dpr);
+        window.scrollTo(0, 0);
+      } catch (e) {}
+    };
+    fit();
     /* 두 점이 화면 한가운데 오게 하고(＋ 확대를 눌러도 가운데 유지), 그 위에 돋보기를 올려 둔다 */
     view.zoom = Math.max(90, Math.min(115, view.W / 7.5));
     view.originX = view.W / 2 - target * view.zoom;
     magOn = true; updateMagBtn(); lens();
     refreshPanels(); draw();
-    window.addEventListener('resize', () => { try { if (magOn && mouse === km){ lens(); draw(); } } catch (e) {} });
-    const go = () => {
-      try {
-        const b = document.querySelector('.board'), tb = document.querySelector('.topbar');
-        window.scrollTo(0, Math.max(0, b.getBoundingClientRect().top + window.pageYOffset - (tb ? tb.offsetHeight : 0) - 8));
-      } catch (e) {}
-    };
-    go(); setTimeout(go, 350);
+    const refit = () => { try { fit(); if (magOn){ lens(); } draw(); } catch (e) {} };
+    window.addEventListener('resize', refit);
+    setTimeout(refit, 350); setTimeout(refit, 1500);
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(refit);
   } catch (e) { if (window.console) console.warn('kick-launcher', e); }
 })();
 </script>

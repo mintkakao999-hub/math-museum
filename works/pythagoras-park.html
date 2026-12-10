@@ -1059,23 +1059,73 @@ go(0);
 })();
 </script>
 <script id="kick-launcher">
-/* 전시용: 주소 끝이 #kick 일 때만 4단계 퍼즐을 열고 '정답 보기'를 한 번 재생한다. 그 외에는 아무 일도 하지 않는다. */
+/* 전시용 실습 화면: 주소 끝이 #kick 일 때만 퍼즐 1 한 장면(조각 끌기)만 남긴다. 그 외에는 아무 일도 하지 않는다. 서버로 보내는 것 없음. */
 (function(){
   if(location.hash!=="#kick")return;
   try{
-    var run=function(){
-      try{
-        var chip=document.querySelector('#chips .chip[data-i="3"]');
-        var svg=document.getElementById('svgPz'),solve=document.getElementById('btnSolve');
-        if(!chip||!svg||!solve)return;
-        chip.click();
-        var stage=svg.closest('.stage')||svg;
-        var center=function(){try{stage.scrollIntoView({block:'center',behavior:'auto'})}catch(e){}};
-        setTimeout(center,60);
-        setTimeout(function(){try{center();solve.click()}catch(e){}},1300);
-      }catch(e){}
+    var D=document;
+    var mount=function(css,guideHtml){
+      var st=D.createElement('style');st.id='kick-focus-style';st.textContent=css;(D.head||D.body).appendChild(st);
+      D.documentElement.classList.add('kf');
+      var g=D.createElement('p');g.id='kf-guide';g.innerHTML=guideHtml;D.body.insertBefore(g,D.body.firstChild);
+      var a=D.createElement('a');a.id='kf-full';a.textContent='전체 활동지 보기';a.href=location.href.split('#')[0];
+      a.addEventListener('click',function(e){
+        try{
+          e.preventDefault();
+          try{history.replaceState(null,'',location.href.split('#')[0])}catch(_){location.hash=''}
+          location.reload();
+        }catch(_){}
+      });
+      D.body.appendChild(a);
     };
-    if(document.readyState==='complete')setTimeout(run,0);else window.addEventListener('load',run,{once:true});
+    var BASE=''
+      +'html.kf{--kfh:100vh}'
+      +'@supports (height:100dvh){html.kf{--kfh:100dvh}}'
+      +'html.kf body{box-sizing:border-box;margin:0;min-height:var(--kfh);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:8px 8px 4px;overflow-x:hidden}'
+      +'html.kf #kf-guide{margin:0;max-width:none;text-align:center;font-size:min(5.6vw,34px);line-height:1.25;color:var(--ink)}'
+      +'html.kf #kf-guide span{display:inline-block}'
+      +'html.kf #kf-full{font-size:13px;line-height:1.2;color:var(--muted);text-decoration:underline;padding:5px 12px}'
+      +'html.kf .wrap{display:block;max-width:none;margin:0;padding:0;width:100%}';
+
+    var chip=D.querySelector('#chips .chip[data-i="3"]');
+    var svg=D.getElementById('svgPz'),solve=D.getElementById('btnSolve'),reset=D.getElementById('btnReset'),status=D.getElementById('pzStatus');
+    if(!chip||!svg||!solve||!reset||!status)return;
+    var sec=svg.closest('.step'),bench=svg.closest('.bench');
+    if(!sec||!bench)return;
+    sec.setAttribute('data-kf','');
+    status.parentNode.setAttribute('data-kf','');
+    solve.parentNode.setAttribute('data-kf','');
+    mount(BASE
+      +'html.kf #kf-guide{font-family:var(--display)}'
+      +'html.kf .wrap>:not([data-kf]){display:none!important}'
+      +'html.kf .step[data-kf]{display:block!important;border:0;background:none;padding:0}'
+      +'html.kf .step[data-kf]>:not(.bench){display:none!important}'
+      +'html.kf .bench{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}'
+      +'html.kf .stage{flex:none;width:min(calc(100vw - 16px),calc((var(--kfh) - 200px)*.93))}'
+      +'html.kf .side{align-items:center;gap:8px}'
+      +'html.kf .side>:not([data-kf]){display:none!important}'
+      +'html.kf .meter{display:none}'
+      +'html.kf .status{text-align:center}'
+      +'html.kf .side .btns{justify-content:center;gap:10px}'
+      +'html.kf .side button{font-size:17px;padding:10px 20px;min-height:46px}'
+      +'@media (orientation:landscape){'
+      +'html.kf .bench{flex-direction:row;gap:28px}'
+      +'html.kf .stage{width:min(calc(100vw - 300px),calc((var(--kfh) - 104px)*.93))}'
+      +'html.kf .side{width:230px;gap:14px}'
+      +'html.kf .side .btns{flex-direction:column;align-items:stretch;width:100%}'
+      +'}',
+      '조각을 끌어 큰 정사각형을 채워 보세요');
+    chip.click();
+    try{window.scrollTo(0,0)}catch(e){}
+    /* 퍼즐 1은 회전이 필요 없다: 두 번 누르기로 조각이 돌아가 버리는 것을 막는다 */
+    svg.addEventListener('dblclick',function(e){e.stopPropagation();e.preventDefault()},true);
+    /* 자동 시연: 한 번 채웠다가 제자리로. 화면을 건드리면 그 자리에서 멈춘다 */
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var stop=false,halt=function(e){if(!e||e.isTrusted!==false)stop=true};
+    D.addEventListener('pointerdown',halt,true);
+    D.addEventListener('keydown',halt,true);
+    setTimeout(function(){try{if(!stop)solve.click()}catch(e){}},1000);
+    setTimeout(function(){try{if(!stop)reset.click()}catch(e){}},3600);
   }catch(e){}
 })();
 </script>

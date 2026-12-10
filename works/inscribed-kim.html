@@ -532,51 +532,93 @@ selectTab('p1');
 </script>
 
 <script id="kick-launcher">
-/* 전시용: 주소 끝이 #kick 일 때만 활동 2를 점 5개로 펼치고 P 하나를 한 번 움직여 보인다. 그 외에는 아무 일도 하지 않는다. */
+/* 전시용 실습 화면: 주소 끝이 #kick 일 때만 활동 2 한 장면(주황 점 P 끌기)만 남긴다. 그 외에는 아무 일도 하지 않는다. 서버로 보내는 것 없음. */
 (function(){
   if(location.hash!=="#kick")return;
   try{
-    var run=function(){
-      try{
-        var svg=document.getElementById('b2'),add=document.getElementById('add2'),sec=document.getElementById('s2');
-        if(!svg||!add||!sec)return;
-        var h=function(k){return svg.querySelector('[data-pt="'+k+'"]')};
-        var now=function(k){var e=h(k);return e?+e.getAttribute('aria-valuenow'):NaN};
-        var key=function(k,dir,big){var e=h(k);if(e)e.dispatchEvent(new KeyboardEvent('keydown',{key:dir>0?'ArrowRight':'ArrowLeft',shiftKey:!!big,bubbles:true,cancelable:true}))};
-        var moveTo=function(k,target){
-          for(var i=0;i<80;i++){
-            var d=((target-now(k)+540)%360)-180;
-            if(isNaN(d)||Math.abs(d)<2)break;
-            key(k,d,Math.abs(d)>=10);
-          }
-        };
-        for(var n=0;n<4&&!h('P4');n++)add.click();
-        var T=[35,70,105,140,165];
-        for(var i=4;i>=0;i--)moveTo('P'+i,T[i]);
-        var place=function(){try{
-          var fig=svg.closest('.act')||sec,r=fig.getBoundingClientRect(),vh=window.innerHeight;
-          var top=r.height+70<=vh?r.top-(vh-r.height)/2:r.top-56;
-          window.scrollTo(0,Math.max(0,window.pageYOffset+top));
-        }catch(e){}};
-        place();setTimeout(place,250);
-        if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-        var stop=false,halt=function(){stop=true};
-        svg.addEventListener('pointerdown',halt,{once:true,capture:true});
-        window.addEventListener('keydown',function(e){if(e.isTrusted)halt()},{capture:true});
-        var path=[],a;
-        for(a=35;a>=12;a-=2)path.push(-1);
-        for(a=12;a<=58;a+=2)path.push(1);
-        for(a=58;a>36;a-=2)path.push(-1);
-        var ix=0;
-        var tick=function(){
-          if(stop||ix>=path.length)return;
-          try{key('P0',path[ix++],false)}catch(e){return}
-          setTimeout(tick,45);
-        };
-        setTimeout(tick,1100);
-      }catch(e){}
+    var D=document;
+    var mount=function(css,guideHtml){
+      var st=D.createElement('style');st.id='kick-focus-style';st.textContent=css;(D.head||D.body).appendChild(st);
+      D.documentElement.classList.add('kf');
+      var g=D.createElement('p');g.id='kf-guide';g.innerHTML=guideHtml;D.body.insertBefore(g,D.body.firstChild);
+      var a=D.createElement('a');a.id='kf-full';a.textContent='전체 활동지 보기';a.href=location.href.split('#')[0];
+      a.addEventListener('click',function(e){
+        try{
+          e.preventDefault();
+          try{history.replaceState(null,'',location.href.split('#')[0])}catch(_){location.hash=''}
+          location.reload();
+        }catch(_){}
+      });
+      D.body.appendChild(a);
     };
-    if(document.readyState==='complete')setTimeout(run,0);else window.addEventListener('load',run,{once:true});
+    var BASE=''
+      +'html.kf{--kfh:100vh}'
+      +'@supports (height:100dvh){html.kf{--kfh:100dvh}}'
+      +'html.kf body{box-sizing:border-box;margin:0;min-height:var(--kfh);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:8px 8px 4px;overflow-x:hidden}'
+      +'html.kf #kf-guide{margin:0;max-width:none;text-align:center;font-size:min(5.6vw,34px);line-height:1.25;color:var(--ink)}'
+      +'html.kf #kf-guide span{display:inline-block}'
+      +'html.kf #kf-full{font-size:13px;line-height:1.2;color:var(--muted);text-decoration:underline;padding:5px 12px}'
+      +'html.kf .wrap{display:block;max-width:none;margin:0;padding:0;width:100%}';
+
+    var svg=D.getElementById('b2'),add=D.getElementById('add2'),sec=D.getElementById('s2'),chips=D.getElementById('r2');
+    if(!svg||!add||!sec||!chips)return;
+    mount(BASE
+      +'html.kf #kf-guide{font-family:var(--f-disp);font-weight:700}'
+      +'html.kf .wrap>:not(#s2){display:none!important}'
+      +'html.kf #s2{display:block;border:0;padding:0}'
+      +'html.kf #s2>:not(.act){display:none!important}'
+      +'html.kf #s2 .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}'
+      +'html.kf #s2 .fig{box-sizing:border-box;flex:none;padding:4px;width:min(calc(100vw - 16px),calc(var(--kfh) - 290px))}'
+      +'html.kf #s2 .fig .hint{display:none!important}'
+      +'html.kf #s2 .side>:not(#r2){display:none!important}'
+      +'html.kf #r2{justify-content:center}'
+      +'html.kf #r2 .chip{font-size:1.1rem;white-space:nowrap}'
+      +'html.kf #b2 .handle:not(.p){pointer-events:none;cursor:default}'
+      +'html.kf #b2 .handle:not(.p) .knob{fill:var(--ink);r:5px}'
+      +'html.kf #b2 .handle.p .knob{fill:var(--insc);stroke:var(--card);stroke-width:2.5;r:9px}'
+      +'html.kf #b2 .handle.p .hit{r:24px}'
+      +'@media (orientation:landscape){'
+      +'html.kf #s2 .act{flex-direction:row;gap:32px}'
+      +'html.kf #s2 .fig{width:min(calc(100vw - 320px),calc(var(--kfh) - 104px))}'
+      +'html.kf #r2{flex-direction:column;align-items:flex-start;gap:12px}'
+      +'html.kf #r2 .chip{font-size:1.6rem;padding:6px 16px}'
+      +'}',
+      '<span>주황 점 P를 끌어 보세요.</span> <span>원주각이 변하나요?</span>');
+    try{svg.setAttribute('viewBox','16 16 328 328')}catch(e){}
+    var h=function(k){return svg.querySelector('[data-pt="'+k+'"]')};
+    var now=function(k){var e=h(k);return e?+e.getAttribute('aria-valuenow'):NaN};
+    var key=function(k,dir,big){var e=h(k);if(e)e.dispatchEvent(new KeyboardEvent('keydown',{key:dir>0?'ArrowRight':'ArrowLeft',shiftKey:!!big,bubbles:true,cancelable:true}))};
+    var moveTo=function(k,target){
+      for(var i=0;i<80;i++){
+        var d=((target-now(k)+540)%360)-180;
+        if(isNaN(d)||Math.abs(d)<2)break;
+        key(k,d,Math.abs(d)>=10);
+      }
+    };
+    for(var n=0;n<4&&!h('P4');n++)add.click();
+    var T=[35,70,105,140,165];
+    for(var i=4;i>=0;i--)moveTo('P'+i,T[i]);
+    try{window.scrollTo(0,0)}catch(e){}
+    /* 이 화면의 조작은 P 끌기 하나: 사람이 누른 키로 A, B가 움직이지 않게 한다 */
+    svg.addEventListener('keydown',function(e){
+      try{var t=e.isTrusted&&e.target.closest&&e.target.closest('[data-pt]');if(t&&t.getAttribute('data-pt').charAt(0)!=='P')e.stopPropagation()}catch(_){}
+    },true);
+    /* 자동 시연: P1 하나가 한 번 오갔다 돌아온다. 화면을 건드리면 멈춘다 */
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var stop=false,halt=function(){stop=true};
+    D.addEventListener('pointerdown',halt,true);
+    window.addEventListener('keydown',function(e){if(e.isTrusted)halt()},true);
+    var path=[],a;
+    for(a=35;a>=12;a-=2)path.push(-1);
+    for(a=12;a<=58;a+=2)path.push(1);
+    for(a=58;a>36;a-=2)path.push(-1);
+    var ix=0;
+    var tick=function(){
+      if(stop||ix>=path.length)return;
+      try{key('P0',path[ix++],false)}catch(e){return}
+      setTimeout(tick,45);
+    };
+    setTimeout(tick,1100);
   }catch(e){}
 })();
 </script>

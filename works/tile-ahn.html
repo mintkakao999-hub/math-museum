@@ -932,4 +932,39 @@ go(1);
   }catch(e){}
 })();
 </script>
+<script id="kick-focus">
+(function(){
+  if(location.hash!=="#kick")return;
+  try{
+
+    var fullLink=function(){var url=location.href.split("#")[0],a=document.createElement("a");a.id="kick-full";a.textContent="전체 활동지 보기";a.href=url;
+      a.addEventListener("click",function(e){try{e.preventDefault();history.replaceState(null,"",url);location.reload();}catch(x){location.href=url;}});return a;};
+
+    var st=document.createElement("style");st.id="kick-focus-style";
+    st.textContent="html.kick,html.kick body{height:100%;overflow:hidden;margin:0}html.kick body>.wrap{display:none}#kick-shell{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 12px 4px;box-sizing:border-box;z-index:50}#kick-tip{flex:none;margin:0;text-align:center;font-weight:800;line-height:1.25;font-size:clamp(19px,3vw,32px);word-break:keep-all}#kick-full{flex:none;font-size:13px;padding:3px 10px;color:#5a6472;text-decoration:underline}"+
+      "#kick-shell .card{flex:1;min-height:0;width:min(100%,1000px);display:flex;flex-direction:column;gap:8px;margin:0;box-sizing:border-box}"+
+      "#kick-shell .card>.task,#kick-shell #foldChips{display:none}"+
+      "#kick-shell .counter,#kick-shell .foldrow,#kick-shell #fMsg{flex:none}"+
+      "#kick-shell .counter{justify-content:center}"+
+      "#kick-shell .stage.fold{flex:1;min-height:0;aspect-ratio:auto;width:100%}"+
+      "#kick-shell .stage.fold canvas{position:absolute;left:-25%;top:-25%;width:150%;height:150%}"+"@media (max-aspect-ratio:1/1){#kick-shell .stage.fold canvas{left:-4%;top:-4%;width:108%;height:108%}}"+
+      "#kick-shell #fMsg{font-size:clamp(15px,2vw,20px);font-weight:700}"+
+      "#kick-shell .foldrow input{height:40px}";
+    document.head.appendChild(st);
+    var build=function(){
+      try{
+        var cv=document.getElementById("cvFold");if(!cv)return;
+        var card=cv.closest(".card");if(!card)return;
+        var sh=document.createElement("div");sh.id="kick-shell";
+        var tip=document.createElement("p");tip.id="kick-tip";tip.textContent="‘접기’를 끝까지 밀어 보세요. 6장이면 어떻게 되나요?";
+        sh.appendChild(tip);sh.appendChild(card);sh.appendChild(fullLink());
+        document.body.appendChild(sh);document.documentElement.classList.add("kick");
+        window.scrollTo(0,0);
+      }catch(e){}
+    };
+    if(document.readyState==="complete")setTimeout(build,350);
+    else window.addEventListener("load",function(){setTimeout(build,350);});
+  }catch(e){}
+})();
+</script>
 </body></html>

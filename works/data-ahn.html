@@ -825,7 +825,7 @@ renderChartTypes();
         var redraw=function(){try{drawChart(false);}catch(e){}};
         $("gSel").addEventListener("change",redraw);
         $("optTrend").addEventListener("change",redraw);
-        show();setTimeout(show,400);
+        show();setTimeout(show,400);if(window.__kickFocus)window.__kickFocus();
       }catch(e){}
     };
     var start=function(){
@@ -843,4 +843,43 @@ renderChartTypes();
 })();
 </script>
 
+<script id="kick-focus">
+(function(){
+  if(location.hash!=="#kick")return;
+  try{
+
+    var fullLink=function(){var url=location.href.split("#")[0],a=document.createElement("a");a.id="kick-full";a.textContent="전체 활동지 보기";a.href=url;
+      a.addEventListener("click",function(e){try{e.preventDefault();history.replaceState(null,"",url);location.reload();}catch(x){location.href=url;}});return a;};
+
+    var st=document.createElement("style");st.id="kick-focus-style";
+    st.textContent="html.kick,html.kick body{height:100%;overflow:hidden;margin:0}html.kick body>.wrap{display:none}#kick-shell{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 12px 4px;box-sizing:border-box;z-index:50}#kick-tip{flex:none;margin:0;text-align:center;font-weight:800;line-height:1.25;font-size:clamp(19px,3vw,32px);word-break:keep-all}#kick-full{flex:none;font-size:13px;padding:3px 10px;color:#5a6472;text-decoration:underline}"+
+      "#kick-shell{background:var(--bg,#f6f5f1)}"+
+      "#kick-tog{flex:none;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}"+
+      "#kick-tog button{font:inherit;font-size:clamp(16px,2vw,20px);font-weight:800;padding:12px 22px;min-height:52px;border-radius:12px;border:2px solid #2b3a55;background:#fff;color:#2b3a55;cursor:pointer}"+
+      "#kick-tog button[aria-pressed=true]{background:#2b3a55;color:#fff}"+
+      "#kick-box{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}"+
+      "#kick-box canvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}";
+    document.head.appendChild(st);
+    window.__kickFocus=function(){
+      try{
+        if(document.getElementById("kick-shell"))return;
+        var cv=document.getElementById("chart"),g=document.getElementById("gSel");if(!cv||!g)return;
+        var sh=document.createElement("div");sh.id="kick-shell";
+        var tip=document.createElement("p");tip.id="kick-tip";tip.textContent="‘학년별로 보기’를 눌러 보세요. 추세선이 어떻게 바뀌나요?";
+        var tog=document.createElement("div");tog.id="kick-tog";
+        var box=document.createElement("div");box.id="kick-box";
+        var mk=function(label,val){var b=document.createElement("button");b.type="button";b.textContent=label;b.dataset.v=val;
+          b.addEventListener("click",function(){try{g.value=val;drawChart(false);
+            Array.prototype.forEach.call(tog.children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});}catch(e){}});
+          tog.appendChild(b);return b;};
+        var all=mk("전체로 보기","");mk("학년별로 보기","학년");
+        sh.appendChild(tip);sh.appendChild(tog);sh.appendChild(box);sh.appendChild(fullLink());
+        box.appendChild(cv);
+        document.body.appendChild(sh);document.documentElement.classList.add("kick");
+        all.click();window.scrollTo(0,0);
+      }catch(e){}
+    };
+  }catch(e){}
+})();
+</script>
 </body></html>
