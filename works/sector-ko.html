@@ -522,4 +522,26 @@ details p{margin-top:6px;color:var(--muted)}
 })();
 </script>
 
+<script id="kick-launcher">
+(function(){
+  if(location.hash!=="#kick")return;
+  try{
+    var go=function(){
+      try{
+        var n=document.getElementById("n"),play=document.getElementById("play"),cv=document.getElementById("cv");
+        if(!n||!play||!cv)return;
+        n.value=60;
+        n.dispatchEvent(new Event("input",{bubbles:true}));
+        var top=cv.getBoundingClientRect().top+window.pageYOffset;
+        var tb=play.getBoundingClientRect().bottom+window.pageYOffset;
+        var vh=window.innerHeight,y=(tb-top+24<=vh)?top-(vh-(tb-top))/2:top-12;
+        window.scrollTo(0,Math.max(0,y));
+        setTimeout(function(){try{play.click();}catch(e){}},700);
+      }catch(e){}
+    };
+    if(document.readyState==="complete")setTimeout(go,150);
+    else window.addEventListener("load",function(){setTimeout(go,150);});
+  }catch(e){}
+})();
+</script>
 </body></html>

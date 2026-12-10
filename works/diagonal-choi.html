@@ -570,5 +570,30 @@ function enter(i){
 }
 enter(0);
 </script>
+<script id="kick-launcher">
+(function(){
+  if(location.hash!=="#kick")return;
+  try{
+    var go=function(){
+      try{
+        st.unlocked=3;
+        st.n=6;
+        enter(2);
+        for(var i=0;i<st.n;i++)for(var j=i+1;j<st.n;j++)if(!adj(i,j))st.lines.add(key(i,j));
+        st.s3.rows[st.n]=st.lines.size;
+        table3();check3();render();
+        var card=document.querySelector(".stage"),b=document.getElementById("board");
+        if(card&&b&&b.getBoundingClientRect().bottom>window.innerHeight-90){
+          var y=card.getBoundingClientRect().top+window.pageYOffset-6;
+          window.scrollTo(0,Math.max(0,y));
+        }
+        setTimeout(function(){try{countAnim();}catch(e){}},800);
+      }catch(e){}
+    };
+    if(document.readyState==="complete")setTimeout(go,150);
+    else window.addEventListener("load",function(){setTimeout(go,150);});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>

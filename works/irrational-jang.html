@@ -981,5 +981,38 @@
       $('quiz-body').innerHTML = html;
     }
   </script>
+<script id="kick-launcher">
+/* 전시용 실행 스크립트: 주소 끝이 #kick 일 때만 동작한다. (그 외에는 아무 일도 하지 않음) */
+(function(){
+  if (location.hash !== "#kick") return;
+  try {
+    /* 체험 값으로 입장 (서버로는 아무것도 보내지 않음) */
+    $('studentId').value = '체험'; $('studentName').value = '체험';
+    startActivity();
+    $('student-badge').textContent = '체험 모드';
+    switchPage(2);
+    /* 퀴즈 9번: 4 − √13 과 √2 − 1 (차이 약 0.02) 을 두 직각삼각형으로 이미 작도해 둔다 */
+    Object.assign(tris[1], { logicX:1, base:3, h:2, root:false, flipped:false, showArc:true, prog:1 }); // 중심 4, 빗변 √13
+    Object.assign(tris[2], { logicX:0, base:1, h:1, root:false, flipped:true,  showArc:true, prog:1 }); // 중심 −1, 빗변 √2
+    qi = 8; renderQuiz();
+    const target = ((4 - Math.sqrt(13)) + (Math.SQRT2 - 1)) / 2;
+    let km = null;
+    const lens = () => { km = mouse = { x: view.W / 2, y: view.groundY + 5 }; };
+    /* 두 점이 화면 한가운데 오게 하고(＋ 확대를 눌러도 가운데 유지), 그 위에 돋보기를 올려 둔다 */
+    view.zoom = Math.max(90, Math.min(115, view.W / 7.5));
+    view.originX = view.W / 2 - target * view.zoom;
+    magOn = true; updateMagBtn(); lens();
+    refreshPanels(); draw();
+    window.addEventListener('resize', () => { try { if (magOn && mouse === km){ lens(); draw(); } } catch (e) {} });
+    const go = () => {
+      try {
+        const b = document.querySelector('.board'), tb = document.querySelector('.topbar');
+        window.scrollTo(0, Math.max(0, b.getBoundingClientRect().top + window.pageYOffset - (tb ? tb.offsetHeight : 0) - 8));
+      } catch (e) {}
+    };
+    go(); setTimeout(go, 350);
+  } catch (e) { if (window.console) console.warn('kick-launcher', e); }
+})();
+</script>
 </body>
 </html>

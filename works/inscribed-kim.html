@@ -531,4 +531,53 @@ selectTab('p1');
 })();
 </script>
 
+<script id="kick-launcher">
+/* 전시용: 주소 끝이 #kick 일 때만 활동 2를 점 5개로 펼치고 P 하나를 한 번 움직여 보인다. 그 외에는 아무 일도 하지 않는다. */
+(function(){
+  if(location.hash!=="#kick")return;
+  try{
+    var run=function(){
+      try{
+        var svg=document.getElementById('b2'),add=document.getElementById('add2'),sec=document.getElementById('s2');
+        if(!svg||!add||!sec)return;
+        var h=function(k){return svg.querySelector('[data-pt="'+k+'"]')};
+        var now=function(k){var e=h(k);return e?+e.getAttribute('aria-valuenow'):NaN};
+        var key=function(k,dir,big){var e=h(k);if(e)e.dispatchEvent(new KeyboardEvent('keydown',{key:dir>0?'ArrowRight':'ArrowLeft',shiftKey:!!big,bubbles:true,cancelable:true}))};
+        var moveTo=function(k,target){
+          for(var i=0;i<80;i++){
+            var d=((target-now(k)+540)%360)-180;
+            if(isNaN(d)||Math.abs(d)<2)break;
+            key(k,d,Math.abs(d)>=10);
+          }
+        };
+        for(var n=0;n<4&&!h('P4');n++)add.click();
+        var T=[35,70,105,140,165];
+        for(var i=4;i>=0;i--)moveTo('P'+i,T[i]);
+        var place=function(){try{
+          var fig=svg.closest('.act')||sec,r=fig.getBoundingClientRect(),vh=window.innerHeight;
+          var top=r.height+70<=vh?r.top-(vh-r.height)/2:r.top-56;
+          window.scrollTo(0,Math.max(0,window.pageYOffset+top));
+        }catch(e){}};
+        place();setTimeout(place,250);
+        if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+        var stop=false,halt=function(){stop=true};
+        svg.addEventListener('pointerdown',halt,{once:true,capture:true});
+        window.addEventListener('keydown',function(e){if(e.isTrusted)halt()},{capture:true});
+        var path=[],a;
+        for(a=35;a>=12;a-=2)path.push(-1);
+        for(a=12;a<=58;a+=2)path.push(1);
+        for(a=58;a>36;a-=2)path.push(-1);
+        var ix=0;
+        var tick=function(){
+          if(stop||ix>=path.length)return;
+          try{key('P0',path[ix++],false)}catch(e){return}
+          setTimeout(tick,45);
+        };
+        setTimeout(tick,1100);
+      }catch(e){}
+    };
+    if(document.readyState==='complete')setTimeout(run,0);else window.addEventListener('load',run,{once:true});
+  }catch(e){}
+})();
+</script>
 </body></html>

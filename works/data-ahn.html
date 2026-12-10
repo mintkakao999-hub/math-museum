@@ -1,0 +1,846 @@
+<!DOCTYPE html><html lang="ko"><head>
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>데이터 탐험대 — 탐색적 자료분석 활동지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&amp;family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF8F1; --card:#FFFFFF; --ink:#22293A; --dim:#6B7385;
+  --amber:#D99114; --amber-soft:#FBF0D8; --blue:#3D6FA8; --blue-soft:#E3ECF6;
+  --orange:#C96F32; --orange-soft:#F8E8DC; --red:#C4554A; --green:#4E8F5F;
+  --line:#E4E0D4; --grid:rgba(61,111,168,.06);
+  --serif:'Gowun Batang',serif; --sans:'IBM Plex Sans KR',sans-serif; --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink); font-family:var(--sans);
+  word-break:keep-all; overflow-wrap:break-word;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:36px 36px; min-height:100vh; padding-bottom:80px;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{padding:34px 0 22px;border-bottom:2px solid var(--ink);margin-bottom:26px}
+header .kicker{font-family:var(--mono);font-size:13px;letter-spacing:.2em;color:var(--amber);margin-bottom:8px}
+header h1{font-family:var(--serif);font-size:clamp(26px,4vw,40px);line-height:1.25}
+header p{color:var(--dim);margin-top:8px;font-size:15px}
+.stepbar{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 26px}
+.stepbar .st{font-family:var(--mono);font-size:12.5px;padding:7px 13px;border:1.5px solid var(--line);border-radius:999px;color:var(--dim);background:var(--card)}
+.stepbar .st.on{border-color:var(--amber);color:var(--amber);font-weight:600}
+.stepbar .st.done{border-color:var(--green);color:var(--green)}
+section.panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:22px;box-shadow:0 2px 0 rgba(34,41,58,.04)}
+.panel h2{font-family:var(--serif);font-size:21px;margin-bottom:4px}
+.panel h2 .n{display:inline-block;font-family:var(--mono);font-size:13px;background:var(--ink);color:#fff;border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:3px}
+.panel .desc{color:var(--dim);font-size:14px;margin-bottom:14px;line-height:1.65}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font-family:var(--sans);cursor:pointer}
+.btn{border:1.5px solid var(--ink);background:var(--ink);color:#fff;border-radius:9px;padding:10px 18px;font-size:14.5px;font-weight:600}
+.btn:hover{opacity:.88}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+.btn.amber{background:var(--amber);border-color:var(--amber)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13.5px;color:var(--ink)}
+.chip.on{border-color:var(--amber);background:var(--amber-soft);font-weight:600}
+input[type=file]{display:none}
+.varlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.varchip{display:flex;align-items:center;gap:7px;border:1.5px solid var(--line);border-radius:10px;padding:7px 11px;background:#fff;font-size:13.5px}
+.varchip .type{font-family:var(--mono);font-size:11px;border-radius:6px;padding:2px 7px;cursor:pointer;user-select:none}
+.type.num{background:var(--blue-soft);color:var(--blue)}
+.type.cat{background:var(--orange-soft);color:var(--orange)}
+.hintline{font-size:13px;color:var(--dim);margin-top:9px}
+.grid2{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.ctrl{display:flex;flex-direction:column;gap:14px}
+.ctrl label{font-size:13px;font-weight:600;color:var(--ink);display:block;margin-bottom:5px}
+.ctrl select,.ctrl input[type=number],.stu input,.stu select{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:9px;font-family:var(--sans);font-size:14px;background:#fff;color:var(--ink)}
+.ctrl select:focus,.ctrl input:focus{outline:2px solid var(--amber);border-color:var(--amber)}
+.charttypes{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.charttypes .chip{text-align:center}
+.optrow{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px}
+.optrow label{font-weight:400;display:flex;align-items:center;gap:5px;margin:0}
+canvas{width:100%;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.nudge{margin-top:12px;border-left:4px solid var(--amber);background:var(--amber-soft);border-radius:0 10px 10px 0;padding:11px 14px;font-size:14px;line-height:1.6;display:none}
+.nudge b{color:var(--amber)}
+.log{display:flex;gap:12px;overflow-x:auto;padding:6px 2px}
+.logitem{flex:0 0 200px;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:8px}
+.logitem img{width:100%;border-radius:6px;border:1px solid var(--line)}
+.logitem .meta{font-size:11.5px;color:var(--dim);margin-top:6px;line-height:1.5;font-family:var(--mono)}
+.lock{position:relative}
+.lock .shade{position:absolute;inset:0;background:rgba(250,248,241,.82);backdrop-filter:blur(2px);border-radius:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;z-index:4;text-align:center;padding:20px}
+.lock .shade .big{font-family:var(--serif);font-size:19px}
+.lock .shade .cnt{font-family:var(--mono);color:var(--amber);font-size:15px}
+.frames{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.frames{grid-template-columns:1fr}}
+.frame label{font-size:13.5px;font-weight:600;display:block;margin-bottom:6px}
+.frame label .lead{color:var(--amber)}
+.frame textarea{width:100%;min-height:88px;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;font-family:var(--sans);font-size:14px;resize:vertical;background:#fff;color:var(--ink);line-height:1.6}
+.frame textarea:focus{outline:2px solid var(--amber);border-color:var(--amber)}
+.aibox{margin-top:14px;border:1.5px dashed var(--blue);border-radius:10px;padding:13px 15px;background:var(--blue-soft);font-size:14px;line-height:1.7;display:none;white-space:pre-wrap}
+.stu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:700px){.stu{grid-template-columns:1fr 1fr}}
+.status{font-size:13.5px;margin-top:10px;font-family:var(--mono)}
+.status.ok{color:var(--green)} .status.err{color:var(--red)}
+footer{margin-top:30px;color:var(--dim);font-size:12px;font-family:var(--mono);text-align:center}
+.tablewrap{max-height:230px;overflow:auto;border:1.5px solid var(--line);border-radius:10px;margin-top:12px;display:none}
+.tablewrap table{border-collapse:collapse;width:100%;font-size:12.5px}
+.tablewrap th,.tablewrap td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.tablewrap th{position:sticky;top:0;background:var(--paper);font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.pickbtn{width:100%;margin-top:7px;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px;font-size:12.5px;color:var(--dim)}
+.pickbtn.on{border-color:var(--amber);background:var(--amber-soft);color:var(--amber);font-weight:700}
+.logitem.picked{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber-soft)}
+.finalrow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 20px}
+@media(max-width:800px){.finalrow{grid-template-columns:1fr}}
+.finalitem{border:2px solid var(--amber);border-radius:12px;background:#fff;padding:10px;position:relative}
+.finalitem img{width:100%;border-radius:8px;border:1px solid var(--line)}
+.finalitem .fbadge{position:absolute;top:-11px;left:12px;background:var(--amber);color:#fff;font-family:var(--mono);font-size:11.5px;border-radius:999px;padding:3px 10px;font-weight:700}
+.finalitem .meta{font-size:12px;color:var(--dim);margin-top:7px;line-height:1.5;font-family:var(--mono)}
+.finalitem .rm{margin-top:7px;width:100%;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px;font-size:12px;color:var(--dim);cursor:pointer}
+.finalitem .rm:hover{border-color:var(--red);color:var(--red)}
+.finalempty{border:2px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--dim);font-size:14px;grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">EXPLORATORY DATA ANALYSIS · 탐구 활동지</div>
+  <h1>데이터 탐험대 — 그려 보기 전까지, 자료는 모른다</h1>
+  <p>그래프를 여러 번 그려 보고, 비교하고, 발견하세요. 탐색 기록이 3개 이상 쌓이면 해석 단계가 열립니다.</p>
+</header>
+
+<div class="stepbar">
+  <span class="st on" id="sb1">1 자료 준비</span>
+  <span class="st" id="sb2">2 변수 이해</span>
+  <span class="st" id="sb3">3 그래프 탐색</span>
+  <span class="st" id="sb4">4 해석 쓰기</span>
+  <span class="st" id="sb5">5 제출</span>
+</div>
+
+
+<section class="panel" id="p1">
+  <h2><span class="n">1</span>자료 준비하기</h2>
+  <p class="desc">선생님이 주신 CSV 파일을 올리거나, 연습용 자료(중학생 120명 생활 습관)로 시작하세요.</p>
+  <div class="row">
+    <label class="btn ghost" for="fileInput">CSV 파일 올리기</label>
+    <input type="file" id="fileInput" accept=".csv">
+    <button class="btn amber" onclick="loadSample()">연습용 자료 불러오기</button>
+    <button class="btn ghost" id="peekBtn" onclick="togglePeek()" disabled="">자료 훑어보기</button>
+  </div>
+  <p class="hintline" id="dataStatus">아직 자료가 없습니다.</p>
+  <div class="tablewrap" id="peek"></div>
+</section>
+
+
+<section class="panel" id="p2" style="display:none">
+  <h2><span class="n">2</span>변수 이해하기</h2>
+  <p class="desc">컴퓨터가 변수의 유형을 추측했습니다. <b>추측이 맞나요?</b> 유형 배지를 눌러 직접 바꿀 수 있습니다. — 자료를 이해하는 것이 탐색의 첫걸음입니다.</p>
+  <div class="varlist" id="varlist"></div>
+  <p class="hintline"><span class="type num" style="padding:2px 7px">수치형</span> 크기와 순서가 있는 숫자 · <span class="type cat" style="padding:2px 7px">범주형</span> 종류를 나타내는 이름</p>
+</section>
+
+
+<section class="panel" id="p3" style="display:none">
+  <h2><span class="n">3</span>그래프 탐색하기</h2>
+  <p class="desc">변수와 그래프를 <b>자유롭게</b> 골라 그려 보세요. 이상하게 나와도 괜찮습니다 — 그것도 발견입니다.</p>
+  <div class="grid2">
+    <div class="ctrl">
+      <div>
+        <label>그래프 종류</label>
+        <div class="charttypes" id="chartTypes"><button class="chip">막대그래프</button><button class="chip">원그래프</button><button class="chip on">히스토그램</button><button class="chip">도수분포다각형</button><button class="chip">꺾은선그래프</button><button class="chip">줄기와 잎 그림</button><button class="chip">상자그림</button><button class="chip">산점도</button></div>
+      </div>
+      <div id="xWrap"><label id="xLabel">가로축(X) 변수</label><select id="xSel"></select></div>
+      <div id="yWrap"><label>세로축(Y) 변수</label><select id="ySel"></select></div>
+      <div id="gWrap"><label>그룹별 색칠 (선택)</label><select id="gSel"></select></div>
+      <div id="binWrap"><label id="binLabel">계급의 크기</label><input type="number" id="binInput" step="any" min="0"><p class="hintline" id="binHint"></p></div>
+      <div class="optrow" id="optWrap">
+        <label><input type="checkbox" id="optMean"> 평균 표시</label>
+        <label><input type="checkbox" id="optMedian"> 중앙값 표시</label>
+        <label id="optTrendWrap"><input type="checkbox" id="optTrend"> 추세선</label>
+      </div>
+      <button class="btn amber" style="font-size:16px" onclick="drawChart(true)">그래프 그리기</button>
+    </div>
+    <div>
+      <canvas id="chart" width="920" height="580"></canvas>
+      <div class="nudge" id="nudge"></div>
+    </div>
+  </div>
+  <h2 style="margin-top:22px;font-size:17px">나의 탐색 기록 <span id="logCount" style="font-family:var(--mono);color:var(--amber)"></span></h2>
+  <p class="desc" style="margin-bottom:8px">같은 자료를 다르게도 그려 보세요. 계급을 바꾸면? 축을 바꾸면? 그룹별로 색칠하면? — 그중 <b>내 발견을 가장 잘 보여주는 그래프를 ★ 버튼으로 최대 3개</b> 고르세요.</p>
+  <div class="log" id="log"></div>
+</section>
+
+
+<section class="panel lock" id="p4" style="display:none">
+  <div class="shade" id="lockShade">
+    <div class="big">해석 단계는 탐색 후에 열립니다</div>
+    <div class="cnt" id="lockCnt">탐색 기록 0 / 3</div>
+    <div style="color:var(--dim);font-size:13.5px">그래프를 여러 방식으로 그려 비교해 보세요</div>
+  </div>
+  <h2><span class="n">4</span>최종 그래프 고르고, 해석 쓰기</h2>
+  <p class="desc">탐색 기록에서 ★로 고른 그래프(최대 3개)가 아래에 나란히 모입니다. <b>이 그래프들을 함께 보며</b> 네 문장을 완성하세요. 특히 마지막 칸 — 새로운 질문이 탐구의 진짜 결과물입니다.</p>
+  <div class="finalrow" id="finalRow"></div>
+  <div class="frames">
+    <div class="frame"><label><span class="lead">발견</span> — 나는 이 그래프에서 ___를 발견했다</label><textarea id="f1" placeholder="예: 학년이 올라갈수록 수면시간의 중앙값이 낮아지는 것을 발견했다."></textarea></div>
+    <div class="frame"><label><span class="lead">근거</span> — 그래프의 ___가 그 근거이다</label><textarea id="f2" placeholder="예: 세 상자그림에서 중앙값 선의 위치가 점점 왼쪽으로 이동한다."></textarea></div>
+    <div class="frame"><label><span class="lead">한계</span> — 하지만 이 그래프만으로는 ___는 알 수 없다</label><textarea id="f3" placeholder="예: 왜 줄어드는지, 학원 때문인지 스마트폰 때문인지는 알 수 없다."></textarea></div>
+    <div class="frame"><label><span class="lead">다음 질문</span> — 더 알아보고 싶은 것은 ___이다</label><textarea id="f4" placeholder="예: 수면시간과 스마트폰 사용시간을 산점도로 그려 관계를 확인하고 싶다."></textarea></div>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn ghost" id="aiBtn" onclick="askAI()">AI 튜터에게 피드백 받기</button>
+  </div>
+  <div class="aibox" id="aibox"></div>
+</section>
+
+
+<section class="panel" id="p5" style="display:none">
+  <h2><span class="n">5</span>제출하기</h2>
+  <p class="desc">최종 선택한 그래프(최대 3개)와 해석, 탐색 기록 전체가 선생님께 전송됩니다.</p>
+  <div class="stu">
+    <div><label style="font-size:13px;font-weight:600;display:block;margin-bottom:5px">학년·반</label><input id="stuClass" placeholder="예: 3학년 2반"></div>
+    <div><label style="font-size:13px;font-weight:600;display:block;margin-bottom:5px">번호</label><input id="stuNo" placeholder="예: 17"></div>
+    <div><label style="font-size:13px;font-weight:600;display:block;margin-bottom:5px">이름</label><input id="stuName" placeholder="이름"></div>
+    <div><label style="font-size:13px;font-weight:600;display:block;margin-bottom:5px">모둠</label><input id="stuGroup" placeholder="예: 1모둠"></div>
+  </div>
+  <div class="row">
+    <button class="btn amber" style="font-size:16px" onclick="submitWork()">선생님께 제출하기</button>
+    <button class="btn ghost" onclick="downloadWork()">파일로 내려받기 (백업)</button>
+  </div>
+  <p class="status" id="submitStatus"></p>
+</section>
+
+<footer>탐색은 확인보다 먼저 와야 한다 — J. W. Tukey</footer>
+</div>
+
+<script>
+
+
+const MIN_EXPLORE = 3;      
+
+
+
+const SAMPLE_CSV = `번호,학년,성별,하루 수면시간(시간),하루 스마트폰 사용시간(시간),주당 운동시간(시간),주당 아침식사 횟수(회),수학 성취도 점수(점),스트레스 지수(1~10)
+1,1,남,8.6,3.9,8.4,4,70,2.8
+2,1,여,8.5,2.2,5.2,5,60,1.0
+3,1,남,7.8,3.3,4.0,5,58,2.2
+4,1,여,7.7,2.5,7.6,3,68,5.0
+5,1,남,6.6,3.3,4.9,3,62,4.9
+6,1,여,8.3,1.7,7.6,7,69,4.1
+7,1,남,8.2,2.6,5.2,5,66,4.4
+8,1,여,8.7,1.9,8.2,7,74,3.6
+9,1,남,8.0,3.7,7.5,4,71,2.6
+10,1,여,7.7,4.9,7.5,4,59,5.6
+11,1,남,8.2,1.2,7.7,4,58,3.1
+12,1,여,7.5,1.6,8.3,7,72,4.3
+13,1,남,7.2,2.5,6.1,1,62,3.4
+14,1,여,7.1,3.5,8.9,4,65,5.1
+15,1,남,7.4,1.1,9.4,7,74,6.2
+16,1,여,7.3,2.9,8.2,7,64,3.2
+17,1,남,4.0,2.1,9.2,4,95,3.3
+18,1,여,7.0,5.1,7.3,5,59,3.8
+19,1,남,7.7,2.2,8.6,4,61,2.8
+20,1,여,8.4,2.0,7.6,5,71,2.1
+21,1,남,7.6,2.6,7.6,5,60,5.0
+22,1,여,8.3,2.1,6.3,7,68,1.3
+23,1,남,9.0,3.7,7.4,5,59,1.7
+24,1,여,7.3,1.2,8.9,6,74,4.4
+25,1,남,7.5,2.2,6.9,3,65,3.6
+26,1,여,8.0,2.8,8.3,4,66,4.0
+27,1,남,8.6,6.2,8.3,4,49,3.2
+28,1,여,7.8,1.7,9.2,6,72,4.8
+29,1,남,6.8,3.7,7.3,7,71,4.4
+30,1,여,7.7,3.3,6.9,4,67,3.4
+31,1,남,7.0,3.5,6.4,4,51,2.3
+32,1,여,7.4,4.0,9.5,7,67,4.1
+33,1,남,8.1,1.9,7.0,5,68,5.7
+34,1,여,8.4,2.9,4.7,6,60,4.9
+35,1,남,8.1,7.4,6.9,3,46,3.6
+36,1,여,7.5,4.6,5.8,6,51,5.3
+37,1,남,7.3,3.2,8.6,4,78,4.4
+38,1,여,8.0,5.0,7.8,5,64,1.1
+39,1,남,6.5,2.1,7.8,2,65,5.8
+40,1,여,8.3,2.1,7.8,5,71,4.8
+41,2,남,9.3,1.2,3.3,4,86,6.4
+42,2,여,8.0,2.1,2.0,2,72,5.4
+43,2,남,7.0,5.1,5.2,6,78,3.5
+44,2,여,7.5,5.4,3.8,5,65,4.4
+45,2,남,6.6,2.1,4.1,7,65,6.9
+46,2,여,5.2,2.5,3.5,3,60,6.5
+47,2,남,6.7,2.5,4.3,2,57,6.5
+48,2,여,7.9,2.8,5.2,3,78,4.6
+49,2,남,7.6,4.1,5.2,7,85,3.4
+50,2,여,8.1,1.2,3.4,0,74,6.2
+51,2,남,5.7,2.5,3.5,1,57,9.1
+52,2,여,8.3,2.4,6.5,6,80,4.1
+53,2,남,8.1,2.7,3.9,5,75,4.4
+54,2,여,6.4,2.6,4.0,1,68,4.9
+55,2,남,7.7,2.0,4.6,4,77,5.9
+56,2,여,7.7,2.3,3.0,7,69,4.0
+57,2,남,6.1,2.8,1.5,3,57,8.5
+58,2,여,7.7,10.5,2.7,3,30,5.2
+59,2,남,6.0,3.6,3.7,5,57,7.2
+60,2,여,5.7,3.9,4.4,2,62,7.6
+61,2,남,8.1,4.7,5.9,4,77,6.9
+62,2,여,7.9,3.2,2.7,6,69,4.2
+63,2,남,5.8,3.4,6.5,3,74,7.5
+64,2,여,7.2,3.3,1.0,3,56,6.0
+65,2,남,7.0,3.6,0.7,1,60,7.2
+66,2,여,8.0,1.8,2.4,2,75,5.2
+67,2,남,7.1,4.7,4.5,3,54,6.0
+68,2,여,7.2,2.1,5.0,2,79,4.9
+69,2,남,5.5,2.9,4.6,2,59,6.8
+70,2,여,8.0,3.5,4.9,5,77,4.7
+71,2,남,6.4,5.7,4.7,3,70,5.5
+72,2,여,6.2,3.4,4.1,2,63,5.9
+73,2,남,7.4,4.0,4.1,2,65,4.6
+74,2,여,6.5,6.2,3.2,1,53,5.9
+75,2,남,6.1,3.4,4.2,2,68,5.6
+76,2,여,7.4,1.3,6.0,1,83,6.0
+77,2,남,8.2,2.3,4.4,3,71,4.3
+78,2,여,7.1,3.5,4.2,5,65,5.7
+79,2,남,8.2,4.3,3.8,6,69,3.5
+80,2,여,6.8,4.3,3.7,6,66,3.8
+81,3,남,9.2,2.4,0.5,5,80,3.7
+82,3,여,7.2,3.3,0.3,3,67,6.8
+83,3,남,5.2,3.6,1.6,1,67,6.5
+84,3,여,7.0,2.1,1.9,5,84,5.7
+85,3,남,6.0,3.4,0.2,5,64,7.3
+86,3,여,4.8,2.6,2.5,4,66,7.9
+87,3,남,7.7,2.4,1.6,6,84,3.5
+88,3,여,6.4,4.0,1.3,3,70,6.4
+89,3,남,5.6,4.1,2.3,4,53,7.9
+90,3,여,5.3,4.5,2.5,2,64,7.8
+91,3,남,6.6,6.9,2.7,3,76,5.0
+92,3,여,5.7,3.8,1.6,4,70,8.2
+93,3,남,7.1,1.7,0.0,4,91,4.8
+94,3,여,5.2,5.2,1.6,4,62,9.0
+95,3,남,5.7,3.9,1.3,3,72,9.2
+96,3,여,8.3,4.1,1.5,2,72,5.5
+97,3,남,4.7,3.2,0.8,3,70,10.0
+98,3,여,8.4,2.6,0.7,5,85,2.8
+99,3,남,4.5,2.7,5.7,2,75,9.4
+100,3,여,5.4,2.4,1.0,2,69,8.8
+101,3,남,8.9,3.5,0.6,3,77,3.3
+102,3,여,7.3,1.4,1.3,2,80,5.2
+103,3,남,10.5,4.6,4.0,6,85,1.0
+104,3,여,8.3,1.4,5.7,7,98,6.0
+105,3,남,5.2,6.6,0.7,4,64,6.6
+106,3,여,7.7,2.0,2.1,6,84,6.7
+107,3,남,6.7,4.7,2.3,2,86,7.3
+108,3,여,4.3,4.5,2.0,1,67,10.0
+109,3,남,7.5,4.6,0.0,5,59,5.7
+110,3,여,7.6,1.0,5.6,3,95,6.2
+111,3,남,4.9,2.5,3.0,2,80,8.0
+112,3,여,8.9,1.9,0.3,7,84,3.4
+113,3,남,7.2,3.4,3.4,5,94,7.4
+114,3,여,7.4,2.9,2.9,4,82,5.4
+115,3,남,6.9,2.0,0.2,5,78,6.7
+116,3,여,6.3,3.2,2.0,3,73,6.3
+117,3,남,6.8,2.1,0.8,4,68,7.1
+118,3,여,5.0,3.7,1.7,3,64,7.8
+119,3,남,6.7,1.6,1.6,4,70,5.4
+120,3,여,6.9,1.7,3.0,5,82,8.2`;
+
+
+let DATA=[], HEADERS=[], TYPES={}, LOG=[], lastChart=null;
+
+
+document.getElementById('fileInput').addEventListener('change', e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const buf=rd.result;
+    let text=new TextDecoder('utf-8',{fatal:false}).decode(buf);
+    if(text.includes('\uFFFD')){ try{text=new TextDecoder('euc-kr').decode(buf);}catch(err){} }
+    if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+    initData(text, f.name);
+  };
+  rd.readAsArrayBuffer(f);
+});
+function loadSample(){ initData(SAMPLE_CSV, '연습용 자료 (중학생 120명 생활 습관)'); }
+
+function parseCSV(text){
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else{
+      if(c==='"')q=true;
+      else if(c===','){row.push(cur);cur='';}
+      else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n')i++; row.push(cur);cur=''; if(row.some(v=>v!=='')) rows.push(row); row=[]; }
+      else cur+=c;
+    }
+  }
+  if(cur!==''||row.length){row.push(cur); if(row.some(v=>v!==''))rows.push(row);}
+  return rows;
+}
+function initData(text,label){
+  const rows=parseCSV(text.trim());
+  if(rows.length<2){alert('자료를 읽지 못했습니다. CSV 형식을 확인해 주세요.');return;}
+  HEADERS=rows[0].map(h=>h.trim());
+  DATA=rows.slice(1).map(r=>{const o={};HEADERS.forEach((h,i)=>o[h]=(r[i]??'').trim());return o;});
+  TYPES={};
+  HEADERS.forEach(h=>{
+    const vals=DATA.map(d=>d[h]).filter(v=>v!=='');
+    const nums=vals.filter(v=>v!==''&&!isNaN(parseFloat(v))&&isFinite(v));
+    const uniq=new Set(vals).size;
+    TYPES[h]=(nums.length/Math.max(1,vals.length)>=0.9 && uniq>6)?'num':(nums.length/Math.max(1,vals.length)>=0.9 && uniq>2 ? 'num':'cat');
+    if(nums.length/Math.max(1,vals.length)>=0.9 && uniq<=6) TYPES[h]='cat'; 
+  });
+  document.getElementById('dataStatus').innerHTML=`<b style="color:var(--green)">읽기 완료</b> — ${label} · ${DATA.length}개 행 · ${HEADERS.length}개 변수`;
+  document.getElementById('peekBtn').disabled=false;
+  renderPeek(); renderVars(); renderControls();
+  show('p2');show('p3');show('p4');show('p5');
+  stepDone(1); stepOn(2);
+}
+function renderPeek(){
+  const el=document.getElementById('peek');
+  let h='<table><tr>'+HEADERS.map(x=>`<th>${x}</th>`).join('')+'</tr>';
+  DATA.slice(0,30).forEach(d=>{h+='<tr>'+HEADERS.map(x=>`<td>${d[x]}</td>`).join('')+'</tr>';});
+  el.innerHTML=h+'</table>';
+}
+function togglePeek(){const el=document.getElementById('peek');el.style.display=el.style.display==='block'?'none':'block';}
+
+// ---------- 변수 유형 UI ----------
+function renderVars(){
+  const el=document.getElementById('varlist');el.innerHTML='';
+  HEADERS.forEach(h=>{
+    const d=document.createElement('div');d.className='varchip';
+    d.innerHTML=`<span>${h}</span><span class="type ${TYPES[h]}" title="눌러서 유형 바꾸기">${TYPES[h]==='num'?'수치형':'범주형'}</span>`;
+    d.querySelector('.type').onclick=()=>{TYPES[h]=TYPES[h]==='num'?'cat':'num';renderVars();renderControls();};
+    el.appendChild(d);
+  });
+}
+
+
+const CHARTS=[
+  {id:'bar',   name:'막대그래프'},
+  {id:'pie',   name:'원그래프'},
+  {id:'hist',  name:'히스토그램'},
+  {id:'poly',  name:'도수분포다각형'},
+  {id:'line',  name:'꺾은선그래프'},
+  {id:'stem',  name:'줄기와 잎 그림'},
+  {id:'box',   name:'상자그림'},
+  {id:'scatter',name:'산점도'},
+];
+let curChart='hist';
+function renderChartTypes(){
+  const el=document.getElementById('chartTypes');el.innerHTML='';
+  CHARTS.forEach(c=>{
+    const b=document.createElement('button');b.className='chip'+(c.id===curChart?' on':'');b.textContent=c.name;
+    b.onclick=()=>{curChart=c.id;renderChartTypes();renderControls();};
+    el.appendChild(b);
+  });
+}
+function renderControls(){
+  renderChartTypes();
+  const xSel=document.getElementById('xSel'),ySel=document.getElementById('ySel'),gSel=document.getElementById('gSel');
+  const fill=(sel,list,none)=>{const v=sel.value;sel.innerHTML=(none?'<option value="">(선택 안 함)</option>':'')+list.map(h=>`<option>${h}</option>`).join('');if([...sel.options].some(o=>o.value===v))sel.value=v;};
+  fill(xSel,HEADERS,false); fill(ySel,HEADERS,true); fill(gSel,HEADERS.filter(h=>TYPES[h]==='cat'),true);
+  const needY=(curChart==='scatter'||curChart==='line'||curChart==='bar');
+  document.getElementById('yWrap').style.display=needY?'block':'none';
+  document.getElementById('gWrap').style.display=(curChart==='scatter'||curChart==='box')?'block':'none';
+  const needBin=(curChart==='hist'||curChart==='poly'||curChart==='stem');
+  document.getElementById('binWrap').style.display=needBin?'block':'none';
+  document.getElementById('binLabel').textContent=curChart==='stem'?'줄기의 단위':'계급의 크기';
+  document.getElementById('binHint').textContent=curChart==='stem'?'예: 10이면 십의 자리가 줄기, 1이면 일의 자리가 줄기':'값을 바꿔서 다시 그려 보세요 — 분포의 모양이 달라집니다';
+  document.getElementById('xLabel').textContent=(curChart==='box')?'값 변수 (수치형)':(curChart==='stem'?'변수 (수치형)':(curChart==='pie'?'변수 (범주형)':'가로축(X) 변수'));
+  document.getElementById('optTrendWrap').style.display=curChart==='scatter'?'flex':'none';
+  document.getElementById('optWrap').style.display=(curChart==='hist'||curChart==='poly'||curChart==='box'||curChart==='scatter')?'flex':'none';
+}
+
+// ---------- 유틸 ----------
+const num=v=>parseFloat(v);
+const isNum=v=>v!==''&&!isNaN(parseFloat(v))&&isFinite(v);
+function colVals(h){return DATA.map(d=>d[h]).filter(v=>v!=='');}
+function colNums(h){return colVals(h).filter(isNum).map(num);}
+function mean(a){return a.reduce((s,v)=>s+v,0)/a.length;}
+function median(a){const s=[...a].sort((x,y)=>x-y);const n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;}
+function quart(a){ 
+  const s=[...a].sort((x,y)=>x-y);const n=s.length;
+  const lo=s.slice(0,Math.floor(n/2)), hi=s.slice(Math.ceil(n/2));
+  return {min:s[0],q1:median(lo),med:median(s),q3:median(hi),max:s[n-1]};
+}
+const PAL=['#3D6FA8','#D99114','#C4554A','#4E8F5F','#7C5CB0','#C96F32','#4E9FA8','#A8577C'];
+
+
+const cv=document.getElementById('chart'),ctx=cv.getContext('2d');
+const W=cv.width,H=cv.height,PAD={l:76,r:30,t:52,b:64};
+function clear(title){
+  ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#22293A';ctx.font='600 19px "IBM Plex Sans KR"';ctx.textAlign='left';
+  ctx.fillText(title,PAD.l,32);
+}
+function axesBox(xmin,xmax,ymin,ymax){
+  ctx.strokeStyle='#C9C4B4';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(PAD.l,PAD.t);ctx.lineTo(PAD.l,H-PAD.b);ctx.lineTo(W-PAD.r,H-PAD.b);ctx.stroke();
+  return {sx:v=>PAD.l+(v-xmin)/(xmax-xmin)*(W-PAD.l-PAD.r), sy:v=>H-PAD.b-(v-ymin)/(ymax-ymin)*(H-PAD.t-PAD.b)};
+}
+function xTicks(sx,ticks,fmt){ctx.fillStyle='#6B7385';ctx.font='12.5px "IBM Plex Mono"';ctx.textAlign='center';ticks.forEach(t=>{ctx.fillText(fmt?fmt(t):t,sx(t),H-PAD.b+20);});}
+function yTicks(sy,ticks){ctx.fillStyle='#6B7385';ctx.font='12.5px "IBM Plex Mono"';ctx.textAlign='right';ticks.forEach(t=>{ctx.fillText(t,PAD.l-9,sy(t)+4);ctx.strokeStyle='rgba(107,115,133,.14)';ctx.beginPath();ctx.moveTo(PAD.l,sy(t));ctx.lineTo(W-PAD.r,sy(t));ctx.stroke();});}
+function labels(xl,yl){
+  ctx.fillStyle='#6B7385';ctx.font='13.5px "IBM Plex Sans KR"';ctx.textAlign='center';
+  ctx.fillText(xl,(PAD.l+W-PAD.r)/2,H-16);
+  if(yl){ctx.save();ctx.translate(22,(PAD.t+H-PAD.b)/2);ctx.rotate(-Math.PI/2);ctx.fillText(yl,0,0);ctx.restore();}
+}
+function niceStep(range,target){const raw=range/target;const p=Math.pow(10,Math.floor(Math.log10(raw)));const c=raw/p;return (c<1.5?1:c<3.5?2:c<7.5?5:10)*p;}
+function tickList(min,max,target){const st=niceStep(max-min,target);const t=[];for(let v=Math.ceil(min/st)*st;v<=max+1e-9;v+=st)t.push(+v.toFixed(10));return t;}
+function vline(sx,x,color,label){ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.setLineDash([7,5]);ctx.beginPath();ctx.moveTo(sx(x),PAD.t);ctx.lineTo(sx(x),H-PAD.b);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.font='12.5px "IBM Plex Mono"';ctx.textAlign='left';ctx.fillText(label+' '+(+x.toFixed(2)),sx(x)+6,PAD.t+16);}
+
+
+function drawChart(addLog){
+  const x=document.getElementById('xSel').value, y=document.getElementById('ySel').value, g=document.getElementById('gSel').value;
+  const bin=parseFloat(document.getElementById('binInput').value);
+  const oM=document.getElementById('optMean').checked, oMd=document.getElementById('optMedian').checked, oT=document.getElementById('optTrend').checked;
+  const nudges=[];
+  try{
+    if(curChart==='bar')drawBar(x,y,nudges);
+    else if(curChart==='pie')drawPie(x,nudges);
+    else if(curChart==='hist')drawHist(x,bin,oM,oMd,nudges,false);
+    else if(curChart==='poly')drawHist(x,bin,oM,oMd,nudges,true);
+    else if(curChart==='line')drawLine(x,y,nudges);
+    else if(curChart==='stem')drawStem(x,bin,nudges);
+    else if(curChart==='box')drawBox(x,g,oM,nudges);
+    else if(curChart==='scatter')drawScatter(x,y,g,oT,nudges);
+  }catch(err){ showNudge(['그래프를 그리지 못했습니다: '+err.message+' — 변수 선택을 확인해 볼까요?']); return; }
+  showNudge(nudges);
+  lastChart={chart:CHARTS.find(c=>c.id===curChart).name, x, y:y||null, group:g||null, bin:isNaN(bin)?null:bin, 평균:oM,중앙값:oMd,추세선:oT};
+  if(addLog)pushLog();
+}
+function showNudge(list){
+  const el=document.getElementById('nudge');
+  if(list.length){el.style.display='block';el.innerHTML='<b>잠깐, 생각해 볼까요?</b> '+list.join('<br>');}
+  else el.style.display='none';
+}
+
+function drawBar(x,y,nud){
+  const cats=[...new Set(colVals(x))];
+  if(TYPES[x]==='num'&&cats.length>12)nud.push(`가로축 범주가 ${cats.length}개나 됩니다 — 이 변수는 정말 범주형일까요? 히스토그램이 더 어울리지 않을까요?`);
+  cats.sort((a,b)=>isNum(a)&&isNum(b)?num(a)-num(b):(''+a).localeCompare(''+b,'ko'));
+  let vals,ylab;
+  if(y&&TYPES[y]==='num'){vals=cats.map(c=>{const arr=DATA.filter(d=>d[x]===c&&isNum(d[y])).map(d=>num(d[y]));return arr.length?mean(arr):0;});ylab=y+'의 평균';}
+  else{vals=cats.map(c=>colVals(x).filter(v=>v===c).length);ylab='도수(개)';if(y)nud.push('세로축 변수가 범주형이라 도수를 그렸습니다.');}
+  clear('막대그래프 — '+x+(y&&TYPES[y]==='num'?' × '+y:''));
+  const ymax=Math.max(...vals)*1.15;
+  const {sy}=axesBox(0,1,0,ymax);
+  yTicks(sy,tickList(0,ymax,5));
+  const bw=(W-PAD.l-PAD.r)/cats.length;
+  cats.forEach((c,i)=>{
+    const h=(H-PAD.b)-sy(vals[i]);
+    ctx.fillStyle='rgba(61,111,168,.75)';
+    ctx.fillRect(PAD.l+i*bw+bw*0.18,sy(vals[i]),bw*0.64,h);
+    ctx.fillStyle='#22293A';ctx.font='12.5px "IBM Plex Sans KR"';ctx.textAlign='center';
+    ctx.fillText(String(c).slice(0,8),PAD.l+i*bw+bw/2,H-PAD.b+20);
+    ctx.fillStyle='#3D6FA8';ctx.font='12px "IBM Plex Mono"';
+    ctx.fillText(+vals[i].toFixed(1),PAD.l+i*bw+bw/2,sy(vals[i])-6);
+  });
+  labels(x,ylab);
+}
+function drawPie(x,nud){
+  const counts={};colVals(x).forEach(v=>counts[v]=(counts[v]||0)+1);
+  const cats=Object.keys(counts);
+  if(cats.length>8)nud.push(`조각이 ${cats.length}개입니다 — 원그래프로 읽기 어렵지 않나요? 이 변수는 범주형이 맞을까요?`);
+  if(TYPES[x]==='num')nud.push('수치형 자료를 원그래프로 그렸습니다 — 값의 크기와 순서 정보가 사라졌는데, 괜찮을까요?');
+  clear('원그래프 — '+x);
+  const total=colVals(x).length,cx=W/2-90,cy=(PAD.t+H-PAD.b)/2+8,R=Math.min(200,(H-PAD.t-PAD.b)/2-8);
+  let a=-Math.PI/2;
+  cats.forEach((c,i)=>{
+    const frac=counts[c]/total,a2=a+frac*2*Math.PI;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a,a2);ctx.closePath();
+    ctx.fillStyle=PAL[i%PAL.length];ctx.globalAlpha=.85;ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    a=a2;
+  });
+  ctx.font='13.5px "IBM Plex Sans KR"';ctx.textAlign='left';
+  cats.forEach((c,i)=>{
+    const yy=PAD.t+22+i*26;
+    ctx.fillStyle=PAL[i%PAL.length];ctx.fillRect(W-260,yy-11,14,14);
+    ctx.fillStyle='#22293A';ctx.fillText(`${c} — ${counts[c]}개 (${(counts[c]/total*100).toFixed(1)}%)`,W-238,yy+1);
+  });
+}
+function histBins(x,bin,nud){
+  const a=colNums(x);
+  if(TYPES[x]==='cat')nud.push('범주형 변수를 숫자로 읽어 그렸습니다 — 이 눈금의 순서에 의미가 있을까요?');
+  if(!a.length)throw new Error('숫자로 읽을 수 있는 값이 없습니다');
+  const mn=Math.min(...a),mx=Math.max(...a);
+  let bw=bin;
+  if(!bw||bw<=0){bw=niceStep(mx-mn,8);document.getElementById('binInput').value=bw;}
+  const start=Math.floor(mn/bw)*bw;
+  const nb=Math.max(1,Math.ceil((mx-start)/bw+1e-9));
+  if(nb>30)nud.push(`계급이 ${nb}개나 됩니다 — 너무 잘게 쪼개져 모양이 안 보이지 않나요? 계급의 크기를 키워 보세요.`);
+  if(nb<3)nud.push(`계급이 ${nb}개뿐입니다 — 분포의 모양이 뭉개지지 않았나요? 계급의 크기를 줄여 보세요.`);
+  const bins=Array(nb).fill(0);
+  a.forEach(v=>{let k=Math.floor((v-start)/bw);if(k===nb)k--;bins[Math.min(k,nb-1)]++;});
+  return {a,bw,start,nb,bins};
+}
+function drawHist(x,bin,oM,oMd,nud,poly){
+  const {a,bw,start,nb,bins}=histBins(x,bin,nud);
+  clear((poly?'도수분포다각형':'히스토그램')+' — '+x+` (계급의 크기 ${+bw.toFixed(3)})`);
+  const xmin=start,xmax=start+nb*bw,ymax=Math.max(...bins)*1.15;
+  const {sx,sy}=axesBox(xmin,xmax,0,ymax);
+  xTicks(sx,tickList(xmin,xmax,8),t=>+t.toFixed(2));
+  yTicks(sy,tickList(0,ymax,5).filter(Number.isInteger));
+  if(!poly){
+    bins.forEach((b,i)=>{
+      ctx.fillStyle='rgba(61,111,168,.6)';ctx.strokeStyle='#3D6FA8';
+      const X=sx(start+i*bw),Wd=sx(start+(i+1)*bw)-X;
+      ctx.fillRect(X,sy(b),Wd,(H-PAD.b)-sy(b));ctx.strokeRect(X,sy(b),Wd,(H-PAD.b)-sy(b));
+    });
+  }else{
+    ctx.strokeStyle='#3D6FA8';ctx.lineWidth=2.5;ctx.beginPath();
+    ctx.moveTo(sx(start-bw/2),sy(0));
+    bins.forEach((b,i)=>ctx.lineTo(sx(start+i*bw+bw/2),sy(b)));
+    ctx.lineTo(sx(start+nb*bw+bw/2-bw),sy(bins[nb-1]));
+    ctx.lineTo(sx(start+nb*bw+bw/2),sy(0));ctx.stroke();
+    bins.forEach((b,i)=>{ctx.fillStyle='#3D6FA8';ctx.beginPath();ctx.arc(sx(start+i*bw+bw/2),sy(b),4,0,7);ctx.fill();});
+  }
+  if(oM)vline(sx,mean(a),'#C4554A','평균');
+  if(oMd)vline(sx,median(a),'#D99114','중앙값');
+  labels(x,'도수(개)');
+}
+function drawLine(x,y,nud){
+  if(!y)throw new Error('세로축(Y) 변수를 선택하세요');
+  if(TYPES[x]==='cat')nud.push('가로축이 범주형입니다 — 꺾은선은 순서(시간·크기)가 있을 때 의미가 있는데, 이 순서는 의미가 있나요?');
+  const pts=DATA.filter(d=>isNum(d[x])&&isNum(d[y])).map(d=>[num(d[x]),num(d[y])]).sort((a,b)=>a[0]-b[0]);
+  if(!pts.length)throw new Error('두 변수 모두 숫자여야 합니다');
+  clear('꺾은선그래프 — '+x+' × '+y);
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+  const {sx,sy}=axesBox(xmin,xmax,ymin-(ymax-ymin)*0.08,ymax+(ymax-ymin)*0.08);
+  xTicks(sx,tickList(xmin,xmax,8),t=>+t.toFixed(2));yTicks(sy,tickList(ymin,ymax,5));
+  ctx.strokeStyle='#3D6FA8';ctx.lineWidth=2;ctx.beginPath();
+  pts.forEach((p,i)=>i?ctx.lineTo(sx(p[0]),sy(p[1])):ctx.moveTo(sx(p[0]),sy(p[1])));ctx.stroke();
+  pts.forEach(p=>{ctx.fillStyle='#3D6FA8';ctx.beginPath();ctx.arc(sx(p[0]),sy(p[1]),3.4,0,7);ctx.fill();});
+  labels(x,y);
+}
+function drawStem(x,unit,nud){
+  const a=colNums(x);if(!a.length)throw new Error('숫자로 읽을 수 있는 값이 없습니다');
+  if(TYPES[x]==='cat')nud.push('범주형 변수로 줄기와 잎 그림을 그렸습니다 — 값의 크기에 의미가 있나요?');
+  let u=unit;if(!u||u<=0){u=niceStep(Math.max(...a)-Math.min(...a),8);document.getElementById('binInput').value=u;}
+  const stems={};
+  a.forEach(v=>{const st=Math.floor(v/u);const leaf=Math.round((v-st*u)/u*10);(stems[st]=stems[st]||[]).push(Math.min(9,Math.max(0,leaf)));});
+  const keys=Object.keys(stems).map(Number).sort((p,q)=>p-q);
+  if(keys.length>24)nud.push(`줄기가 ${keys.length}개나 됩니다 — 줄기의 단위를 키워 볼까요?`);
+  clear(`줄기와 잎 그림 — ${x} (줄기 단위 ${u}, 잎 한 칸 = ${+(u/10).toFixed(4)})`);
+  ctx.font='15px "IBM Plex Mono"';ctx.textAlign='right';
+  const y0=PAD.t+26,lh=Math.min(24,(H-PAD.t-PAD.b-10)/Math.max(1,keys.length));
+  keys.forEach((k,i)=>{
+    const yy=y0+i*lh;
+    ctx.fillStyle='#3D6FA8';ctx.textAlign='right';ctx.fillText(String(k*u<0?'-':'')+Math.abs(+(k*u).toFixed(3)),PAD.l+70,yy);
+    ctx.fillStyle='#C9C4B4';ctx.fillText('|',PAD.l+88,yy);
+    ctx.fillStyle='#22293A';ctx.textAlign='left';
+    ctx.fillText(stems[k].sort((p,q)=>p-q).join(' '),PAD.l+100,yy);
+  });
+  ctx.fillStyle='#6B7385';ctx.font='12.5px "IBM Plex Sans KR"';ctx.textAlign='left';
+  ctx.fillText('줄기 | 잎 (잎은 줄기 단위의 1/10 자리)',PAD.l,H-PAD.b+30);
+}
+function drawBox(x,g,oM,nud){
+  if(TYPES[x]==='cat')nud.push('값 변수가 범주형입니다 — 상자그림은 수치형 자료의 분포를 요약하는 그림인데, 괜찮을까요?');
+  const groups=g?[...new Set(colVals(g))].sort((a,b)=>(''+a).localeCompare(''+b,'ko')):[null];
+  const sets=groups.map(gr=>{
+    const arr=DATA.filter(d=>(gr===null||d[g]===gr)&&isNum(d[x])).map(d=>num(d[x]));
+    return {name:gr===null?x:gr,arr};
+  }).filter(s=>s.arr.length>=5);
+  if(!sets.length)throw new Error('각 집단에 숫자 자료가 5개 이상 필요합니다');
+  clear('상자그림 — '+x+(g?' (그룹: '+g+')':''));
+  const all=sets.flatMap(s=>s.arr);
+  const xmin=Math.min(...all),xmax=Math.max(...all),padv=(xmax-xmin)*0.06||1;
+  const {sx}=axesBox(xmin-padv,xmax+padv,0,1);
+  xTicks(sx,tickList(xmin-padv,xmax+padv,9),t=>+t.toFixed(2));
+  const bandH=(H-PAD.t-PAD.b)/sets.length;
+  sets.forEach((s,i)=>{
+    const q=quart(s.arr),yy=PAD.t+bandH*(i+0.5),bh=Math.min(52,bandH*0.5),col=PAL[i%PAL.length];
+    ctx.strokeStyle=col;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(sx(q.min),yy);ctx.lineTo(sx(q.q1),yy);ctx.moveTo(sx(q.q3),yy);ctx.lineTo(sx(q.max),yy);ctx.stroke();
+    [q.min,q.max].forEach(v=>{ctx.beginPath();ctx.moveTo(sx(v),yy-9);ctx.lineTo(sx(v),yy+9);ctx.stroke();});
+    ctx.fillStyle=col;ctx.globalAlpha=.3;ctx.fillRect(sx(q.q1),yy-bh/2,sx(q.q3)-sx(q.q1),bh);ctx.globalAlpha=1;
+    ctx.strokeRect(sx(q.q1),yy-bh/2,sx(q.q3)-sx(q.q1),bh);
+    ctx.strokeStyle='#D99114';ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(sx(q.med),yy-bh/2);ctx.lineTo(sx(q.med),yy+bh/2);ctx.stroke();
+    if(oM){const m=mean(s.arr);ctx.fillStyle='#C4554A';ctx.beginPath();ctx.arc(sx(m),yy,4.6,0,7);ctx.fill();}
+    ctx.fillStyle=col;ctx.font='600 13.5px "IBM Plex Sans KR"';ctx.textAlign='right';
+    ctx.fillText(String(s.name).slice(0,10)+` (n=${s.arr.length})`,PAD.l-8,yy+4);
+  });
+  labels(x,'');
+  if(oM){ctx.fillStyle='#C4554A';ctx.font='12.5px "IBM Plex Sans KR"';ctx.textAlign='left';ctx.fillText('● 평균',W-PAD.r-64,PAD.t+14);}
+}
+function drawScatter(x,y,g,oT,nud){
+  if(!y)throw new Error('세로축(Y) 변수를 선택하세요');
+  if(TYPES[x]==='cat'||TYPES[y]==='cat')nud.push('축에 범주형 변수가 있습니다 — 점의 좌우(위아래) 간격에 의미가 있을까요? 상자그림이 더 어울릴 수도 있어요.');
+  const pts=DATA.filter(d=>isNum(d[x])&&isNum(d[y])).map(d=>[num(d[x]),num(d[y]),g?d[g]:null]);
+  if(!pts.length)throw new Error('두 변수 모두 숫자여야 합니다');
+  clear('산점도 — '+x+' × '+y+(g?' (색: '+g+')':''));
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+  const px=(xmax-xmin)*0.05||1,py=(ymax-ymin)*0.05||1;
+  const {sx,sy}=axesBox(xmin-px,xmax+px,ymin-py,ymax+py);
+  xTicks(sx,tickList(xmin,xmax,8),t=>+t.toFixed(2));yTicks(sy,tickList(ymin,ymax,6));
+  const cats=g?[...new Set(pts.map(p=>p[2]))].sort():[null];
+  const cmap={};cats.forEach((c,i)=>cmap[c]=PAL[i%PAL.length]);
+  pts.forEach(p=>{ctx.fillStyle=g?cmap[p[2]]:'#3D6FA8';ctx.globalAlpha=.72;ctx.beginPath();ctx.arc(sx(p[0]),sy(p[1]),4.6,0,7);ctx.fill();ctx.globalAlpha=1;});
+  function trend(sub,color){
+    const n=sub.length;if(n<3)return;
+    const mx=mean(sub.map(p=>p[0])),my=mean(sub.map(p=>p[1]));
+    let nu=0,de=0;sub.forEach(p=>{nu+=(p[0]-mx)*(p[1]-my);de+=(p[0]-mx)**2;});
+    if(!de)return;const b=nu/de,a0=my-b*mx;
+    const x1=Math.min(...sub.map(p=>p[0])),x2=Math.max(...sub.map(p=>p[0]));
+    ctx.strokeStyle=color;ctx.lineWidth=2.4;ctx.setLineDash([7,5]);
+    ctx.beginPath();ctx.moveTo(sx(x1),sy(a0+b*x1));ctx.lineTo(sx(x2),sy(a0+b*x2));ctx.stroke();ctx.setLineDash([]);
+  }
+  if(oT){ if(g)cats.forEach(c=>trend(pts.filter(p=>p[2]===c),cmap[c])); else trend(pts,'#C4554A'); }
+  if(g){ctx.font='13px "IBM Plex Sans KR"';ctx.textAlign='left';
+    cats.forEach((c,i)=>{const yy=PAD.t+16+i*22;ctx.fillStyle=cmap[c];ctx.beginPath();ctx.arc(W-PAD.r-110,yy-4,5.5,0,7);ctx.fill();ctx.fillStyle='#22293A';ctx.fillText(String(c),W-PAD.r-98,yy);});}
+  labels(x,y);
+}
+
+
+let FINAL=[]; 
+function pushLog(){
+  const mid=document.createElement('canvas');mid.width=640;mid.height=403;
+  mid.getContext('2d').drawImage(cv,0,0,640,403);
+  const img=mid.toDataURL('image/jpeg',0.82);
+  LOG.push({...lastChart, img, time:new Date().toLocaleTimeString('ko-KR')});
+  const el=document.getElementById('log');
+  const d=document.createElement('div');d.className='logitem';d.dataset.idx=LOG.length-1;
+  const s=lastChart;
+  d.innerHTML=`<img src="${img}"><div class="meta">#${LOG.length} ${s.chart}<br>X: ${s.x}${s.y?'<br>Y: '+s.y:''}${s.group?'<br>그룹: '+s.group:''}${s.bin?'<br>계급: '+s.bin:''}</div><button class="pickbtn" onclick="togglePick(${LOG.length-1})">☆ 최종 선택</button>`;
+  el.appendChild(d);el.scrollLeft=el.scrollWidth;
+  document.getElementById('logCount').textContent=`(${LOG.length}개)`;
+  stepDone(2);stepOn(3);
+  document.getElementById('lockCnt').textContent=`탐색 기록 ${LOG.length} / ${MIN_EXPLORE}`;
+  if(LOG.length>=MIN_EXPLORE){document.getElementById('lockShade').style.display='none';stepOn(4);}
+  renderFinal();
+}
+function togglePick(i){
+  const at=FINAL.indexOf(i);
+  if(at>=0)FINAL.splice(at,1);
+  else{
+    if(FINAL.length>=3){alert('최종 그래프는 3개까지만 고를 수 있어요.\n하나를 빼고 다시 선택해 주세요 — 고르는 것도 해석입니다!');return;}
+    FINAL.push(i);
+  }
+  renderFinal();
+}
+function renderFinal(){
+  document.querySelectorAll('.logitem').forEach(el=>{
+    const i=+el.dataset.idx, at=FINAL.indexOf(i), b=el.querySelector('.pickbtn');
+    el.classList.toggle('picked',at>=0);
+    b.classList.toggle('on',at>=0);
+    b.textContent=at>=0?`★ 최종 ${at+1}`:'☆ 최종 선택';
+  });
+  const row=document.getElementById('finalRow');
+  if(!FINAL.length){row.innerHTML='<div class="finalempty">아직 고른 그래프가 없습니다 — 탐색 기록에서 ★ 버튼으로 최대 3개를 골라 주세요.</div>';return;}
+  row.innerHTML=FINAL.map((i,k)=>{
+    const s=LOG[i];
+    return `<div class="finalitem"><div class="fbadge">최종 ${k+1}</div><img src="${s.img}"><div class="meta">${s.chart} · X: ${s.x}${s.y?' · Y: '+s.y:''}${s.group?' · 그룹: '+s.group:''}${s.bin?' · 계급: '+s.bin:''}</div><button class="rm" onclick="togglePick(${i})">빼기</button></div>`;
+  }).join('');
+}
+
+// ---------- AI 피드백 ----------
+function askAI(){
+  const box=document.getElementById('aibox'),btn=document.getElementById('aiBtn');
+  const payload={action:'feedback',
+    그래프목록:FINAL.map(i=>{const {img,...rest}=LOG[i];return rest;}),
+    해석:{발견:val('f1'),근거:val('f2'),한계:val('f3'),질문:val('f4')}};
+  if(!val('f1')&&!val('f2')){box.style.display='block';box.textContent='먼저 발견과 근거 칸을 채운 뒤 피드백을 요청해 보세요.';return;}
+  box.style.display='block';box.textContent='체험용 사본입니다. AI 피드백은 실제 수업 주소에서 됩니다.';return; /* 체험용 사본: 서버 호출 없음 */
+  btn.disabled=true;btn.textContent='AI 튜터가 읽는 중...';
+  google.script.run
+    .withSuccessHandler(j=>{box.style.display='block';box.textContent=j.reply||'응답을 받지 못했습니다.';btn.disabled=false;btn.textContent='AI 튜터에게 피드백 받기';})
+    .withFailureHandler(e=>{box.style.display='block';box.textContent='연결에 실패했습니다: '+e.message;btn.disabled=false;btn.textContent='AI 튜터에게 피드백 받기';})
+    .apiFeedback(JSON.stringify(payload));
+}
+const val=id=>document.getElementById(id).value.trim();
+
+// ---------- 제출 ----------
+function buildPayload(){
+  return {action:'submit',
+    학생:{반:val('stuClass'),번호:val('stuNo'),이름:val('stuName'),모둠:val('stuGroup')},
+    최종선택:FINAL.map(i=>LOG[i]),
+    탐색기록:LOG.map(({img,...rest})=>rest),
+    해석:{발견:val('f1'),근거:val('f2'),한계:val('f3'),질문:val('f4')},
+    제출시각:new Date().toISOString()};
+}
+function submitWork(){
+  const st=document.getElementById('submitStatus');
+  st.className='status';st.textContent='체험용 사본입니다. 제출은 실제 수업 주소에서 됩니다.';return; /* 체험용 사본: 서버 호출 없음 */
+  if(!val('stuName')){st.className='status err';st.textContent='이름을 입력해 주세요.';return;}
+  if(LOG.length<MIN_EXPLORE){st.className='status err';st.textContent=`탐색 기록이 ${MIN_EXPLORE}개 이상이어야 제출할 수 있습니다.`;return;}
+  if(!FINAL.length){st.className='status err';st.textContent='최종 그래프를 1개 이상 골라 주세요 (탐색 기록의 ★ 버튼).';return;}
+  if(!val('f1')||!val('f2')||!val('f3')||!val('f4')){st.className='status err';st.textContent='해석 네 칸을 모두 채워 주세요 — 특히 마지막 질문 칸이 중요해요.';return;}
+  st.className='status';st.textContent='제출 중...';
+  google.script.run
+    .withSuccessHandler(j=>{
+      if(j&&j.ok){st.className='status ok';st.textContent='제출 완료! 수고했어요.';stepDone(4);stepDone(5);}
+      else{st.className='status err';st.textContent='제출 실패: '+((j&&j.error)||'서버 오류')+' — [파일로 내려받기]로 백업해 주세요.';}
+    })
+    .withFailureHandler(e=>{st.className='status err';st.textContent='제출 실패: '+e.message+' — [파일로 내려받기]로 백업해 주세요.';})
+    .apiSubmit(JSON.stringify(buildPayload()));
+}
+function downloadWork(){
+  const p=buildPayload();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));
+  a.download=`탐구제출_${val('stuName')||'이름없음'}.json`;a.click();
+  FINAL.forEach((i,k)=>{
+    const b=document.createElement('a');b.href=LOG[i].img;b.download=`최종그래프${k+1}_${val('stuName')||'이름없음'}.jpg`;b.click();
+  });
+}
+
+// ---------- 단계 표시 ----------
+function show(id){document.getElementById(id).style.display='block';}
+function stepOn(n){document.getElementById('sb'+n).classList.add('on');}
+function stepDone(n){const e=document.getElementById('sb'+n);e.classList.remove('on');e.classList.add('done');}
+
+renderChartTypes();
+</script>
+
+<script id="kick-launcher">
+/* #kick : 연습 자료 산점도(운동시간 x 수학 점수)를 전체 추세선 -> 학년별 색칠+추세선 순으로 그려 둔다 */
+(function(){
+  if(location.hash!=="#kick")return;
+  try{
+    var $=function(id){return document.getElementById(id);};
+    var X="주당 운동시간(시간)",Y="수학 성취도 점수(점)",G="학년";
+    var show=function(){
+      try{
+        var a=$("gWrap").getBoundingClientRect(),b=$("chart").getBoundingClientRect();
+        var top=Math.min(a.top,b.top)+window.pageYOffset,bot=Math.max(a.bottom,b.bottom)+window.pageYOffset;
+        var vh=window.innerHeight,h=bot-top;
+        var y=(h+24<=vh)?top-Math.min(90,(vh-h)/2):b.bottom+window.pageYOffset-vh+12;
+        window.scrollTo(0,Math.max(0,y));
+      }catch(e){}
+    };
+    var go=function(){
+      try{
+        if(typeof loadSample!=="function"||typeof drawChart!=="function")return;
+        loadSample();
+        var chip=null;
+        Array.prototype.forEach.call(document.querySelectorAll("#chartTypes .chip"),function(c){if(c.textContent.trim()==="산점도")chip=c;});
+        if(!chip)return;
+        chip.click();
+        $("xSel").value=X;$("ySel").value=Y;$("optTrend").checked=true;
+        $("gSel").value="";drawChart(true);      /* 기록 1: 전체 추세선 */
+        $("gSel").value=G;drawChart(true);       /* 기록 2: 학년별 색칠 + 추세선 */
+        /* 관람용: 그룹·추세선을 바꾸면 바로 다시 그린다(기록에는 남기지 않음) */
+        var redraw=function(){try{drawChart(false);}catch(e){}};
+        $("gSel").addEventListener("change",redraw);
+        $("optTrend").addEventListener("change",redraw);
+        show();setTimeout(show,400);
+      }catch(e){}
+    };
+    var start=function(){
+      var done=false,run=function(){if(done)return;done=true;go();};
+      try{
+        var t="산점도 — "+X+" × "+Y+" (색: "+G+") 123";
+        Promise.all([document.fonts.load('600 19px "IBM Plex Sans KR"',t),document.fonts.load('13.5px "IBM Plex Sans KR"',t),
+          document.fonts.load('12.5px "IBM Plex Mono"',"0123456789.")]).then(function(){setTimeout(run,30);},run);
+      }catch(e){}
+      setTimeout(run,1500);
+    };
+    if(document.readyState==="complete")start();
+    else window.addEventListener("load",start);
+  }catch(e){}
+})();
+</script>
+
+</body></html>

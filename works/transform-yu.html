@@ -2044,5 +2044,79 @@ Screens[6] = (function () {
 App.boot();
 </script>
 
+<script id="kick-launcher">
+(function () {
+  try {
+    if (location.hash !== '#kick') return;
+    // 전시용: 기록 전송 없음, 잠금 해제 후 화면 2(그래프의 평행이동) 탐구로 바로 이동
+    App.log = function () {};
+    // 휴대폰에서 한 줄 배치로 보이도록 kick 모드에서만 viewport 지정
+    if (!document.querySelector('meta[name="viewport"]')) {
+      var mv = document.createElement('meta');
+      mv.name = 'viewport';
+      mv.content = 'width=device-width, initial-scale=1';
+      document.head.appendChild(mv);
+    }
+    var ks = document.createElement('style');
+    ks.textContent = '@media (max-width:600px){#p2note>h2,#p2note>p{display:none}}';
+    document.head.appendChild(ks);
+    var stopped = false;
+    function stop() { stopped = true; }
+    document.addEventListener('pointerdown', stop, true);
+    document.addEventListener('keydown', stop, true);
+
+    function setSlider(id, v) {
+      var s = document.getElementById(id);
+      if (!s) return;
+      s.value = String(v);
+      s.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function start() {
+      App.unlock(6);
+      App.go(2);
+      setSlider('p2aSlider', 0);
+      setSlider('p2bSlider', 0);
+      setTimeout(function () {
+        try {
+          var board = document.getElementById('p2board');
+          if (board && window.innerWidth <= 940) {
+            window.scrollTo(0, Math.max(0, board.getBoundingClientRect().top + window.pageYOffset - 6));
+          } else {
+            window.scrollTo(0, 0);
+          }
+        } catch (e) {}
+      }, 350);
+      // 슬라이더가 한 칸씩 움직이며 그래프와 식이 함께 바뀌는 모습을 한 번 보여 줌
+      var seq = [['p2aSlider', 1], ['p2aSlider', 2], ['p2aSlider', 3], ['p2bSlider', 1], ['p2bSlider', 2]];
+      seq.forEach(function (s, i) {
+        setTimeout(function () {
+          try { if (!stopped) setSlider(s[0], s[1]); } catch (e) {}
+        }, 800 + i * 380);
+      });
+    }
+
+    start();
+
+    // 이름 입력 창이 뜨는 환경이면 kick 모드에서만 "체험"으로 자동 통과
+    var tries = 0;
+    var iv = setInterval(function () {
+      try {
+        tries++;
+        var veil = document.getElementById('nameVeil');
+        if (veil && !veil.hidden) {
+          clearInterval(iv);
+          document.getElementById('nameInput').value = '체험';
+          document.getElementById('nameOk').click();
+          setTimeout(function () { try { start(); } catch (e) {} }, 50);
+        } else if (tries > 25) {
+          clearInterval(iv);
+        }
+      } catch (e) { clearInterval(iv); }
+    }, 200);
+  } catch (err) {}
+})();
+</script>
+
 </body>
 </html>

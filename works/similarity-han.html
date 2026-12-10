@@ -1133,5 +1133,41 @@ $("#clearNotes").onclick=()=>{
 window.inquiry={state,getNotes:()=>[...notes],openTab,update,geometry:G};
 openTab(0);
 </script>
+<script id="kick-launcher">
+(function(){
+  if(location.hash!=="#kick")return;
+  try{
+    var go=function(){
+      try{
+        var q=window.inquiry;if(!q)return;
+        q.state.n=4;
+        q.openTab(2);
+        var d=document.getElementById("diagram"),c=document.getElementById("controls");
+        if(d&&c){
+          var top=d.getBoundingClientRect().top+window.pageYOffset;
+          var bot=c.getBoundingClientRect().bottom+window.pageYOffset;
+          var vh=window.innerHeight,y=(bot-top+16<=vh)?bot-vh+8:top-8;
+          window.scrollTo(0,Math.max(0,Math.min(y,top-8)));
+        }
+        var stop=false,halt=function(){stop=true;};
+        ["pointerdown","keydown","wheel","touchstart"].forEach(function(t){window.addEventListener(t,halt,{passive:true,once:true});});
+        var e=2,tick=function(){
+          try{
+            if(stop||q.state.tab!==2||e>=7)return;
+            e++;
+            var s=document.getElementById("bands");if(!s)return;
+            s.value=e;
+            s.dispatchEvent(new Event("input",{bubbles:true}));
+            setTimeout(tick,e<4?950:750);
+          }catch(err){}
+        };
+        setTimeout(tick,1300);
+      }catch(e){}
+    };
+    if(document.readyState==="complete")setTimeout(go,150);
+    else window.addEventListener("load",function(){setTimeout(go,150);});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>

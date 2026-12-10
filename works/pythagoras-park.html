@@ -1058,5 +1058,26 @@ function renderScore(){
 go(0);
 })();
 </script>
+<script id="kick-launcher">
+/* 전시용: 주소 끝이 #kick 일 때만 4단계 퍼즐을 열고 '정답 보기'를 한 번 재생한다. 그 외에는 아무 일도 하지 않는다. */
+(function(){
+  if(location.hash!=="#kick")return;
+  try{
+    var run=function(){
+      try{
+        var chip=document.querySelector('#chips .chip[data-i="3"]');
+        var svg=document.getElementById('svgPz'),solve=document.getElementById('btnSolve');
+        if(!chip||!svg||!solve)return;
+        chip.click();
+        var stage=svg.closest('.stage')||svg;
+        var center=function(){try{stage.scrollIntoView({block:'center',behavior:'auto'})}catch(e){}};
+        setTimeout(center,60);
+        setTimeout(function(){try{center();solve.click()}catch(e){}},1300);
+      }catch(e){}
+    };
+    if(document.readyState==='complete')setTimeout(run,0);else window.addEventListener('load',run,{once:true});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>

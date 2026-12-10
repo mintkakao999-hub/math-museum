@@ -1708,5 +1708,42 @@
   // 초기화
   renderUI();
 </script>
+<script id="kick-launcher">
+(function () {
+  try {
+    if (location.hash !== '#kick') return;
+    // 전시용: 잠금·앞 단계를 건너뛰고 STAGE 3 둔각삼각형 탐구로 바로 이동
+    currentStage = 3;
+    stage3Step = 'M3_DRAG';
+    selectedOption = '';
+    stage3StatusMsg = '';
+    stage3StatusType = '';
+    var from = { x: 325, y: 565 }, to = { x: 272, y: 448 };
+    A = { x: from.x, y: from.y, label: 'A' };
+    B = { x: 170, y: 390, label: 'B' };
+    C = { x: 430, y: 390, label: 'C' };
+    renderUI();
+
+    // 꼭짓점 A가 올라가며 예각 → 직각 → 둔각으로 바뀌는 모습을 한 번 보여 줌
+    var stopped = false, t0 = null, DUR = 2200;
+    function stop() { stopped = true; }
+    canvas.addEventListener('mousedown', stop, true);
+    canvas.addEventListener('touchstart', stop, true);
+    function step(ts) {
+      try {
+        if (stopped) return;
+        if (t0 === null) t0 = ts;
+        var k = Math.min(1, (ts - t0) / DUR);
+        var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        A.x = from.x + (to.x - from.x) * e;
+        A.y = from.y + (to.y - from.y) * e;
+        draw();
+        if (k < 1) requestAnimationFrame(step);
+      } catch (err) {}
+    }
+    setTimeout(function () { requestAnimationFrame(step); }, 700);
+  } catch (err) {}
+})();
+</script>
 </body>
 </html>
