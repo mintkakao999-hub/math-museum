@@ -413,6 +413,20 @@
   let stage3StatusMsg = '';
   let stage3StatusType = '';
 
+  // [보완] 자취와 실시간 판정
+  let traceDots = { AB: [], AC: [] };   // Stage 1: 두 거리가 같았던 P의 자리
+  let oTrail = [];                      // Stage 3: 외심이 지나간 길
+  let trailKey = '';
+  let lastTriType = null;
+  let pulseUntil = 0;
+  let pulseRunning = false;
+  const IS_TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const EQ_TOL = IS_TOUCH ? 6 : 4;      // 손가락으로도 맞출 수 있게
+  const NEED_DOTS = 3;
+  const TYPE_KO = { ACUTE: '예각삼각형', RIGHT: '직각삼각형', OBTUSE: '둔각삼각형' };
+  const TYPE_COLOR = { ACUTE: '#34d399', RIGHT: '#fbbf24', OBTUSE: '#f87171' };
+  const POS_KO = { ACUTE: '삼각형 안', RIGHT: '빗변의 한가운데', OBTUSE: '삼각형 밖' };
+
   // 2. 기하학 및 유틸리티 수식
   function getDist(p1, p2) {
     const dx = p1.x - p2.x;
@@ -490,6 +504,39 @@
     return { p1: ptA, p2: ptB };
   }
 
+  // [보완] 지금 삼각형의 각·종류를 한 번에
+  function triInfo() {
+    const ang = getTriangleAngles(A, B, C);
+    const maxDeg = Math.max(ang.degA, ang.degB, ang.degC);
+    const maxName = maxDeg === ang.degA ? 'A' : (maxDeg === ang.degB ? 'B' : 'C');
+    return { ang: ang, maxDeg: maxDeg, maxName: maxName, type: getTriangleType(A, B, C) };
+  }
+
+  // [보완] 끌고 있는 꼭짓점 V가 직각 근처(±2.5°)에 오면 정확히 90°가 되도록 살짝 붙임
+  function snapRight(V, U, W) {
+    const SNAP = 2.5;
+    const angAt = (p, q, r) => {
+      const v1x = q.x - p.x, v1y = q.y - p.y, v2x = r.x - p.x, v2y = r.y - p.y;
+      const d = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
+      if (d < 1e-6) return 0;
+      return Math.acos(Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / d))) * 180 / Math.PI;
+    };
+    if (Math.abs(angAt(V, U, W) - 90) <= SNAP) {          // V가 직각: 지름 UW인 원 위로
+      const mx = (U.x + W.x) / 2, my = (U.y + W.y) / 2, r = getDist(U, W) / 2;
+      const d = Math.hypot(V.x - mx, V.y - my);
+      if (d > 1e-6) { V.x = mx + (V.x - mx) / d * r; V.y = my + (V.y - my) / d * r; }
+      return;
+    }
+    [[U, W], [W, U]].forEach(([p, q]) => {                 // p가 직각: p를 지나고 pq에 수직인 직선 위로
+      if (Math.abs(angAt(p, V, q) - 90) <= SNAP) {
+        const len = getDist(p, q); if (len < 1e-6) return;
+        const dx = (q.x - p.x) / len, dy = (q.y - p.y) / len;
+        const t = (V.x - p.x) * dx + (V.y - p.y) * dy;
+        V.x -= t * dx; V.y -= t * dy;
+      }
+    });
+  }
+
   // 3. Canvas 렌더링
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -548,6 +595,17 @@
       drawLine(P, C, '#4ade80');
     }
 
+    // [보완] 거리가 같았던 자리에 찍힌 점
+    if (currentStage === 1) {
+      [['AB', '#a78bfa'], ['AC', '#fb923c']].forEach(([k, col]) => {
+        traceDots[k].forEach(d => {
+          ctx.beginPath(); ctx.arc(d.x, d.y, 6, 0, Math.PI * 2);
+          ctx.fillStyle = col; ctx.fill();
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+        });
+      });
+    }
+
     drawPoint(A, '#f8fafc');
     drawPoint(B, '#f8fafc');
     drawPoint(C, '#f8fafc');
@@ -563,6 +621,32 @@
   function drawStage3Canvas() {
     const O = getCircumcenter(A, B, C);
     const R = getDist(O, A);
+    const info = triInfo();
+    const tcol = TYPE_COLOR[info.type];
+
+    // 미션이 바뀌면 자취를 새로 시작
+    const key = String(stage3Step).slice(0, 2);
+    if (key !== trailKey) { trailKey = key; oTrail = []; lastTriType = null; }
+    const lastT = oTrail[oTrail.length - 1];
+    if (!lastT || getDist(lastT, O) > 3) {
+      oTrail.push({ x: O.x, y: O.y, type: info.type });
+      if (oTrail.length > 700) oTrail.shift();
+    }
+    // 삼각형 종류가 바뀌는 순간을 눈에 띄게
+    if (info.type !== lastTriType) {
+      if (lastTriType !== null) {
+        pulseUntil = performance.now() + 800;
+        if (!pulseRunning) {
+          pulseRunning = true;
+          const loop = () => {
+            if (performance.now() < pulseUntil) { draw(); requestAnimationFrame(loop); }
+            else { pulseRunning = false; draw(); }
+          };
+          requestAnimationFrame(loop);
+        }
+      }
+      lastTriType = info.type;
+    }
 
     drawBisector(A, B, '#a78bfa');
     drawBisector(B, C, '#34d399');
@@ -578,16 +662,19 @@
     ctx.stroke();
     ctx.restore();
 
+    // 삼각형: 종류에 따라 색이 바뀜 (예각 초록 · 직각 노랑 · 둔각 빨강)
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(A.x, A.y);
     ctx.lineTo(B.x, B.y);
     ctx.lineTo(C.x, C.y);
     ctx.closePath();
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 3;
     ctx.fillStyle = 'rgba(30, 41, 59, 0.7)';
     ctx.fill();
+    ctx.globalAlpha = 0.16; ctx.fillStyle = tcol; ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = tcol;
+    ctx.lineWidth = 3;
     ctx.stroke();
     ctx.restore();
 
@@ -616,15 +703,87 @@
       ctx.fillText('빗변', mx + 12, my - 8);
     }
 
+    // 직각 표시
+    if (info.type === 'RIGHT') {
+      const V = info.maxName === 'A' ? A : (info.maxName === 'B' ? B : C);
+      const others = [A, B, C].filter(p => p !== V);
+      const u = others.map(p => { const d = getDist(V, p) || 1; return { x: (p.x - V.x) / d * 18, y: (p.y - V.y) / d * 18 }; });
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(V.x + u[0].x, V.y + u[0].y);
+      ctx.lineTo(V.x + u[0].x + u[1].x, V.y + u[0].y + u[1].y);
+      ctx.lineTo(V.x + u[1].x, V.y + u[1].y);
+      ctx.strokeStyle = TYPE_COLOR.RIGHT; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.restore();
+    }
+
+    // 외심이 지나간 길 (안: 초록 · 변 위: 노랑 · 밖: 빨강)
+    ctx.save();
+    oTrail.forEach(t => {
+      ctx.beginPath(); ctx.arc(t.x, t.y, 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = TYPE_COLOR[t.type]; ctx.globalAlpha = 0.85; ctx.fill();
+    });
+    ctx.restore();
+
     if (stage3Step === 'M2_SUMMARY' && hypMidpoint) {
       drawPoint(hypMidpoint, '#ec4899', 11, 'M (빗변 중점 = O)');
     }
 
-    drawPoint(A, '#60a5fa', 11, 'A');
-    drawPoint(B, '#60a5fa', 11, 'B');
-    drawPoint(C, '#60a5fa', 11, 'C');
+    const deg = d => Math.round(d) + '°';
+    drawPoint(A, info.maxName === 'A' ? tcol : '#60a5fa', 11, 'A ' + deg(info.ang.degA));
+    drawPoint(B, info.maxName === 'B' ? tcol : '#60a5fa', 11, 'B ' + deg(info.ang.degB));
+    drawPoint(C, info.maxName === 'C' ? tcol : '#60a5fa', 11, 'C ' + deg(info.ang.degC));
 
-    drawPoint(O, '#fbbf24', 11, 'O (외심)');
+    const oOut = O.x < 10 || O.x > canvas.width - 10 || O.y < 10 || O.y > canvas.height - 10;
+    if (!oOut) {
+      drawPoint(O, '#fbbf24', 11, 'O (외심)');
+      const rem = (pulseUntil - performance.now()) / 800;
+      if (rem > 0) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(O.x, O.y, 14 + (1 - rem) * 34, 0, Math.PI * 2);
+        ctx.strokeStyle = tcol; ctx.globalAlpha = rem; ctx.lineWidth = 4; ctx.stroke();
+        ctx.restore();
+      }
+    } else {
+      // 외심이 화면 밖으로 나가면, 나간 방향을 화살표로 알려 줌
+      const gx = (A.x + B.x + C.x) / 3, gy = (A.y + B.y + C.y) / 3;
+      const dx = O.x - gx, dy = O.y - gy, L = Math.hypot(dx, dy) || 1;
+      const ux = dx / L, uy = dy / L, m = 34;
+      let t = Infinity;
+      if (ux > 0) t = Math.min(t, (canvas.width - m - gx) / ux);
+      if (ux < 0) t = Math.min(t, (m - gx) / ux);
+      if (uy > 0) t = Math.min(t, (canvas.height - m - gy) / uy);
+      if (uy < 0) t = Math.min(t, (m - gy) / uy);
+      const ex = gx + ux * t, ey = gy + uy * t;
+      ctx.save();
+      ctx.translate(ex, ey); ctx.rotate(Math.atan2(uy, ux));
+      ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -12); ctx.lineTo(-10, 12); ctx.closePath();
+      ctx.fillStyle = '#fbbf24'; ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#fbbf24';
+      ctx.textAlign = ex > canvas.width / 2 ? 'right' : 'left';
+      const tx = ex + (ex > canvas.width / 2 ? -18 : 18) * Math.abs(uy) - ux * 24;
+      const ty = Math.max(24, Math.min(canvas.height - 12, ey - uy * 30 + 6));
+      ctx.fillText('외심 O는 화면 밖 (이쪽)', Math.max(8, Math.min(canvas.width - 8, tx)), ty);
+      ctx.restore();
+    }
+
+    // 오른쪽 카드·실습 화면의 실시간 표시
+    const set = (id, v, col) => { const el = document.getElementById(id); if (el) { el.textContent = v; if (col) el.style.color = col; } };
+    set('triA', deg(info.ang.degA)); set('triB', deg(info.ang.degB)); set('triC', deg(info.ang.degC));
+    set('triType', TYPE_KO[info.type], tcol);
+    if (typeof window.__kickStat === 'function') { try { window.__kickStat(info); } catch (e) {} }
+  }
+
+  // [보완] Stage 3 끌기 미션에서 보여 주는 각도 표
+  function triPanelHTML() {
+    return `<div class="data-panel">
+      <div class="data-row"><span>∠A</span><span class="val-pa" id="triA">-</span></div>
+      <div class="data-row"><span>∠B</span><span class="val-pa" id="triB">-</span></div>
+      <div class="data-row"><span>∠C</span><span class="val-pa" id="triC">-</span></div>
+      <div class="data-row target"><span>지금 삼각형</span><span class="val-diff" id="triType">-</span></div>
+    </div>`;
   }
 
   function drawLine(p1, p2, color) {
@@ -647,7 +806,12 @@
 
     ctx.font = 'bold 18px sans-serif';
     ctx.fillStyle = color;
-    ctx.fillText(customLabel || pt.label, pt.x + 12, pt.y - 10);
+    const lbl = customLabel || pt.label;
+    if (pt.x > canvas.width - 90 && lbl.length > 2) {
+      ctx.save(); ctx.textAlign = 'right'; ctx.fillText(lbl, pt.x - 12, pt.y - 10); ctx.restore();
+    } else {
+      ctx.fillText(lbl, pt.x + 12, pt.y - 10);
+    }
   }
 
   function drawBisector(p1, p2, color) {
@@ -687,46 +851,42 @@
     const elemDiff = document.getElementById('valDiff');
     const statusBox = document.getElementById('statusBox');
 
+    const collect = (key, diff, other, flagName) => {
+      const dots = traceDots[key];
+      const before = dots.length;
+      if (diff <= EQ_TOL && dots.length < 12 && dots.every(d => getDist(d, P) >= 45)) {
+        dots.push({ x: P.x, y: P.y });
+      }
+      const done = dots.length >= NEED_DOTS;
+      if (statusBox) {
+        if (done) {
+          statusBox.className = 'status-box success';
+          statusBox.textContent = '🎉 ' + dots.length + '군데를 찾았어요. 찍힌 점들이 어떤 모양으로 늘어서 있나요?';
+        } else if (diff <= EQ_TOL) {
+          statusBox.className = 'status-box success';
+          statusBox.textContent = '여기서 PA = ' + other + '! (' + dots.length + ' / ' + NEED_DOTS + ') 다른 곳에서도 찾아보세요.';
+        } else {
+          statusBox.className = 'status-box';
+          statusBox.textContent = '두 거리가 같아지는 곳을 ' + NEED_DOTS + '군데 찾아보세요. (' + dots.length + ' / ' + NEED_DOTS + ')';
+        }
+      }
+      return { done: done, changed: dots.length !== before };
+    };
+
     if (stage1Step === 1) {
       const diff = Math.abs(pa - pb);
       if (elemPA) elemPA.textContent = pa.toFixed(1);
       if (elemPB) elemPB.textContent = pb.toFixed(1);
       if (elemDiff) elemDiff.textContent = diff.toFixed(1);
-
-      if (diff <= 3) {
-        step1Success = true;
-        if (statusBox) {
-          statusBox.className = 'status-box success';
-          statusBox.textContent = '🎉 성공! PA와 PB의 길이가 같습니다.';
-        }
-        renderButtons();
-      } else {
-        step1Success = false;
-        if (statusBox) {
-          statusBox.className = 'status-box';
-          statusBox.textContent = 'P를 드래그하여 두 거리를 맞춰보세요.';
-        }
-      }
+      const r = collect('AB', diff, 'PB');
+      if (r.done !== step1Success) { step1Success = r.done; renderButtons(); }
     } else if (stage1Step === 3) {
       const diff = Math.abs(pa - pc);
       if (elemPA) elemPA.textContent = pa.toFixed(1);
       if (elemPC) elemPC.textContent = pc.toFixed(1);
       if (elemDiff) elemDiff.textContent = diff.toFixed(1);
-
-      if (diff <= 3) {
-        step3Success = true;
-        if (statusBox) {
-          statusBox.className = 'status-box success';
-          statusBox.textContent = '🎉 성공! PA와 PC의 길이가 같습니다.';
-        }
-        renderButtons();
-      } else {
-        step3Success = false;
-        if (statusBox) {
-          statusBox.className = 'status-box';
-          statusBox.textContent = 'P를 드래그하여 두 거리를 맞춰보세요.';
-        }
-      }
+      const r = collect('AC', diff, 'PC');
+      if (r.done !== step3Success) { step3Success = r.done; renderButtons(); }
     } else if (stage1Step === 5) {
       const maxVal = Math.max(pa, pb, pc);
       const minVal = Math.min(pa, pb, pc);
@@ -737,15 +897,14 @@
       if (elemPC) elemPC.textContent = pc.toFixed(1);
       if (elemDiff) elemDiff.textContent = diff.toFixed(1);
 
-      if (diff <= 3) {
-        step5Success = true;
+      if (diff <= EQ_TOL) {
         if (statusBox) {
           statusBox.className = 'status-box success';
           statusBox.textContent = '🎉 성공! 세 거리가 모두 같습니다.';
         }
-        renderButtons();
+        if (!step5Success) { step5Success = true; renderButtons(); }
       } else {
-        step5Success = false;
+        if (step5Success) { step5Success = false; renderButtons(); }
         if (statusBox) {
           statusBox.className = 'status-box';
           statusBox.textContent = 'P를 드래그하여 세 거리를 맞춰보세요.';
@@ -783,7 +942,7 @@
         <div class="mission-card">
           <span class="step-badge">탐구 1</span>
           <div class="mission-title">거리 맞추기</div>
-          <div class="mission-instruction">점 P를 움직여 PA와 PB의 길이를 같게 만들어 보세요.</div>
+          <div class="mission-instruction">점 P를 움직여 PA와 PB의 길이가 같아지는 곳을 <b>3군데</b> 찾아 보세요. 같아진 자리에는 점이 찍힙니다.</div>
           <div class="data-panel">
             <div class="data-row"><span>선분 PA</span><span class="val-pa" id="valPA">0</span></div>
             <div class="data-row"><span>선분 PB</span><span class="val-pb" id="valPB">0</span></div>
@@ -797,7 +956,7 @@
           <span class="step-badge">원리 관찰 1</span>
           <div class="mission-title">점들의 규칙 발견</div>
           <div class="concept-box">
-            두 점 A, B에서 같은 거리에 있는 점 P를 이어 만든 선은 <strong>'선분 AB의 수직이등분선'</strong>이 됩니다.
+            방금 찍은 점들을 이으면 <strong>한 직선</strong>이 됩니다. 두 점 A, B에서 같은 거리에 있는 점은 모두 <strong>'선분 AB의 수직이등분선'</strong> 위에 있습니다.
           </div>
         </div>`;
     } else if (stage1Step === 3) {
@@ -805,7 +964,7 @@
         <div class="mission-card">
           <span class="step-badge">탐구 2</span>
           <div class="mission-title">다른 변 비교하기</div>
-          <div class="mission-instruction">점 P를 움직여 PA와 PC의 길이를 같게 만들어 보세요.</div>
+          <div class="mission-instruction">이번에는 PA와 PC의 길이가 같아지는 곳을 <b>3군데</b> 찾아 보세요.</div>
           <div class="data-panel">
             <div class="data-row"><span>선분 PA</span><span class="val-pa" id="valPA">0</span></div>
             <div class="data-row"><span>선분 PC</span><span class="val-pc" id="valPC">0</span></div>
@@ -819,7 +978,7 @@
           <span class="step-badge">원리 관찰 2</span>
           <div class="mission-title">규칙의 확장</div>
           <div class="concept-box">
-            마찬가지로 두 점 A, C에서 같은 거리에 있는 점 P가 만드는 선은 <strong>'선분 AC의 수직이등분선'</strong>이 됩니다.
+            이번에 찍은 점들도 한 직선 위에 있습니다. 두 점 A, C에서 같은 거리에 있는 점은 모두 <strong>'선분 AC의 수직이등분선'</strong> 위에 있습니다.
           </div>
         </div>`;
     } else if (stage1Step === 5) {
@@ -937,8 +1096,22 @@
           <input type="password" id="pwInput" class="quiz-input" placeholder="비밀번호 입력" pattern="[0-9]*" inputmode="numeric">
           <div id="pwError" class="error-text"></div>
         </div>
+        <div style="font-size:0.8rem; color:#64748b;">수업에서는 선생님이 비밀번호를 알려 줍니다. · <a href="#" onclick="skipLock(${toStage}); return false;" style="color:#94a3b8;">작품전 체험: 건너뛰기</a></div>
       </div>
     `;
+  }
+
+  // [보완] 작품전 사본 전용: 비밀번호 없이 다음 스테이지로
+  function skipLock(toStage) {
+    if (toStage === 2) {
+      currentStage = 2; stage2Step = 1;
+    } else {
+      currentStage = 3; stage3Step = 'M1_DRAG';
+      A = { x: 250, y: 150, label: 'A' };
+      B = { x: 450, y: 400, label: 'B' };
+      C = { x: 150, y: 420, label: 'C' };
+    }
+    renderUI();
   }
 
   function renderOptionCard(val, text) {
@@ -969,6 +1142,7 @@
           <span class="step-badge">미션 1</span>
           <div class="mission-title">예각삼각형 탐구</div>
           <div class="mission-instruction">세 각이 모두 90°보다 작은 삼각형을 만들어 보세요.<br><span style="font-size:0.85rem; color:#94a3b8;">(꼭짓점 A, B, C를 드래그하세요)</span></div>
+          ${triPanelHTML()}
           ${renderStage3StatusBox()}
         </div>`;
     } else if (stage3Step === 'M1_QUESTION') {
@@ -997,7 +1171,8 @@
         <div class="mission-card">
           <span class="step-badge">미션 2</span>
           <div class="mission-title">직각삼각형 탐구</div>
-          <div class="mission-instruction">한 각이 90°인 삼각형을 만들어 보세요.<br><span style="font-size:0.85rem; color:#94a3b8;">(약 89°~91° 범위 허용)</span></div>
+          <div class="mission-instruction">한 각이 90°인 삼각형을 만들어 보세요.<br><span style="font-size:0.85rem; color:#94a3b8;">(90° 근처에 오면 꼭짓점이 살짝 달라붙어요)</span></div>
+          ${triPanelHTML()}
           ${renderStage3StatusBox()}
         </div>`;
     } else if (stage3Step === 'M2_Q1') {
@@ -1048,7 +1223,8 @@
         <div class="mission-card">
           <span class="step-badge">미션 3</span>
           <div class="mission-title">둔각삼각형 탐구</div>
-          <div class="mission-instruction">한 각이 90°보다 큰 삼각형을 만들어 보세요.</div>
+          <div class="mission-instruction">한 각이 90°보다 큰 삼각형을 만들어 보세요.<br><span style="font-size:0.85rem; color:#94a3b8;">(외심이 지나간 길이 점으로 남습니다)</span></div>
+          ${triPanelHTML()}
           ${renderStage3StatusBox()}
         </div>`;
     } else if (stage3Step === 'M3_QUESTION') {
@@ -1640,6 +1816,8 @@
     B = { x: 480, y: 390, label: 'B' };
     C = { x: 120, y: 470, label: 'C' };
     P = { x: 260, y: 220, label: 'P' };
+    traceDots = { AB: [], AC: [] };
+    oTrail = []; trailKey = ''; lastTriType = null;
     renderUI();
   }
 
@@ -1677,6 +1855,11 @@
     if (dragTarget === 'P') {
       P.x = pos.x;
       P.y = pos.y;
+      // [보완] 두 수직이등분선의 교점 가까이(10 이내)에 오면 교점에 살짝 붙음
+      if (currentStage === 1 && stage1Step === 5) {
+        const O = getCircumcenter(A, B, C);
+        if (getDist(P, O) <= 10) { P.x = O.x; P.y = O.y; }
+      }
     } else if (dragTarget === 'A') {
       A.x = pos.x;
       A.y = pos.y;
@@ -1687,12 +1870,23 @@
       C.x = pos.x;
       C.y = pos.y;
     }
+    if (currentStage === 3) {
+      if (dragTarget === 'A') snapRight(A, B, C);
+      else if (dragTarget === 'B') snapRight(B, A, C);
+      else if (dragTarget === 'C') snapRight(C, A, B);
+    }
 
     draw();
     if (currentStage === 1) updateStage1Data();
   }
 
   function handlePointerUp() {
+    // [보완] 세 거리가 같아진 채로 손을 떼면 P를 정확한 외심 자리에 놓음 (외접원이 세 꼭짓점을 정확히 지나도록)
+    if (isDragging && dragTarget === 'P' && currentStage === 1 && stage1Step === 5 && step5Success) {
+      const O = getCircumcenter(A, B, C);
+      P.x = O.x; P.y = O.y;
+      draw();
+    }
     isDragging = false;
     dragTarget = null;
   }
@@ -1722,15 +1916,25 @@
         'html.kick-focus .app-container{flex-direction:column;width:100%;height:100vh;height:100dvh;background:#1e293b}' +
         'html.kick-focus #kickBar{flex:0 0 auto;padding:10px 14px 4px;text-align:center;font-size:clamp(20px,2.6vw,28px);font-weight:800;line-height:1.3;color:#f8fafc;word-break:keep-all}' +
         'html.kick-focus .left-area{flex:1 1 auto;min-height:0;height:auto;width:100%;padding:4px 8px;border:none;container-type:size}' +
-        'html.kick-focus .canvas-wrapper{max-width:none;max-height:none;width:min(100vw - 16px,100vh - 130px);height:min(100vw - 16px,100vh - 130px);width:min(100cqw,100cqh);height:min(100cqw,100cqh)}' +
+        'html.kick-focus .canvas-wrapper{max-width:none;max-height:none;width:min(100vw - 16px,100vh - 170px);height:min(100vw - 16px,100vh - 170px);width:min(100cqw,100cqh);height:min(100cqw,100cqh)}' +
+        'html.kick-focus #kickStat{flex:0 0 auto;text-align:center;padding:2px 12px 4px;font-size:clamp(15px,2vw,22px);font-weight:700;color:#cbd5e1;min-height:1.6em;word-break:keep-all}' +
+        'html.kick-focus #kickStat b{font-weight:800}' +
         'html.kick-focus #kickFoot{flex:0 0 auto;text-align:center;padding:2px 0 8px;font-size:13px;line-height:1.4}' +
         'html.kick-focus #kickFoot a{color:#94a3b8;text-decoration:underline}';
       document.head.appendChild(fs);
       var appEl = document.querySelector('.app-container');
       var bar = document.createElement('div');
       bar.id = 'kickBar';
-      bar.textContent = '꼭짓점을 끌어 보세요. 외심은 언제 밖으로 나가나요?';
+      bar.textContent = '꼭짓점을 끌어 보세요. 외심은 몇 도에서 밖으로 나가나요?';
       appEl.insertBefore(bar, appEl.firstChild);
+      var stat = document.createElement('div');
+      stat.id = 'kickStat';
+      appEl.insertBefore(stat, bar.nextSibling);
+      window.__kickStat = function (i) {
+        var c = TYPE_COLOR[i.type];
+        stat.innerHTML = '가장 큰 각 ∠' + i.maxName + ' = <b style="color:' + c + '">' + Math.round(i.maxDeg) + '°</b> · ' +
+          TYPE_KO[i.type] + ' → 외심은 <b style="color:' + c + '">' + POS_KO[i.type] + '</b>';
+      };
       var foot = document.createElement('div');
       foot.id = 'kickFoot';
       var full = document.createElement('a');
